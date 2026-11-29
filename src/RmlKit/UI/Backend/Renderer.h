@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -25,6 +26,19 @@ public:
 
 protected:
     ~ExternalTextureReader() = default;
+};
+
+//! What a frame of the renderer did, for the frame statistics.
+struct RenderCounts {
+    std::uint32_t draws = 0;
+    std::uint32_t passes = 0;
+    std::uint32_t layers = 0;
+    std::uint32_t geometryUploads = 0;
+    std::size_t uploadedBytes = 0;
+    std::uint32_t textureUploads = 0;
+    std::uint32_t targetRebuilds = 0;
+    std::size_t liveGeometries = 0;
+    std::size_t liveTextures = 0;
 };
 
 enum class TextureMode : std::uint32_t {
@@ -52,6 +66,14 @@ public:
     //! The contexts that render next draw with their top left corner at origin, in pixels of the frame.
     void setOrigin(Rml::Vector2i origin);
     NoorRHI::CommandList endFrame(const NoorRHI::Image& target);
+
+    //! Counts since the last call; the live counts are those at the call.
+    RenderCounts takeCounts();
+    //! Timestamps measure each frame on the GPU, and the time arrives a few frames later.
+    void setTimed(bool timed);
+    double getGpuMilliseconds() const { return gpuMilliseconds; }
+    //! The view draws a frame when a held target is idle for long enough, so a still page also gives its memory back.
+    double nextReleaseDelay() const;
 
     void setExternalTextureReader(std::string_view prefix, ExternalTextureReader* reader);
     void addExternalTexture(const Rml::String& key, Rml::TextureHandle handle, Rml::Vector2i dimensions);
@@ -111,6 +133,7 @@ private:
             items[handle - 1].reset();
             free.push_back(handle);
         }
+        std::size_t size() const { return items.size() - free.size(); }
 
     private:
         std::vector<std::optional<T>> items;
@@ -139,7 +162,6 @@ private:
         BlendMask,
         Blur,
         DropShadow,
-        Present,
         Count,
     };
 
@@ -178,7 +200,7 @@ private:
         Rml::Vector2i dimensions;
     };
 
-    void openPipelines(NoorRHI::ImageFormat targetFormat);
+    void openPipelines();
     void openTargets(Rml::Vector2i size);
     NoorRHI::Image openImage(Rml::Vector2i size, NoorRHI::ImageFormat format, NoorRHI::ImageUsage usage, std::uint32_t samples) const;
 
@@ -194,6 +216,9 @@ private:
     void resolve(Rml::LayerHandle layer, Rml::Rectanglei area);
     const NoorRHI::Image& acquireLayer();
     void swapPostprocess();
+    const NoorRHI::Image& getPostprocess(std::size_t index);
+    const NoorRHI::Image& getBlendMask();
+    void releaseIdleTargets();
     Program clipped(Program unclipped) const;
     Rml::Rectanglei getScissorOrViewport() const;
 
@@ -211,6 +236,8 @@ private:
 
     NoorRHI::Device& device;
     NoorRHI::CommandList commands;
+    //! The layers have the format of the window, so the last one resolves straight into the window image.
+    NoorRHI::ImageFormat colorFormat;
     std::array<NoorRHI::GraphicsPipeline, static_cast<std::size_t>(Program::Count)> pipelines;
     NoorRHI::Sampler repeatSampler;
     NoorRHI::Sampler clampSampler;
@@ -222,11 +249,15 @@ private:
 
     Rml::Vector2i viewport;
     Rml::Vector2i origin;
+    //! The targets past the first layer exist only while a page uses them, and go after a few seconds without use.
     std::vector<NoorRHI::Image> layers;
+    std::vector<std::chrono::steady_clock::time_point> layerUses;
     std::size_t layerCount = 0;
     NoorRHI::Image stencil;
     std::array<NoorRHI::Image, 3> postprocess;
+    std::array<std::chrono::steady_clock::time_point, 3> postprocessUses;
     NoorRHI::Image blendMask;
+    std::chrono::steady_clock::time_point blendMaskUse;
 
     NoorRHI::Image passTarget;
     std::optional<Rml::Rectanglei> scissor;
@@ -238,6 +269,13 @@ private:
     //! A transform that only translates is kept out of transform, so textured geometry can snap to whole pixels.
     Rml::Vector2f shift;
     bool snapped = true;
+
+    RenderCounts counts;
+    //! A query is read three frames after it was written, when the GPU has finished it.
+    std::array<NoorRHI::TimestampQuery, 3> timestamps;
+    std::size_t timestampIndex = 0;
+    bool timed = false;
+    double gpuMilliseconds = 0.0;
 
     Rml::String prefix;
     ExternalTextureReader* reader = nullptr;

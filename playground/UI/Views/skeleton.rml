@@ -1,0 +1,15 @@
+    <div class="view pg-view" id="skeleton" nav="skeleton" crumb="Skeleton">
+        <demo-page title="Skeleton" text="Stands in for content that loads.">
+            <demo-block title="Skeleton">
+                <div class="pg-line">
+                    <div class="skeleton pg-skeleton-face"></div>
+                    <div class="pg-stack"><div class="skeleton pg-skeleton long"></div><div class="skeleton pg-skeleton short"></div></div>
+                </div>
+            </demo-block>
+            <demo-block title="Card" layout="stack">
+                <div class="skeleton pg-skeleton-card"></div>
+                <div class="skeleton pg-skeleton long"></div>
+                <div class="skeleton pg-skeleton short"></div>
+            </demo-block>
+        </demo-page>
+    </div>

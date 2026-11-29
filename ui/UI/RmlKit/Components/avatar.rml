@@ -1,0 +1,1 @@
+<div class="avatar ${class}">${?icon <svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/>}<span slot="optional"></span></div>

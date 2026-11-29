@@ -1,0 +1,12 @@
+    <div class="view pg-view" id="checkbox" nav="checkbox" crumb="Checkbox">
+        <demo-page title="Checkbox" text="Switches one option on or off.">
+            <demo-block title="Checkbox" layout="stack">
+                <checkbox data-checked="demo.terms">Accept terms and conditions</checkbox>
+                <checkbox checked="">Send me the news</checkbox>
+                <label class="flex items-center gap-2"><input type="checkbox" disabled=""/><span class="text-muted">Disabled</span></label>
+            </demo-block>
+            <demo-block title="In a card">
+                <choice-card type="checkbox" title="Enable notifications" description="You can change this at any time." class="flex w-90 box-border" data-checked="demo.terms" data-class-on="demo.terms"/>
+            </demo-block>
+        </demo-page>
+    </div>

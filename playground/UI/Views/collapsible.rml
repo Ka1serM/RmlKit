@@ -1,0 +1,12 @@
+    <div class="view pg-view" id="collapsible" nav="collapsible" crumb="Collapsible">
+        <demo-page title="Collapsible" text="Shows and hides a part.">
+            <demo-block title="Collapsible">
+                <div class="collapsible">
+                    <div class="flex items-center justify-between gap-4"><span class="body-strong">The user starred 3 repositories</span><icon-btn icon="chevrons-up-down" data-event-click="widgets.collapsed = !widgets.collapsed"/></div>
+                    <div class="collapsible-row">@radix-ui/primitives</div>
+                    <div class="collapsible-row" data-if="!widgets.collapsed">@radix-ui/colors</div>
+                    <div class="collapsible-row" data-if="!widgets.collapsed">@stitches/react</div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

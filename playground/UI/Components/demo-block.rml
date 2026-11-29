@@ -1,0 +1,11 @@
+<section class="pg-block" example="${title}">
+<div class="pg-block-head">
+<h3 class="pg-block-title">${title}</h3>
+<div class="segment">
+<segment-item class="pg-show-preview on" data-event-click="showExample(false)">Preview</segment-item>
+<segment-item class="pg-show-code" data-event-click="showExample(true)">Code</segment-item>
+</div>
+</div>
+<div class="pg-code-box"><button class="icon-button pg-copy" tooltip="Copy" data-event-click="copyExample()"><icon name="copy"/></button><code-editor readonly=""/></div>
+<div class="pg-preview ${class}" slot="">${?layout <div class="pg-${layout}" slot=""></div>}</div>
+</section>

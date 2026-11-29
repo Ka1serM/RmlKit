@@ -90,22 +90,27 @@ var Module = {
     onRuntimeInitialized: () => {
         showStep('Starting…');
         const start = Module.rmlkitStart || (async () => Module.callMain());
-        start(status)
-            .then(() => { if (loader.className !== 'error') loader.className = 'done'; })
-            .catch(showBrowserError);
+        start(status).catch(showBrowserError);
     },
+    rmlkitShowFirstFrame: () => { if (loader.className !== 'error') loader.className = 'done'; },
+    rmlkitShowError: showBrowserError,
 };
 <!--! SDL cancels the browser's action of every key that the canvas gets, and cannot read the clipboard. -->
 function isBrowserKey(event) {
     const key = event.key.toLowerCase();
     const command = event.ctrlKey || event.metaKey;
     if (event.key === 'F12' || event.key === 'F5' || (command && key === 'r')) return true;
+    if (command && ['+', '=', '-', '_', '0'].includes(key)) return true;
     if (command && key === 'v') return true;
     return command && (event.shiftKey || event.altKey) && ['i', 'j', 'c'].includes(key);
 }
 document.addEventListener('keydown', event => {
     if (document.activeElement === Module.canvas && isBrowserKey(event)) event.stopImmediatePropagation();
 }, true);
+//! SDL cancels the wheel too, so Ctrl and the wheel, and a touchpad pinch, go to the browser and zoom the page like a website; the app follows the new pixel ratio.
+document.addEventListener('wheel', event => {
+    if (event.ctrlKey) event.stopImmediatePropagation();
+}, {capture: true, passive: true});
 document.addEventListener('paste', event => {
     if (document.activeElement !== Module.canvas) return;
     const text = event.clipboardData.getData('text/plain');

@@ -1,0 +1,1 @@
+<div class="timeline-item ${class}"><div class="timeline-dot ${state}"></div>${?line <div class="timeline-line"></div>}<p class="body-strong">${title}</p>${?time <p class="text-muted">${time}</p>}<p slot="optional"></p></div>

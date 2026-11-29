@@ -1,0 +1,49 @@
+    <div class="view pg-view" id="charts" nav="charts" crumb="Charts">
+        <demo-page title="Charts" text="Bars, areas, lines and parts of a whole.">
+            <demo-block title="Training loss" class="wide">
+                <div class="pg-line pg-chart-tools">
+                    <switch data-checked="training.logScale">Log scale</switch>
+                    <span class="ml-4">Smoothing</span>
+                    <input type="range" min="0" max="0.99" step="0.01" data-value="training.smoothing"/>
+                    <span class="w-12 text-right">{{ training.smoothing | format(2) }}</span>
+                    <btn variant="outline" size="small" class="ml-auto" data-event-click="trainingRun()">Train 200 steps</btn>
+                    <btn variant="ghost" size="small" data-event-click="trainingReset()">Reset</btn>
+                </div>
+                <line-chart id="training-chart" data-attr-scale="training.logScale ? 'log' : 'linear'" data-attr-smoothing="training.smoothing"/>
+                <div class="chart-legend"><div><span class="chart-key two"></span><span>Train</span></div><div><span class="chart-key one"></span><span>Validation</span></div></div>
+            </demo-block>
+            <demo-block title="Bars" class="wide">
+                <div class="chart bars">
+                    <div class="chart-slot" data-for="month : widgets.months" data-attr-tooltip="month.name + ': ' + month.desktop + ' desktop, ' + month.mobile + ' mobile'"><div class="chart-bar one" data-style-height="month.desktop / 3.2 + '%'"></div><div class="chart-bar two" data-style-height="month.mobile / 3.2 + '%'"></div></div>
+                </div>
+                <div class="chart-labels bars"><span data-for="month : widgets.months">{{ month.name }}</span></div>
+                <div class="chart-legend"><div><span class="chart-key one"></span><span>Desktop</span></div><div><span class="chart-key two"></span><span>Mobile</span></div></div>
+            </demo-block>
+            <demo-block title="Stacked bars" class="wide">
+                <div class="chart bars">
+                    <div class="chart-slot stacked" data-for="month : widgets.months" data-attr-tooltip="month.name + ': ' + month.desktop + ' desktop, ' + month.mobile + ' mobile'"><div class="chart-bar one" data-style-height="month.desktop / 5.2 + '%'"></div><div class="chart-bar two" data-style-height="month.mobile / 5.2 + '%'"></div></div>
+                </div>
+                <div class="chart-labels bars"><span data-for="month : widgets.months">{{ month.name }}</span></div>
+                <div class="chart-legend"><div><span class="chart-key one"></span><span>Desktop</span></div><div><span class="chart-key two"></span><span>Mobile</span></div></div>
+            </demo-block>
+            <demo-block title="Horizontal bars" class="wide">
+                <div class="chart-rows">
+                    <div class="chart-row" data-for="month : widgets.months" data-attr-tooltip="month.name + ': ' + month.desktop"><span>{{ month.name }}</span><div class="chart-track"><div class="chart-line two" data-style-width="month.desktop / 3.2 + '%'"></div></div></div>
+                </div>
+            </demo-block>
+            <demo-block title="Area" class="wide">
+                <div class="chart-frame"><svg src="/UI/Charts/area.svg"/></div>
+                <div class="chart-labels spread"><span data-for="month : widgets.months">{{ month.name }}</span></div>
+                <div class="chart-legend"><div><span class="chart-key one"></span><span>Desktop</span></div><div><span class="chart-key two"></span><span>Mobile</span></div></div>
+            </demo-block>
+            <demo-block title="Line" class="wide">
+                <div class="chart-frame"><svg src="/UI/Charts/line.svg"/></div>
+                <div class="chart-labels spread"><span data-for="month : widgets.months">{{ month.name }}</span></div>
+                <div class="chart-legend"><div><span class="chart-key one"></span><span>Desktop</span></div><div><span class="chart-key two"></span><span>Mobile</span></div></div>
+            </demo-block>
+            <demo-block title="Donut">
+                <div class="chart-donut chart-frame"><svg src="/UI/Charts/donut.svg"/><div class="chart-total"><p class="page-title">925</p><p class="text-muted">Visitors</p></div></div>
+                <div class="chart-legend"><div><span class="chart-key one"></span><span>Chrome</span></div><div><span class="chart-key two"></span><span>Safari</span></div><div><span class="chart-key three"></span><span>Firefox</span></div><div><span class="chart-key four"></span><span>Edge</span></div><div><span class="chart-key five"></span><span>Other</span></div></div>
+            </demo-block>
+        </demo-page>
+    </div>

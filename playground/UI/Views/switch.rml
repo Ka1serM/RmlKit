@@ -1,0 +1,14 @@
+    <div class="view pg-view" id="switch" nav="switch" crumb="Switch">
+        <demo-page title="Switch" text="Turns a setting on or off at once.">
+            <demo-block title="Switch" layout="stack">
+                <switch data-checked="demo.wifi">Wi-Fi</switch>
+                <switch data-checked="demo.bluetooth">Bluetooth</switch>
+            </demo-block>
+            <demo-block title="In a card">
+                <label class="choice-card flex w-90 box-border pg-setting">
+                    <div class="flex-1 text-left"><p class="body-strong">Share across devices</p><p class="text-muted">The focus follows you to each device.</p></div>
+                    <span class="toggle"><input type="checkbox" data-checked="demo.bluetooth"/><span class="toggle-knob"></span></span>
+                </label>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,90 @@
+<rml>
+<head>
+    <title>Main</title>
+    <link type="text/rcss" href="../RmlKit/Styles/window.rcss"/>
+    <link type="text/rcss" href="../RmlKit/Styles/window-buttons.rcss"/>
+    <link type="text/rcss" href="../RmlKit/Styles/color-picker.rcss"/>
+    <link type="text/template" href="../RmlKit/Templates/window-buttons-start.rml"/>
+    <link type="text/template" href="../RmlKit/Templates/window-buttons-end.rml"/>
+    <link type="text/rcss" href="../Styles/playground.rcss"/>
+    <link type="text/rcss" href="../Platform/WindowButtons/style.rcss"/>
+</head>
+<!--! The router opens this document with the data model "app" and shows the views of UI/Views inside #views. -->
+<body id="main" data-model="app">
+    <header class="title-bar pg-title-bar">
+        <div class="window-drag-region"></div>
+        <template src="rmlkit-window-buttons-start"/>
+        <div class="title-left">
+            <svg class="pg-mark" src="../../assets/icon.svg"/>
+            <span class="title-card">{{ productName }}</span>
+        </div>
+        <div class="title-right pg-title-right">
+            <div class="segment small pg-title-item" id="style-switch">
+                <segment-item id="style-substrate" data-class-on="lookStyle == 'substrate'" data-event-click="useStyle('substrate')">Substrate</segment-item>
+                <segment-item id="style-shadcn" data-class-on="lookStyle == 'shadcn'" data-event-click="useStyle('shadcn')">shadcn</segment-item>
+                <segment-item id="style-html" data-class-on="lookStyle == 'html'" data-event-click="useStyle('html')">HTML</segment-item>
+            </div>
+            <button class="icon-button pg-title-icon" data-attr-tooltip="'Colour scheme: ' + lookScheme" data-event-click="nextScheme()"><icon class="pg-scheme" data-class-on="lookScheme == 'system'" name="monitor"/><icon class="pg-scheme sun" data-class-on="lookScheme == 'light'" name="sun"/><icon class="pg-scheme" data-class-on="lookScheme == 'dark'" name="moon"/></button>
+            <button class="icon-button pg-title-icon" tooltip="Full screen" data-event-click="windowFullscreen()"><icon name="maximize"/></button>
+            <template src="rmlkit-window-buttons-end"/>
+        </div>
+    </header>
+
+    <div class="app-body maximize-area">
+        <nav class="pg-sidebar" data-class-narrow="!sidebar">
+            <div class="pg-sidebar-head">
+                <span class="pg-label title-card">Gallery</span>
+                <button class="icon-button pg-sidebar-toggle" tooltip="Show or hide the labels" data-event-click="toggleSidebar()"><icon name="panel-left"/></button>
+            </div>
+            <div class="pg-search">
+                <div class="input search">
+                    <icon name="search"/>
+                    <input class="input-field" type="text" placeholder="Search" data-value="pageSearch" data-event-change="searchPages()"/>
+                </div>
+            </div>
+            <div class="pg-pages">
+                <div data-for="page : pages">
+                    <div class="pg-group" data-if="page.heading != ''"><p class="sidebar-heading pg-label">{{ page.heading }}</p></div>
+                    <a class="category-item pg-page-link" data-attr-tooltip="page.title" data-class-active="navigation.view == page.id" data-event-click="showView(page.id)">
+                        <svg data-attr-src="'/UI/RmlKit/Icons/icon-' + page.icon + '.svg'"/>
+                        <span class="pg-label">{{ page.title }}</span>
+                    </a>
+                </div>
+                <p class="sidebar-heading" data-if="pages.size == 0">No page matches</p>
+            </div>
+            <div class="pg-account">
+                <div class="popover menu up pg-account-menu" data-class-open="demo.open == 'account'">
+                    <div class="menu-item" data-event-click="demo.open = ''; windowOpen()"><icon name="app-window"/><span>New window</span></div>
+                    <div class="menu-separator"></div>
+                    <div class="menu-item" data-event-click="demo.open = ''; windowMaximize()"><icon name="maximize"/><span>Maximize</span></div>
+                </div>
+                <div class="pg-account-row" data-event-click="demo.open = demo.open == 'account' ? '' : 'account'">
+                    <div class="avatar"><span>RK</span></div>
+                    <div class="pg-account-text pg-label"><p class="body-strong">RmlKit</p><p class="small text-muted">{{ demo.platform }}</p></div>
+                    <icon class="pg-label" name="chevrons-up-down"/>
+                </div>
+            </div>
+        </nav>
+        <main class="content" id="views"></main>
+    </div>
+    <hotkey key="Escape" data-event-click="demo.open = ''"/>
+    <div class="overlay-scrim" data-class-open="command.open" data-event-click="commandClose()"></div>
+    <div class="dialog-layer">
+        <div class="dialog command-dialog" data-class-open="command.open">
+            <div class="command">
+                <div class="command-search"><icon name="search"/><input class="command-input" id="command-input" type="text" placeholder="Type a page name..." data-value="command.query" data-event-change="commandSearch()"/></div>
+                <div class="command-list">
+                    <p class="command-empty" data-if="command.rows.size == 0">No results found.</p>
+                    <div data-for="row, i : command.rows">
+                        <p class="command-heading" data-if="row.heading != ''">{{ row.heading }}</p>
+                        <div class="command-item" data-class-active="i == command.active" data-event-mousemove="command.active = i" data-event-click="commandRun(i)"><svg data-attr-src="'/UI/RmlKit/Icons/icon-' + row.icon + '.svg'"/><span>{{ row.title }}</span></div>
+                    </div>
+                </div>
+                <div class="command-foot"><div><span class="kbd">Up</span><span class="kbd">Down</span><span>Move</span></div><div><span class="kbd">Enter</span><span>Open</span></div><div><span class="kbd">Esc</span><span>Close</span></div></div>
+            </div>
+        </div>
+    </div>
+    <div id="toasts"></div>
+    <div id="tooltip" class="tooltip floating"></div>
+</body>
+</rml>

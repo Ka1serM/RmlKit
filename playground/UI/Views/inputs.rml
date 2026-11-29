@@ -1,0 +1,25 @@
+    <div class="view pg-view" id="inputs" nav="inputs" crumb="Input">
+        <demo-page title="Input" text="Every field has a Cut, Copy, Paste and Select all menu on a right click.">
+            <demo-block title="Input">
+                <div class="flex flex-col w-90 box-border pg-stretch">
+                    <field label="Email"><input class="input" type="text" placeholder="Email" data-value="demo.name"/></field>
+                    <field label="Password"><input class="input" type="password" placeholder="Password" data-value="demo.secret"/></field>
+                    <input class="input" type="text" value="Disabled" disabled=""/>
+                </div>
+            </demo-block>
+            <demo-block title="With an icon">
+                <div class="input search pg-wide"><icon name="search"/><input class="input-field" type="text" placeholder="Search"/><span class="kbd">/</span></div>
+            </demo-block>
+            <demo-block title="Numeric input" layout="row">
+                <btn size="icon" icon="minus" data-event-click="demo.quantity = demo.quantity - 1"/>
+                <input class="input pg-number" type="text" data-value="demo.quantity"/>
+                <btn size="icon" icon="plus" data-event-click="demo.quantity = demo.quantity + 1"/>
+            </demo-block>
+            <demo-block title="Text area">
+                <div class="flex flex-col w-90 box-border pg-stretch">
+                    <textarea class="input" data-value="demo.notes"></textarea>
+                    <p class="text-muted">The text area keeps its line breaks.</p>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

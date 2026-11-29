@@ -1,0 +1,1 @@
+<div class="field ${class}" slot=""><p class="field-label">${label}</p></div>

@@ -3,7 +3,7 @@
 /*! Positioned, so the buttons sit above the .window-drag-region that covers the title bar and take the pointer. */
 .window-buttons { position: relative; flex: 0 0 auto; display: flex; align-items: center; }
 
-.window-buttons .title-button { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.window-buttons .title-button { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; border-width: 0; border-radius: 0; background-color: transparent; }
 
 .window-buttons.windows { align-self: stretch; gap: 0; }
 
@@ -50,3 +50,31 @@
 .window-buttons.macos .title-button svg { width: 8dp; height: 8dp; image-color: #0000008c; opacity: 0; }
 
 .window-buttons.macos:hover .title-button svg { opacity: 1; }
+
+@media (theme: light) {
+    .window-buttons.windows .title-button svg { image-color: #000000b3; }
+
+    .window-buttons.windows .title-button:hover { background-color: #0000000f; }
+
+    .window-buttons.windows .title-button:hover svg { image-color: #000000; }
+
+    .window-buttons.windows .title-button.close:hover { background-color: #c42b1c; }
+
+    .window-buttons.windows .title-button.close:hover svg { image-color: #ffffff; }
+
+    .window-buttons.gnome .title-button { background-color: #00000014; }
+
+    .window-buttons.gnome .title-button:hover { background-color: #00000021; }
+
+    .window-buttons.gnome .title-button:active { background-color: #0000003d; }
+
+    .window-buttons.gnome .title-button svg { image-color: #000000cc; }
+
+    .window-buttons.kde .title-button svg { image-color: #232629; }
+
+    .window-buttons.kde .title-button:hover { background-color: #0000001f; }
+
+    .window-buttons.kde .title-button.close:hover { background-color: #da4453; }
+
+    .window-buttons.kde .title-button.close:hover svg { image-color: #ffffff; }
+}

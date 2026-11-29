@@ -1,4 +1,6 @@
 body {
+    margin: 0;
+    padding: 0;
     width: 100%;
     height: 100%;
     display: flex;
@@ -30,6 +32,11 @@ scrollbarvertical sliderbar {
     align-items: center;
     height: 36dp;
     padding-left: 16dp;
+}
+
+/*! The buttons bring the inset of the platform, so the ones at the start cancel the padding of the title bar and sit at the edge as the ones at the end do. */
+.title-bar > .window-buttons.start {
+    margin-left: -16dp;
 }
 
 .window-drag-region {

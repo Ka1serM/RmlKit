@@ -1,0 +1,11 @@
+    <div class="view pg-view" id="kbd" nav="kbd" crumb="Kbd">
+        <demo-page title="Kbd" text="The name of a key.">
+            <demo-block title="Kbd">
+                <div class="pg-line"><span class="kbd">Ctrl</span><span class="kbd">Shift</span><span class="kbd">Alt</span><span class="kbd">Enter</span></div>
+                <div class="kbd-group"><span class="kbd">Ctrl</span><span>+</span><span class="kbd">B</span></div>
+            </demo-block>
+            <demo-block title="In a button">
+                <button class="button"><span>Accept</span><span class="kbd">Enter</span></button>
+            </demo-block>
+        </demo-page>
+    </div>

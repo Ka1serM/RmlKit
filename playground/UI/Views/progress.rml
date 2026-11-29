@@ -1,0 +1,31 @@
+    <div class="view pg-view" id="progress" nav="progress" crumb="Progress">
+        <demo-page title="Progress" text="Shows how far a job is. A job runs on a worker thread.">
+            <demo-block title="Job">
+                <div class="flex flex-col w-90 box-border pg-stretch">
+                    <progress data-attr-value="demo.percent / 100"/>
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-muted">{{ demo.percent }}%</span>
+                        <div class="pg-row">
+                            <btn variant="primary" size="small" data-event-click="demoStartJob()">Start</btn>
+                            <btn size="small" data-event-click="demoStopJob()">Stop</btn>
+                        </div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Steps">
+                <div class="flex flex-col w-90 box-border pg-stretch">
+                    <div class="progress"><div class="progress-fill pg-step-fill" data-class-small="demo.density == 'compact'" data-class-full="demo.density == 'roomy'"></div></div>
+                    <div class="pg-row">
+                        <btn size="small" data-event-click="demo.density = 'compact'">20%</btn>
+                        <btn size="small" data-event-click="demo.density = 'cozy'">60%</btn>
+                        <btn size="small" data-event-click="demo.density = 'roomy'">100%</btn>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Spinner" layout="row">
+                <spinner class="icon-16"/>
+                <spinner class="icon-20"/>
+                <spinner class="icon-24 icon-info"/>
+            </demo-block>
+        </demo-page>
+    </div>

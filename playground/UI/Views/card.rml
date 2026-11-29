@@ -1,0 +1,21 @@
+    <div class="view pg-view" id="card" nav="card" crumb="Card">
+        <demo-page title="Card" text="Groups a title, content and actions.">
+            <demo-block title="Form card">
+                <card title="Create project" description="Set up a new project in one step." class="flex flex-col w-90 box-border">
+                    <field label="Name"><input class="input" type="text" placeholder="The name of the project" data-value="demo.name"/></field>
+                    <field label="Fruit">
+                        <select class="input" data-value="demo.fruit"><option value="apple">Apple</option><option value="banana">Banana</option><option value="cherry">Cherry</option></select>
+                    </field>
+                    <div class="flex items-center justify-between gap-4"><btn>Cancel</btn><btn variant="primary" data-event-click="toast('success', 'Project created', 'The project is ready.')">Create</btn></div>
+                </card>
+            </demo-block>
+            <demo-block title="Notifications">
+                <card title="Notifications" description="You have 3 unread messages." class="flex flex-col w-90 box-border">
+                    <label class="choice-card toggle pg-setting"><span class="flex-1 text-left">Push notifications</span><span class="toggle"><input type="checkbox" data-checked="demo.wifi"/><span class="toggle-knob"></span></span></label>
+                    <div class="pg-line"><div class="status-dot info"></div><div><p class="body-strong">Your call has been confirmed.</p><p class="text-muted">5 minutes ago</p></div></div>
+                    <div class="pg-line"><div class="status-dot info"></div><div><p class="body-strong">You have a new message.</p><p class="text-muted">1 hour ago</p></div></div>
+                    <btn variant="primary" icon="check" data-event-click="toast('default', 'All read', '')">Mark all as read</btn>
+                </card>
+            </demo-block>
+        </demo-page>
+    </div>

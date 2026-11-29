@@ -24,7 +24,7 @@ Rml::Rectanglei centeredArea(const Window& main, const WindowOptions& options) {
 }
 
 SecondaryWindow::SecondaryWindow(Window& main, const WindowOptions& options)
-    : window(main), area(centeredArea(main, options)), view(main, nextContextName(), [this] { open = false; }) {
+    : window(main), area(centeredArea(main, options)), view(main, nextContextName(), options.textSelection, [this] { open = false; }) {
     view.setOverlaySize(area.Size());
     Model& model = view.getModel();
     model.windowButtons = true;

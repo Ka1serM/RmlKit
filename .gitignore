@@ -1,10 +1,5 @@
-/build/
-/build-*/
-/example/build-*/
-/cmake-build-*/
+/playground/build-*/
 /.cache/
 __pycache__/
-bin/
-obj/
 /.idea
 notes.md

@@ -24,6 +24,20 @@ struct WindowOptions {
     SDL_Window* parent = nullptr;
     //! The Vulkan extensions of the device that the first window opens.
     const NoorRHI::ExtensionProvider* extensions = nullptr;
+    //! Text outside text fields selects like a web page. A desktop app does not do this, and when it is off the window has no selection code at all.
+    bool textSelection = PLATFORM_WEB;
+};
+
+//! Where the CPU time of the last frame of a window went, in milliseconds.
+struct FrameTiming {
+    //! Waits for a swapchain image, and builds the swapchain again after a resize.
+    double acquire = 0.0;
+    //! RmlUi makes its geometry, and the renderer records the commands.
+    double record = 0.0;
+    double submit = 0.0;
+    double present = 0.0;
+    //! Waits until the GPU may take the next frame, which vsync paces.
+    double wait = 0.0;
 };
 
 struct ContextRemover {
@@ -46,6 +60,9 @@ public:
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
 
+    //! run<App> sets the needs of the app before the first window opens the shared device.
+    static void setDeviceNeeds(const NoorRHI::DeviceNeeds& needs) { deviceNeeds = needs; }
+
     SDL_Window* getNative() const { return window.get(); }
     SDL_WindowID getId() const { return SDL_GetWindowID(window.get()); }
     Renderer& getRenderer() { return renderer; }
@@ -55,6 +72,7 @@ public:
     bool maximized() const;
     Rml::Vector2i pixelSize() const;
     void render(std::span<const Layer> layers);
+    const FrameTiming& getTiming() const { return timing; }
 
 #if !PLATFORM_WEB
     std::uintptr_t getInstanceProcAddress() const override;
@@ -67,6 +85,7 @@ public:
 
 private:
     static SDL_Window* create(const WindowOptions& options);
+    static inline NoorRHI::DeviceNeeds deviceNeeds;
     void openDevice(const NoorRHI::ExtensionProvider* extensions);
     NoorRHI::Swapchain openSwapchain(const NoorRHI::ExtensionProvider* extensions);
     //! NoorRHI falls back to an opaque swapchain when the driver cannot compose alpha.
@@ -82,6 +101,7 @@ private:
     NoorRHI::Device& device;
     NoorRHI::Swapchain swapchain;
     Renderer renderer;
+    FrameTiming timing;
 };
 
 }

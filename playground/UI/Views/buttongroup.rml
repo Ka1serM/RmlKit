@@ -1,0 +1,25 @@
+    <div class="view pg-view" id="buttongroup" nav="buttongroup" crumb="Button group">
+        <demo-page title="Button group" text="Buttons that belong together.">
+            <demo-block title="Button group">
+                <div class="button-group"><btn>Archive</btn><btn>Report</btn><btn>Snooze</btn></div>
+            </demo-block>
+            <demo-block title="With icons">
+                <div class="button-group"><btn size="icon" icon="minus" tooltip="Smaller"/><btn size="icon" icon="plus" tooltip="Larger"/></div>
+            </demo-block>
+            <demo-block title="Split">
+                <div class="relative flex">
+                    <div class="button-group">
+                        <btn data-event-click="toast('', 'You follow this', '')">Follow</btn>
+                        <btn size="icon" icon="chevron-down" data-event-click="demo.open = 'split'"/>
+                    </div>
+                    <div class="pg-menu-scrim" data-if="demo.open == 'split'" data-event-click="demo.open = ''"></div>
+                    <div class="popover menu pg-menu" data-class-open="demo.open == 'split'">
+                        <menu-item data-event-click="demoAction('Mute')">Mute</menu-item>
+                        <menu-item data-event-click="demoAction('Mark as read')">Mark as read</menu-item>
+                        <div class="menu-separator"></div>
+                        <menu-item variant="danger" data-event-click="demoAction('Delete')">Delete</menu-item>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

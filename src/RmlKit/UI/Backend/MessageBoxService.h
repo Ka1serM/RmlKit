@@ -4,6 +4,7 @@
 
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
+#include <RmlUi/Core/EventListener.h>
 #include <RmlUi/Core/Types.h>
 
 namespace Rml {
@@ -23,10 +24,10 @@ struct Message {
     Rml::String text;
 };
 
-class MessageBoxService {
+class MessageBoxService final : private Rml::EventListener {
 public:
     MessageBoxService(Rml::Context& context, Model& model);
-    ~MessageBoxService();
+    ~MessageBoxService() override;
     MessageBoxService(const MessageBoxService&) = delete;
     MessageBoxService& operator=(const MessageBoxService&) = delete;
 
@@ -35,9 +36,12 @@ public:
 private:
     static MessageBoxService& getInstance();
 
+    void ProcessEvent(Rml::Event& event) override;
+
     void add(Message message);
     void present();
     void close();
+    static void requestClose();
     void onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
 

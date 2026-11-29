@@ -1,0 +1,34 @@
+    <div class="view pg-view" id="buttons" nav="buttons" crumb="Button">
+        <demo-page title="Button" text="Runs an action.">
+            <demo-block title="Variants" layout="row">
+                <btn variant="primary">Default</btn>
+                <btn variant="secondary">Secondary</btn>
+                <btn variant="danger">Destructive</btn>
+                <btn>Outline</btn>
+                <btn variant="ghost">Ghost</btn>
+                <btn variant="link">Link</btn>
+            </demo-block>
+            <demo-block title="Sizes" layout="row">
+                <btn size="small">Small</btn>
+                <btn>Default</btn>
+                <btn size="large">Large</btn>
+                <btn size="icon" icon="chevron-right"/>
+            </demo-block>
+            <demo-block title="With an icon" layout="row">
+                <btn variant="primary" icon="download">Download</btn>
+                <btn icon="copy">Copy</btn>
+                <btn variant="danger" icon="trash-2">Delete</btn>
+            </demo-block>
+            <demo-block title="Loading" layout="row">
+                <button class="button primary" disabled=""><spinner class="icon-16 icon-inverse"/><span>Please wait</span></button>
+                <btn disabled="">Disabled</btn>
+            </demo-block>
+            <demo-block title="Group">
+                <div class="segment">
+                    <segment-item bind="demo.density" value="compact">Compact</segment-item>
+                    <segment-item bind="demo.density" value="cozy">Cozy</segment-item>
+                    <segment-item bind="demo.density" value="roomy">Roomy</segment-item>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,17 @@
+    <div class="view pg-view" id="avatar" nav="avatar" crumb="Avatar">
+        <demo-page title="Avatar" text="A picture or initials that stand for a person.">
+            <demo-block title="Avatar" layout="row">
+                <avatar>AL</avatar>
+                <avatar>GH</avatar>
+                <avatar icon="user"/>
+            </demo-block>
+            <demo-block title="Group">
+                <div class="pg-avatars">
+                    <avatar>AL</avatar>
+                    <avatar>AT</avatar>
+                    <avatar>BL</avatar>
+                    <avatar>+3</avatar>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -19,7 +19,7 @@ class Model;
 
 class WindowChrome {
 public:
-    WindowChrome(Rml::Context& context, Model& model, SDL_Window* window, std::move_only_function<void()> close);
+    WindowChrome(Rml::Context& context, Model& model, SDL_Window* window, bool textSelection, std::move_only_function<void()> close);
     ~WindowChrome();
     WindowChrome(const WindowChrome&) = delete;
     WindowChrome& operator=(const WindowChrome&) = delete;
@@ -46,6 +46,7 @@ private:
     Rml::Context& context;
     Model& model;
     SDL_Window* window;
+    const bool textSelection;
     std::move_only_function<void()> close;
     const bool wayland;
     SDL_HitTestResult lastHitTest = SDL_HITTEST_NORMAL;

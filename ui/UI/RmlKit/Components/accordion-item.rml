@@ -1,0 +1,1 @@
+<div class="accordion-item ${class}" data-class-open="${bind} == '${value}'"><div class="accordion-trigger" data-event-click="${bind} = ${bind} == '${value}' ? '' : '${value}'"><span>${title}</span><svg src="/UI/RmlKit/Icons/icon-chevron-down.svg"/></div><div class="accordion-content" slot=""></div></div>

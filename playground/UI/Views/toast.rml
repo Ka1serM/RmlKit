@@ -1,0 +1,11 @@
+    <div class="view pg-view" id="toast" nav="toast" crumb="Toast">
+        <demo-page title="Toast" text="A short message in the corner. Newer toasts push the older ones back.">
+            <demo-block title="Toast" layout="row">
+                <btn data-event-click="toast('default', 'Event has been created', 'Sunday, December 3 at 9:00')">Default</btn>
+                <btn data-event-click="toast('success', 'Event has been created', 'Everyone has an invitation.')">Success</btn>
+                <btn data-event-click="toast('info', 'Be at the area early', 'Come 10 minutes before the start.')">Info</btn>
+                <btn data-event-click="toast('warning', 'The start can move', 'The room is not free yet.')">Warning</btn>
+                <btn data-event-click="toast('error', 'The event is not created', 'The server does not answer.')">Error</btn>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,4 +1,4 @@
-//! The browser file chooser behind FileDialog: picked files mount read-only under /mnt (BrowserMountWeb.cpp), and an app's WEB_PRE_JS may replace Module.rmlkitChoose.
+//! The browser file chooser behind FileDialog: picked files mount read-only under /mnt (BrowserMountWeb.cpp).
 
 const rmlkitReaderSource = `
 onmessage = event => {

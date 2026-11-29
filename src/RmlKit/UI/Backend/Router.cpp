@@ -40,6 +40,7 @@ bool hasView(const Rml::String& name) {
 }
 
 void setHidden(Rml::Element& view, const bool hidden) {
+    view.SetClass("shown", !hidden);
     if (hidden)
         view.SetProperty(Rml::PropertyId::Display, Rml::Property(Rml::Style::Display::None));
     else
@@ -102,6 +103,7 @@ void Router::show(const Rml::String& name) {
     shown = &view;
     visited.insert(name);
     url.show(name);
+    view.DispatchEvent(Rml::EventId::Show, {});
 
     const Rml::String crumb = view.GetAttribute<Rml::String>("crumb", "");
     const auto separator = crumb.find(crumbSeparator);

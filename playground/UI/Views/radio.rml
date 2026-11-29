@@ -1,0 +1,16 @@
+    <div class="view pg-view" id="radio" nav="radio" crumb="Radio group">
+        <demo-page title="Radio group" text="Picks one of a few options.">
+            <demo-block title="Radio group" layout="stack">
+                <radio name="density" value="compact" data-checked="demo.density">Compact</radio>
+                <radio name="density" value="cozy" data-checked="demo.density">Comfortable</radio>
+                <radio name="density" value="roomy" data-checked="demo.density">Roomy</radio>
+            </demo-block>
+            <demo-block title="Cards">
+                <div class="flex flex-col w-90 box-border pg-stretch">
+                    <choice-card type="radio" title="Free" description="For one person." name="plans" value="free" data-checked="demo.plan" data-class-on="demo.plan == 'free'"/>
+                    <choice-card type="radio" title="Pro" description="For a small team." name="plans" value="pro" data-checked="demo.plan" data-class-on="demo.plan == 'pro'"/>
+                    <choice-card type="radio" title="Team" description="For a company." name="plans" value="team" data-checked="demo.plan" data-class-on="demo.plan == 'team'"/>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

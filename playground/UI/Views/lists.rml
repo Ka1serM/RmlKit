@@ -1,0 +1,16 @@
+    <div class="view pg-view" id="lists" nav="lists" crumb="List selection">
+        <demo-page title="List selection" text="Click, Ctrl-click and Shift-click, as a file manager does.">
+            <demo-block title="People" class="wide">
+                <div class="pg-list">
+                    <div data-for="item, i : items">
+                        <div class="pg-list-item" data-class-selected="item.selected" data-event-click="demoPickItem(i)"><span>{{ item.title }}</span><span class="text-muted">{{ item.detail }}</span></div>
+                    </div>
+                </div>
+                <div class="pg-row">
+                    <btn hotkey="Mod+A" data-event-click="demoSelectAll()">Select all</btn>
+                    <btn variant="danger" icon="trash-2" hotkey="Delete" data-event-click="demoRemoveItems()">Remove</btn>
+                    <btn variant="ghost" data-event-click="demoResetItems()">Reset</btn>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

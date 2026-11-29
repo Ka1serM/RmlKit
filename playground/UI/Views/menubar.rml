@@ -1,0 +1,44 @@
+    <div class="view pg-view" id="menubar" nav="menubar" crumb="Menubar">
+        <demo-page title="Menubar" text="The menus of an application.">
+            <demo-block title="Menubar">
+                <div class="pg-menu-scrim" data-if="demo.open == 'bar-file' || demo.open == 'bar-edit' || demo.open == 'bar-view'" data-event-click="demo.open = ''"></div>
+                <div class="menubar">
+                    <div class="menubar-item" data-event-mouseover="demo.open = demo.open == '' ? '' : 'bar-file'">
+                        <div class="menubar-trigger" data-class-on="demo.open == 'bar-file'" data-event-click="demo.open = demo.open == 'bar-file' ? '' : 'bar-file'"><span>File</span></div>
+                        <div class="popover menu" data-class-open="demo.open == 'bar-file'">
+                            <menu-item hint="Ctrl+T" data-event-click="demoAction('New tab')">New tab</menu-item>
+                            <menu-item hint="Ctrl+N" data-event-click="demoAction('New window')">New window</menu-item>
+                            <menu-item variant="disabled" data-event-click="demoAction('New incognito window')">New incognito window</menu-item>
+                            <div class="menu-separator"></div>
+                            <div class="menu-item menu-sub"><span>Share</span><icon class="menu-arrow" name="chevron-right"/>
+                                <div class="popover menu"><menu-item data-event-click="demoAction('Email link')">Email link</menu-item><menu-item data-event-click="demoAction('Messages')">Messages</menu-item><menu-item data-event-click="demoAction('Notes')">Notes</menu-item></div>
+                            </div>
+                            <div class="menu-separator"></div>
+                            <menu-item hint="Ctrl+P" data-event-click="demoAction('Print...')">Print...</menu-item>
+                        </div>
+                    </div>
+                    <div class="menubar-item" data-event-mouseover="demo.open = demo.open == '' ? '' : 'bar-edit'">
+                        <div class="menubar-trigger" data-class-on="demo.open == 'bar-edit'" data-event-click="demo.open = demo.open == 'bar-edit' ? '' : 'bar-edit'"><span>Edit</span></div>
+                        <div class="popover menu" data-class-open="demo.open == 'bar-edit'">
+                            <menu-item hint="Ctrl+Z" data-event-click="demoAction('Undo')">Undo</menu-item>
+                            <menu-item hint="Ctrl+Y" data-event-click="demoAction('Redo')">Redo</menu-item>
+                            <div class="menu-separator"></div>
+                            <menu-item data-event-click="demoAction('Cut')">Cut</menu-item>
+                            <menu-item data-event-click="demoAction('Copy')">Copy</menu-item>
+                            <menu-item data-event-click="demoAction('Paste')">Paste</menu-item>
+                        </div>
+                    </div>
+                    <div class="menubar-item" data-event-mouseover="demo.open = demo.open == '' ? '' : 'bar-view'">
+                        <div class="menubar-trigger" data-class-on="demo.open == 'bar-view'" data-event-click="demo.open = demo.open == 'bar-view' ? '' : 'bar-view'"><span>View</span></div>
+                        <div class="popover menu" data-class-open="demo.open == 'bar-view'">
+                            <div class="menu-item" data-event-click="demo.showStatus = !demo.showStatus"><div class="pg-menu-check"><icon data-if="demo.showStatus" name="check"/></div><span>Status bar</span></div>
+                            <div class="menu-item" data-event-click="demo.showPanel = !demo.showPanel"><div class="pg-menu-check"><icon data-if="demo.showPanel" name="check"/></div><span>Panel</span></div>
+                            <div class="menu-separator"></div>
+                            <menu-item hint="Ctrl+R" data-event-click="demoAction('Reload')">Reload</menu-item>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted">Last action: {{ demo.action }}</p>
+            </demo-block>
+        </demo-page>
+    </div>

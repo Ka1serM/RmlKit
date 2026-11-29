@@ -1,0 +1,21 @@
+    <div class="view pg-view" id="combobox" nav="combobox" crumb="Combobox">
+        <demo-page title="Combobox" text="Picks one value from a list.">
+            <demo-block title="Combobox">
+                <div class="relative flex">
+                    <button class="button pg-combo" data-event-click="demo.open = demo.open == 'combo' ? '' : 'combo'"><span class="flex-1 text-left">{{ demo.framework == '' ? 'Select a library' : demo.framework }}</span><icon name="chevrons-up-down"/></button>
+                    <div class="pg-menu-scrim" data-if="demo.open == 'combo'" data-event-click="demo.open = ''"></div>
+                    <div class="popover menu pg-combo-list" data-class-open="demo.open == 'combo'">
+                        <div class="command-item" data-for="name : frameworks" data-event-click="demo.framework = name; demo.open = ''"><span class="flex-1 text-left">{{ name }}</span><icon data-if="demo.framework == name" name="check"/></div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Select">
+                <select class="input pg-wide" data-value="demo.fruit">
+                    <option value="apple">Apple</option>
+                    <option value="banana">Banana</option>
+                    <option value="cherry">Cherry</option>
+                    <option value="grape">Grape</option>
+                </select>
+            </demo-block>
+        </demo-page>
+    </div>

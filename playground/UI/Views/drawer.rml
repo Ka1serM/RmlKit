@@ -1,0 +1,21 @@
+    <div class="view pg-view" id="drawer" nav="drawer" crumb="Drawer">
+        <demo-page title="Drawer" text="A panel that comes up from the bottom.">
+            <demo-block title="Drawer">
+                <btn data-event-click="demo.open = 'drawer'">Open drawer</btn>
+                <div class="overlay-scrim" data-class-open="demo.open == 'drawer'" data-event-click="demo.open = ''"></div>
+                <div class="sheet drawer" data-class-open="demo.open == 'drawer'">
+                    <div class="drawer-handle"></div>
+                    <div class="drawer-body">
+                        <div class="dialog-header"><p class="dialog-title">Move goal</p><p class="dialog-text">Set your daily activity goal.</p></div>
+                        <div class="flex items-center justify-between gap-4">
+                            <icon-btn variant="secondary" icon="minus" data-event-click="widgets.goal = widgets.goal > 200 ? widgets.goal - 10 : 200"/>
+                            <div><p class="drawer-goal">{{ widgets.goal }}</p><p class="text-muted" style="text-align: center;">Calories a day</p></div>
+                            <icon-btn variant="secondary" icon="plus" data-event-click="widgets.goal = widgets.goal < 400 ? widgets.goal + 10 : 400"/>
+                        </div>
+                        <btn variant="primary" class="w-full" data-event-click="demo.open = ''; toast('success', 'Goal saved', '')">Submit</btn>
+                        <btn class="w-full" data-event-click="demo.open = ''">Cancel</btn>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

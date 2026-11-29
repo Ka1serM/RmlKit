@@ -1,0 +1,34 @@
+    <div class="view pg-view" id="tabs" nav="tabs" crumb="Tabs">
+        <demo-page title="Tabs" text="Shows one panel of content at a time.">
+            <demo-block title="Tabs">
+                <div class="flex flex-col w-90 box-border pg-stretch">
+                    <div class="segment">
+                        <segment-item class="pg-grow" bind="demo.tab" value="account">Account</segment-item>
+                        <segment-item class="pg-grow" bind="demo.tab" value="password">Password</segment-item>
+                    </div>
+                    <card title="Account" description="Change the account here." data-if="demo.tab == 'account'">
+                        <field label="Name"><input class="input" type="text" placeholder="Your name" data-value="demo.name"/></field>
+                        <div class="pg-row"><btn variant="primary">Save changes</btn></div>
+                    </card>
+                    <card title="Password" description="Change the password here." data-if="demo.tab == 'password'">
+                        <field label="Password"><input class="input" type="password" data-value="demo.secret"/></field>
+                        <div class="pg-row"><btn variant="primary">Save password</btn></div>
+                    </card>
+                </div>
+            </demo-block>
+            <demo-block title="Underlined">
+                <div class="tabs flex gap-4 p-0">
+                    <div class="tab" data-class-on="demo.tab == 'account'" data-event-click="demo.tab = 'account'"><span>Account</span></div>
+                    <div class="tab" data-class-on="demo.tab == 'password'" data-event-click="demo.tab = 'password'"><span>Password</span></div>
+                </div>
+            </demo-block>
+            <demo-block title="Tab set">
+                <tabset>
+                    <tab>One</tab>
+                    <panel><p>The first panel of the tabset element.</p></panel>
+                    <tab>Two</tab>
+                    <panel><p>The second panel.</p></panel>
+                </tabset>
+            </demo-block>
+        </demo-page>
+    </div>

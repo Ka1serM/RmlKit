@@ -1,0 +1,10 @@
+    <div class="view pg-view" id="scrollarea" nav="scrollarea" crumb="Scroll area">
+        <demo-page title="Scroll area" text="Scrolls a part of the page.">
+            <demo-block title="Down">
+                <div class="scroll-area"><div class="scroll-row body-strong">Tags</div><div class="scroll-row">v1.2.0-beta.30</div><div class="scroll-row">v1.2.0-beta.29</div><div class="scroll-row">v1.2.0-beta.28</div><div class="scroll-row">v1.2.0-beta.27</div><div class="scroll-row">v1.2.0-beta.26</div><div class="scroll-row">v1.2.0-beta.25</div><div class="scroll-row">v1.2.0-beta.24</div><div class="scroll-row">v1.2.0-beta.23</div><div class="scroll-row">v1.2.0-beta.22</div><div class="scroll-row">v1.2.0-beta.21</div><div class="scroll-row">v1.2.0-beta.20</div><div class="scroll-row">v1.2.0-beta.19</div><div class="scroll-row">v1.2.0-beta.18</div><div class="scroll-row">v1.2.0-beta.17</div><div class="scroll-row">v1.2.0-beta.16</div><div class="scroll-row">v1.2.0-beta.15</div><div class="scroll-row">v1.2.0-beta.14</div><div class="scroll-row">v1.2.0-beta.13</div><div class="scroll-row">v1.2.0-beta.12</div><div class="scroll-row">v1.2.0-beta.11</div><div class="scroll-row">v1.2.0-beta.10</div><div class="scroll-row">v1.2.0-beta.9</div><div class="scroll-row">v1.2.0-beta.8</div><div class="scroll-row">v1.2.0-beta.7</div><div class="scroll-row">v1.2.0-beta.6</div><div class="scroll-row">v1.2.0-beta.5</div><div class="scroll-row">v1.2.0-beta.4</div><div class="scroll-row">v1.2.0-beta.3</div><div class="scroll-row">v1.2.0-beta.2</div><div class="scroll-row">v1.2.0-beta.1</div></div>
+            </demo-block>
+            <demo-block title="Across">
+                <div class="scroll-area across"><div class="scroll-strip"><div class="skeleton pg-swatch"></div><div class="skeleton pg-swatch"></div><div class="skeleton pg-swatch"></div><div class="skeleton pg-swatch"></div><div class="skeleton pg-swatch"></div></div></div>
+            </demo-block>
+        </demo-page>
+    </div>

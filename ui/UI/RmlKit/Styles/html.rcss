@@ -1,0 +1,368 @@
+/*! What a browser shows for HTML without a style sheet. Every document gets these rules until Styles::use() names a style library. */
+
+html, body, address, article, aside, blockquote, center, dd, details, dialog, div, dl, dt, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, legend, li, main, nav, ol, p, pre, section, summary, ul { display: block; }
+
+body {
+    width: 100%;
+    height: 100%;
+    padding: 8dp;
+    box-sizing: border-box;
+    overflow: auto;
+    font-family: Inter;
+    font-weight: normal;
+    font-style: normal;
+    font-size: 16dp;
+    line-height: 1.15;
+    color: #000000;
+    background-color: #ffffff;
+}
+
+/*! Text */
+
+p, dl { margin: 16dp 0; }
+
+h1 { margin: 21dp 0; font-size: 32dp; font-weight: bold; }
+
+h2 { margin: 20dp 0; font-size: 24dp; font-weight: bold; }
+
+h3 { margin: 19dp 0; font-size: 19dp; font-weight: bold; }
+
+h4 { margin: 21dp 0; font-weight: bold; }
+
+h5 { margin: 22dp 0; font-size: 13dp; font-weight: bold; }
+
+h6 { margin: 25dp 0; font-size: 11dp; font-weight: bold; }
+
+b, strong, th { font-weight: bold; }
+
+i, em, cite, dfn, var, address { font-style: italic; }
+
+u, ins { text-decoration: underline; }
+
+s, strike, del { text-decoration: line-through; }
+
+small { font-size: 13dp; }
+
+big { font-size: 19dp; }
+
+sub { vertical-align: sub; font-size: 13dp; }
+
+sup { vertical-align: super; font-size: 13dp; }
+
+mark { color: #000000; background-color: #ffff00; }
+
+code, kbd, samp, tt, pre { font-family: "JetBrains Mono"; font-size: 13dp; }
+
+pre { margin: 13dp 0; white-space: pre; }
+
+blockquote, figure { margin: 16dp 40dp; }
+
+center { text-align: center; }
+
+a { color: #0000ee; text-decoration: underline; cursor: pointer; }
+
+a:active { color: #ff0000; }
+
+hr { height: 0; margin: 8dp 0; border-width: 1dp; border-color: #808080; }
+
+ul, ol { margin: 16dp 0; padding-left: 40dp; }
+
+ul ul, ul ol, ol ul, ol ol { margin: 0; }
+
+dd { margin-left: 40dp; }
+
+/*! RmlUi has no list-style, so the bullet is a decorator in the padding of the item. */
+ul > li { margin-left: -20dp; padding-left: 20dp; decorator: radial-gradient(circle 3dp at 7dp 10dp, #000000 0%, #000000 80%, #00000000 100%); }
+
+/*! Images */
+
+img, svg { display: inline-block; }
+
+/*! The icons are white strokes, and a button draws its icon in its text colour. */
+button svg { image-color: #000000; vertical-align: center; }
+
+/*! Tables */
+
+table { display: table; box-sizing: border-box; width: auto; row-gap: 2dp; column-gap: 2dp; text-align: left; }
+
+tr { display: table-row; box-sizing: border-box; }
+
+td, th { display: table-cell; box-sizing: border-box; padding: 1dp; vertical-align: middle; }
+
+th { text-align: center; }
+
+col { display: table-column; box-sizing: border-box; }
+
+colgroup { display: table-column-group; }
+
+thead, tbody, tfoot { display: table-row-group; }
+
+/*! Form controls */
+
+button, input, select, textarea { font-family: Inter; font-size: 13.333dp; font-weight: normal; font-style: normal; color: #000000; line-height: 1.15; }
+
+button, input[type=button], input[type=submit], input[type=reset] {
+    display: inline-block;
+    padding: 1dp 6dp;
+    border: 1dp #767676;
+    border-radius: 3dp;
+    background-color: #efefef;
+    text-align: center;
+    tab-index: auto;
+    focus: auto;
+}
+
+button:hover, input[type=button]:hover, input[type=submit]:hover, input[type=reset]:hover { border-color: #4f4f4f; background-color: #e5e5e5; }
+
+button:active, input[type=button]:active, input[type=submit]:active, input[type=reset]:active { border-color: #8d8d8d; background-color: #f5f5f5; }
+
+button:disabled, input:disabled, select:disabled, textarea:disabled { color: #10101080; border-color: #7676764d; }
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { border-radius: 2dp; box-shadow: #101010 0 0 0 2dp; }
+
+input[type=text], input[type=password], input[type=search], input[type=number], input[type=email], input[type=url], input[type=tel], textarea {
+    display: inline-block;
+    padding: 2dp;
+    border: 1dp #767676;
+    background-color: #ffffff;
+    text-align: left;
+    cursor: text;
+    caret-color: #000000;
+    tab-index: auto;
+    focus: auto;
+}
+
+input[type=text], input[type=password], input[type=search], input[type=number], input[type=email], input[type=url], input[type=tel] { width: 153dp; height: 16dp; line-height: 16dp; }
+
+input:placeholder-shown, textarea:placeholder-shown { color: #757575; }
+
+input selection, textarea selection { color: #ffffff; background-color: #0078d7; }
+
+textarea { width: 182dp; height: 32dp; font-family: "JetBrains Mono"; line-height: 1.2; }
+
+input[type=checkbox], input[type=radio] {
+    display: inline-block;
+    width: 13dp;
+    height: 13dp;
+    margin: 3dp 3dp 3dp 4dp;
+    box-sizing: border-box;
+    border: 1dp #767676;
+    border-radius: 2dp;
+    background-color: #ffffff;
+    tab-index: auto;
+    focus: auto;
+}
+
+input[type=radio] { margin: 3dp 3dp 0 5dp; border-radius: 7dp; }
+
+input[type=checkbox]:hover, input[type=radio]:hover { border-color: #4f4f4f; }
+
+input[type=checkbox]:checked { border-color: #0075ff; background-color: #0075ff; image-color: #ffffff; decorator: svg(/UI/RmlKit/Icons/icon-check.svg); }
+
+input[type=radio]:checked { border-color: #0075ff; box-shadow: #ffffff 0 0 0 2dp inset; background-color: #0075ff; }
+
+input[type=range] { display: inline-block; width: 129dp; height: 16dp; margin: 2dp; tab-index: auto; focus: auto; }
+
+/*! The track fills the whole height and shows only its middle 8dp, so a press above or below the line still moves the slider. */
+input[type=range] slidertrack { height: 16dp; box-sizing: border-box; border-width: 4dp 0; border-color: transparent; border-radius: 8dp; background-color: #efefef; box-shadow: #b2b2b2 0 0 0 1dp inset; }
+
+input[type=range] sliderprogress { height: 8dp; border-radius: 4dp; background-color: #0075ff; }
+
+input[type=range] sliderbar { width: 16dp; height: 16dp; border-radius: 8dp; background-color: #0075ff; }
+
+input[type=range]:hover sliderbar { background-color: #005cc8; }
+
+input[type=range] sliderarrowdec, input[type=range] sliderarrowinc { width: 0; height: 0; }
+
+select { display: inline-block; width: 140dp; height: 19dp; box-sizing: border-box; border: 1dp #767676; border-radius: 3dp; background-color: #ffffff; text-align: left; tab-index: auto; focus: auto; }
+
+select selectvalue { height: 17dp; margin-right: 18dp; padding-left: 4dp; line-height: 17dp; white-space: nowrap; overflow: hidden; }
+
+select selectarrow { width: 12dp; height: 12dp; margin: 3dp 3dp 0 0; image-color: #000000; decorator: svg(/UI/RmlKit/Icons/icon-chevron-down.svg); }
+
+select selectbox { max-height: 300dp; padding: 1dp; border: 1dp #767676; background-color: #ffffff; overflow: auto; }
+
+select option { display: block; padding: 2dp 4dp; }
+
+select selectbox option:hover { color: #ffffff; background-color: #1967d2; }
+
+progress { display: inline-block; width: 160dp; height: 16dp; vertical-align: -3dp; box-sizing: border-box; padding: 4dp 0; }
+
+progress fill { height: 8dp; border-radius: 4dp; background-color: #0075ff; }
+
+fieldset { margin: 0 2dp; padding: 6dp 12dp 10dp 12dp; border: 2dp #c0c0c0; }
+
+legend { padding: 0 2dp; }
+
+label { display: inline; }
+
+tabset tabs { display: block; }
+
+tabset tab { display: inline-block; padding: 1dp 6dp; border: 1dp #767676; background-color: #efefef; }
+
+tabset tab:selected { background-color: #ffffff; }
+
+tabset panels { display: block; }
+
+/*! Scrollbars */
+
+scrollbarvertical { width: 15dp; }
+
+scrollbarhorizontal { height: 15dp; }
+
+scrollbarvertical slidertrack, scrollbarhorizontal slidertrack, scrollbarcorner { background-color: #fafafa; }
+
+scrollbarvertical sliderbar { width: 7dp; min-height: 24dp; margin: 0 4dp; border-radius: 4dp; background-color: #c1c1c1; }
+
+scrollbarhorizontal sliderbar { height: 7dp; min-width: 24dp; margin: 4dp 0; border-radius: 4dp; background-color: #c1c1c1; }
+
+scrollbarvertical sliderbar:hover, scrollbarhorizontal sliderbar:hover { background-color: #a8a8a8; }
+
+scrollbarvertical sliderbar:active, scrollbarhorizontal sliderbar:active { background-color: #787878; }
+
+/*! Elements that RmlKit adds and that work only with a place on the page. */
+
+virtual-grid, spinner, splitter, color-picker { display: block; }
+
+virtual-grid { overflow-y: auto; }
+
+spinner { width: 16dp; height: 16dp; image-color: #0075ff; }
+
+splitter { flex: 0 0 auto; drag: drag; background-color: #c0c0c0; }
+
+splitter.vertical { width: 6dp; cursor: ew-resize; }
+
+splitter.horizontal { height: 6dp; cursor: ns-resize; }
+
+.message-box { border: 1dp #c0c0c0; background-color: #ffffff; box-shadow: #0000004d 0 2dp 6dp 0; }
+
+.message-box svg { width: 16dp; height: 16dp; }
+
+.message-box-scrim { background-color: #0000001a; }
+
+.message-box-actions { border-top-color: #c0c0c0; }
+
+.tooltip.floating { display: none; position: fixed; z-index: 10000; padding: 2dp 6dp; border: 1dp #767676; font-family: Inter; font-size: 12dp; color: #000000; background-color: #ffffff; white-space: nowrap; pointer-events: none; }
+
+.tooltip.floating.shown { display: block; }
+
+/*! Panels that open over the page. */
+.popover, .overlay-scrim, .dialog, .sheet, .accordion-content { display: none; }
+
+.popover.open, .overlay-scrim.open, .dialog.open, .sheet.open, .accordion-item.open .accordion-content { display: block; }
+
+.popover, .dialog, .sheet, .toast { z-index: 510; padding: 12dp; box-sizing: border-box; border: 1dp #c0c0c0; background-color: #ffffff; box-shadow: #0000004d 0 2dp 6dp 0; }
+
+.popover { position: absolute; }
+
+.overlay-scrim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 500; background-color: #0000001a; }
+
+.popover, .overlay-scrim, .dialog-layer, .sheet { clip: none; }
+
+.dialog-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 510; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+
+.dialog { position: relative; width: 480dp; pointer-events: auto; }
+
+.dialog-close { position: absolute; right: 12dp; top: 12dp; cursor: pointer; }
+
+.sheet { position: fixed; }
+
+.sheet.left, .sheet.right { top: 0; bottom: 0; width: 384dp; }
+
+.sheet.top, .sheet.bottom { left: 0; right: 0; height: 240dp; }
+
+.sheet.left { left: 0; }
+
+.sheet.right { right: 0; }
+
+.sheet.top { top: 0; }
+
+.sheet.bottom { bottom: 0; }
+
+.text-menu { position: absolute; z-index: 10000; min-width: 200dp; padding: 4dp 0; border: 1dp #c0c0c0; font-family: Inter; font-size: 13dp; color: #000000; background-color: #ffffff; box-shadow: #0000004d 0 2dp 6dp 0; }
+
+.text-menu .menu-item { display: flex; justify-content: space-between; padding: 4dp 16dp; }
+
+.text-menu .menu-item:hover { background-color: #e8e8e9; }
+
+.text-menu .menu-item.disabled { color: #a0a0a0; }
+
+.text-menu .menu-separator { height: 1dp; margin: 4dp 0; background-color: #e0e0e0; }
+
+@media (theme: dark) {
+    body { color: #ffffff; background-color: #121212; }
+
+    a { color: #9e9eff; }
+
+    ul > li { decorator: radial-gradient(circle 3dp at 7dp 10dp, #ffffff 0%, #ffffff 80%, #ffffff00 100%); }
+
+    button svg { image-color: #ffffff; }
+
+    button, input, select, textarea { color: #ffffff; }
+
+    button, input[type=button], input[type=submit], input[type=reset] { border-color: #858585; background-color: #6b6b6b; }
+
+    button:hover, input[type=button]:hover, input[type=submit]:hover, input[type=reset]:hover { border-color: #acacac; background-color: #7b7b7b; }
+
+    button:active, input[type=button]:active, input[type=submit]:active, input[type=reset]:active { border-color: #6e6e6e; background-color: #616161; }
+
+    button:disabled, input:disabled, select:disabled, textarea:disabled { color: #ffffff4d; border-color: #8585854d; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { box-shadow: #ffffff 0 0 0 2dp; }
+
+    input[type=text], input[type=password], input[type=search], input[type=number], input[type=email], input[type=url], input[type=tel], textarea { border-color: #858585; background-color: #3b3b3b; caret-color: #ffffff; }
+
+    input:placeholder-shown, textarea:placeholder-shown { color: #a9a9a9; }
+
+    input[type=checkbox], input[type=radio] { border-color: #858585; background-color: #3b3b3b; }
+
+    input[type=checkbox]:checked, input[type=radio]:checked { border-color: #99c8ff; background-color: #99c8ff; image-color: #3b3b3b; }
+
+    input[type=radio]:checked { box-shadow: #3b3b3b 0 0 0 2dp inset; }
+
+    input[type=range] slidertrack { background-color: #3b3b3b; box-shadow: #858585 0 0 0 1dp inset; }
+
+    input[type=range] sliderprogress, input[type=range] sliderbar, progress fill { background-color: #99c8ff; }
+
+    input[type=range]:hover sliderbar { background-color: #d1e6ff; }
+
+    select { border-color: #858585; background-color: #3b3b3b; }
+
+    select selectarrow { image-color: #ffffff; }
+
+    select selectbox { border-color: #858585; background-color: #3b3b3b; }
+
+    tabset tab { border-color: #858585; background-color: #6b6b6b; }
+
+    tabset tab:selected { background-color: #121212; }
+
+    scrollbarvertical slidertrack, scrollbarhorizontal slidertrack, scrollbarcorner { background-color: #2c2c2c; }
+
+    scrollbarvertical sliderbar, scrollbarhorizontal sliderbar { background-color: #6b6b6b; }
+
+    scrollbarvertical sliderbar:hover, scrollbarhorizontal sliderbar:hover { background-color: #939393; }
+
+    fieldset { border-color: #858585; }
+
+    spinner { image-color: #99c8ff; }
+
+    .message-box { border-color: #5c5c5c; background-color: #121212; }
+
+    .message-box svg { image-color: #ffffff; }
+
+    .popover, .dialog, .sheet, .toast { border-color: #5c5c5c; background-color: #121212; }
+
+    .overlay-scrim { background-color: #00000080; }
+
+    .message-box-scrim { background-color: #00000080; }
+
+    .message-box-actions { border-top-color: #5c5c5c; }
+
+    .tooltip.floating { border-color: #858585; color: #ffffff; background-color: #3b3b3b; }
+
+    .text-menu { border-color: #5c5c5c; color: #ffffff; background-color: #292a2d; }
+
+    .text-menu .menu-item:hover { background-color: #3f4042; }
+
+    .text-menu .menu-separator { background-color: #5c5c5c; }
+}

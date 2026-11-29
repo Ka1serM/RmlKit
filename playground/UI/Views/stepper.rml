@@ -1,0 +1,28 @@
+    <div class="view pg-view" id="stepper" nav="stepper" crumb="Stepper">
+        <demo-page title="Stepper" text="The steps of a task.">
+            <demo-block title="Stepper" class="wide">
+                <div class="stepper">
+                    <div class="stepper-item" data-event-click="widgets.step = 0"><div class="stepper-line" data-class-on="widgets.step > 0"></div>
+                        <div class="stepper-mark" data-class-on="widgets.step >= 0"><icon name="check" data-if="widgets.step > 0"/><span data-if="widgets.step <= 0">1</span></div>
+                        <p class="body-strong">Account</p><p class="text-muted">Your name</p>
+                    </div>
+                    <div class="stepper-item" data-event-click="widgets.step = 1"><div class="stepper-line" data-class-on="widgets.step > 1"></div>
+                        <div class="stepper-mark" data-class-on="widgets.step >= 1"><icon name="check" data-if="widgets.step > 1"/><span data-if="widgets.step <= 1">2</span></div>
+                        <p class="body-strong">Plan</p><p class="text-muted">What you need</p>
+                    </div>
+                    <div class="stepper-item" data-event-click="widgets.step = 2"><div class="stepper-line" data-class-on="widgets.step > 2"></div>
+                        <div class="stepper-mark" data-class-on="widgets.step >= 2"><icon name="check" data-if="widgets.step > 2"/><span data-if="widgets.step <= 2">3</span></div>
+                        <p class="body-strong">Payment</p><p class="text-muted">How you pay</p>
+                    </div>
+                    <div class="stepper-item" data-event-click="widgets.step = 3">
+                        <div class="stepper-mark" data-class-on="widgets.step >= 3"><icon name="check" data-if="widgets.step > 3"/><span data-if="widgets.step <= 3">4</span></div>
+                        <p class="body-strong">Done</p><p class="text-muted">Check it</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <btn data-event-click="widgets.step = widgets.step > 0 ? widgets.step - 1 : 0">Back</btn>
+                    <btn variant="primary" data-event-click="widgets.step = widgets.step < 3 ? widgets.step + 1 : 3">Next</btn>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

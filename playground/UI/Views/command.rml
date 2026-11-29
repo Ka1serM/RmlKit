@@ -1,0 +1,19 @@
+    <div class="view pg-view" id="command" nav="command" crumb="Command">
+        <demo-page title="Command" text="Finds a page of this gallery and shows it.">
+            <demo-block title="Command">
+                <div class="command flex flex-col w-90 box-border">
+                    <div class="command-search"><icon name="search"/><input class="command-input" type="text" placeholder="Type a page name..." data-value="command.query" data-event-change="commandSearch()"/></div>
+                    <div class="command-list">
+                        <p class="command-empty" data-if="command.rows.size == 0">No results found.</p>
+                        <div data-for="row, i : command.rows">
+                            <p class="command-heading" data-if="row.heading != ''">{{ row.heading }}</p>
+                            <div class="command-item" data-class-active="i == command.active" data-event-mousemove="command.active = i" data-event-click="commandRun(i)"><svg data-attr-src="'/UI/RmlKit/Icons/icon-' + row.icon + '.svg'"/><span>{{ row.title }}</span></div>
+                        </div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Dialog">
+                <div class="pg-line"><btn icon="search" data-event-click="commandOpen()">Search the gallery</btn><span class="text-muted">or press</span><span class="kbd">Ctrl</span><span class="kbd">K</span></div>
+            </demo-block>
+        </demo-page>
+    </div>

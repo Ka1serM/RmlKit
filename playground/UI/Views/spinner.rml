@@ -1,0 +1,13 @@
+    <div class="view pg-view" id="spinner" nav="spinner" crumb="Spinner">
+        <demo-page title="Spinner" text="Shows that something happens.">
+            <demo-block title="Spinner" layout="row">
+                <spinner></spinner><spinner style="width: 24dp; height: 24dp;"></spinner><spinner style="width: 32dp; height: 32dp;"></spinner>
+            </demo-block>
+            <demo-block title="In a button" layout="row">
+                <button class="button primary disabled"><spinner></spinner><span>Loading...</span></button><button class="button disabled"><spinner></spinner><span>Please wait</span></button>
+            </demo-block>
+            <demo-block title="In a badge">
+                <div class="item outline pg-narrow"><spinner></spinner><div class="item-text"><p class="item-title">Payment in progress</p></div><span class="text-muted">$100.00</span></div>
+            </demo-block>
+        </demo-page>
+    </div>

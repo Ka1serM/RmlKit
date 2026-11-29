@@ -1,0 +1,20 @@
+    <div class="view pg-view" id="drop" nav="drop" crumb="Drag and drop">
+        <demo-page title="Drag and drop" text="Between boxes, and from the desktop.">
+            <demo-block title="Between boxes" class="wide">
+                <div class="flex gap-3">
+                    <div class="pg-box" data-event-dragdrop="demoMoveChip(false)">
+                        <div data-for="chip, i : chips"><div class="pg-chip" data-attr-chip="i" data-if="!chip.right">{{ chip.title }}</div></div>
+                    </div>
+                    <div class="pg-box" data-event-dragdrop="demoMoveChip(true)">
+                        <div data-for="chip, i : chips"><div class="pg-chip" data-attr-chip="i" data-if="chip.right">{{ chip.title }}</div></div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Files" class="wide">
+                <div class="pg-drop file-drop" data-event-filedrop="demoDropFile()">
+                    <span data-if="demo.dropped == ''">Drop a file here</span>
+                    <span data-if="demo.dropped != ''">{{ demo.dropped }}</span>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

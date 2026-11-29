@@ -1,0 +1,12 @@
+    <div class="view pg-view" id="toggle" nav="toggle" crumb="Toggle">
+        <demo-page title="Toggle" text="A button that stays pressed.">
+            <demo-block title="Toggle" layout="row">
+                <toggle-item tooltip="Bold" icon="bold" data-class-on="demo.bold" data-event-click="demo.bold = !demo.bold"/>
+                <toggle-item tooltip="Italic" icon="italic" data-class-on="demo.italic" data-event-click="demo.italic = !demo.italic"/>
+                <toggle-item tooltip="Underline" icon="underline" data-class-on="demo.underline" data-event-click="demo.underline = !demo.underline"/>
+            </demo-block>
+            <demo-block title="Outline">
+                <toggle-item variant="outline" icon="bold" data-class-on="demo.bold" data-event-click="demo.bold = !demo.bold">Bold</toggle-item>
+            </demo-block>
+        </demo-page>
+    </div>

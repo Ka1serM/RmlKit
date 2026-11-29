@@ -1,0 +1,15 @@
+    <div class="view pg-view" id="hotkeys" nav="hotkeys" crumb="Hotkeys">
+        <demo-page title="Hotkeys" text="The attribute hotkey clicks its element. Hotkeys::bind runs a function.">
+            <demo-block title="Try them" class="wide">
+                <div class="pg-stretch">
+                    <div class="pg-line"><span class="kbd">Ctrl+S</span><span>Save. Saved {{ demo.saves }} times.</span></div>
+                    <div class="pg-line"><span class="kbd">Ctrl+B</span><span>Show or hide the sidebar of the main window.</span></div>
+                    <div class="pg-line"><span class="kbd">F2</span><span>Add one. The counter is at {{ demo.count }}.</span></div>
+                </div>
+                <div class="pg-row">
+                    <btn hotkey="Mod+S" data-event-click="demoSave()">Save</btn>
+                    <btn hotkey="F2" data-event-click="demoAdd(1)">Add one</btn>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,1 @@
+<div class="empty ${class}">${?icon <div class="empty-media"><svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/></div>}<p class="empty-title">${title}</p>${?text <p class="text-muted">${text}</p>}<div class="empty-content" slot="optional"></div></div>

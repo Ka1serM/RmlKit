@@ -69,7 +69,10 @@ bool SDLCALL Application::watchEvent(void* application, SDL_Event* event) {
 
 SecondaryWindow& Application::openWindow(const WindowOptions& options) {
     framePending = true;
-    return *windows.emplace_back(std::make_unique<SecondaryWindow>(device, options));
+    SecondaryWindow& opened = *windows.emplace_back(std::make_unique<SecondaryWindow>(device, options));
+    opened.getView().setStatsShown(statsShown);
+    opened.getView().setScale(scale);
+    return opened;
 }
 
 SecondaryWindow* Application::findWindow(const SDL_Event& event) const {

@@ -10,6 +10,8 @@
 #include <RmlUi/Core/Input.h>
 #include <RmlUi/Core/Types.h>
 
+#include "RmlKit/Core/StdGaps.h"
+
 namespace Rml {
 class Context;
 class Element;

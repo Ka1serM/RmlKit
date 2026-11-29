@@ -1,0 +1,1 @@
+<div class="alert ${variant} ${class}" slot="">${?icon <svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/>}<div><p class="alert-title">${title}</p>${?text <p class="alert-text">${text}</p>}</div></div>

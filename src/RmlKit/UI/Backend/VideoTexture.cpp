@@ -14,10 +14,10 @@ VideoTexture::VideoTexture(VideoConverter& converter, const int width, const int
                                   .format = NoorRHI::ImageFormat::Rgba8Unorm,
                                   .usage = NoorRHI::ImageUsage::Sampled | NoorRHI::ImageUsage::ColorAttachment};
     if (auto opened = image.open(converter.getRenderer().getDevice(), desc); !opened)
-        fatal(std::format("The video texture cannot open: {}", opened.error().message));
+        fatal("The video texture cannot open", opened.error());
     const std::vector<std::byte> black(image.getByteSize(), std::byte{0});
     if (auto uploaded = image.upload(black); !uploaded)
-        fatal(std::format("The video texture cannot clear: {}", uploaded.error().message));
+        fatal("The video texture cannot clear", uploaded.error());
     //! RmlUi releases the handle of a callback texture through the render interface.
     handle = converter.getRenderer().addTexture(image, TextureMode::Premultiplied);
 }

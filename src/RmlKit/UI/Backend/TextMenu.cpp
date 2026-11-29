@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <format>
+#include <span>
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Core.h>
@@ -14,6 +15,7 @@
 #include <RmlUi/Core/SystemInterface.h>
 
 #include "RmlKit/UI/Backend/Hotkeys.h"
+#include "RmlKit/UI/Backend/TextSelection.h"
 
 #if PLATFORM_WEB
 //! NOLINTNEXTLINE(readability-identifier-naming) The name is an emscripten JS library import from web/library.js.
@@ -28,6 +30,39 @@ namespace {
 
 constexpr const char* actionAttribute = "text-menu-action";
 constexpr float marginDp = 4.0f;
+
+struct Item {
+    const char* action;
+    const char* label;
+    const char* hotkey;
+    bool enabled;
+};
+
+Rml::Element* showMenu(Rml::Context& context, Rml::ElementDocument& document, const std::span<const Item> items, const Rml::Vector2f mouse) {
+    Rml::String markup;
+    for (const Item& item : items) {
+        markup += std::format(R"(<div class="menu-item{}" {}="{}"><span>{}</span><span class="kbd">{}</span></div>)", item.enabled ? "" : " disabled",
+                              actionAttribute, item.action, item.label, formatHotkey(*parseHotkey(item.hotkey)));
+        if (item.action == std::string_view("paste"))
+            markup += R"(<div class="menu-separator"></div>)";
+    }
+
+    Rml::Element* element = document.AppendChild(document.CreateElement("div"));
+    element->SetClassNames("menu text-menu");
+    element->SetInnerRML(markup);
+    document.UpdateDocument();
+
+    const float dp = context.GetDensityIndependentPixelRatio();
+    const float margin = marginDp * dp;
+    const Rml::Vector2f viewport(context.GetDimensions());
+    const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
+    const Rml::Vector2f origin = document.GetAbsoluteOffset(Rml::BoxArea::Border);
+    const float left = mouse.x + size.x + margin <= viewport.x ? mouse.x : mouse.x - size.x;
+    const float top = mouse.y + size.y + margin <= viewport.y ? mouse.y : mouse.y - size.y;
+    element->SetProperty(Rml::PropertyId::Left, Rml::Property(std::max(margin, left) - origin.x, Rml::Unit::PX));
+    element->SetProperty(Rml::PropertyId::Top, Rml::Property(std::max(margin, top) - origin.y, Rml::Unit::PX));
+    return element;
+}
 
 struct Selection {
     int start = 0;
@@ -68,6 +103,16 @@ bool clipboardHasText() {
 #endif
 }
 
+bool changesText(const Rml::Event& event) {
+    if (event.GetId() == Rml::EventId::Textinput)
+        return true;
+    const int key = event.GetParameter<int>("key_identifier", Rml::Input::KI_UNKNOWN);
+    if (key == Rml::Input::KI_BACK || key == Rml::Input::KI_DELETE || key == Rml::Input::KI_RETURN || key == Rml::Input::KI_NUMPADENTER)
+        return true;
+    const bool shortcut = event.GetParameter<int>("ctrl_key", 0) || event.GetParameter<int>("meta_key", 0);
+    return shortcut && (key == Rml::Input::KI_X || key == Rml::Input::KI_V || key == Rml::Input::KI_Z || key == Rml::Input::KI_Y);
+}
+
 Rml::Element* actionOf(Rml::Element* element, const Rml::Element& menu) {
     for (; element && element != &menu; element = element->GetParentNode())
         if (element->HasAttribute(actionAttribute))
@@ -94,11 +139,12 @@ void sendEditKey(Rml::Element& field, const Rml::Input::KeyIdentifier key) {
     field.DispatchEvent(Rml::EventId::Keydown, parameters);
 }
 
-TextMenu::TextMenu(Rml::Context& context) : context(context) {
+TextMenu::TextMenu(Rml::Context& context, TextSelection* selection) : context(context), selection(selection) {
     //! In the capture phase, so a right click keeps the selection that the field would move its cursor over.
     context.AddEventListener("mousedown", this, true);
     context.AddEventListener("click", this);
     context.AddEventListener("keydown", this, true);
+    context.AddEventListener("textinput", this, true);
     context.AddEventListener("mousescroll", this, true);
 }
 
@@ -107,6 +153,7 @@ TextMenu::~TextMenu() {
     context.RemoveEventListener("mousedown", this, true);
     context.RemoveEventListener("click", this);
     context.RemoveEventListener("keydown", this, true);
+    context.RemoveEventListener("textinput", this, true);
     context.RemoveEventListener("mousescroll", this, true);
 }
 
@@ -117,10 +164,20 @@ void TextMenu::ProcessEvent(Rml::Event& event) {
         if (menu && contains(*menu.get(), target))
             return;
         close();
-        if (event.GetParameter<int>("button", 0) != 1 || !isTextField(target) || target->HasAttribute("disabled"))
+        const Rml::Vector2f mouse{event.GetParameter<float>("mouse_x", 0), event.GetParameter<float>("mouse_y", 0)};
+        if (event.GetParameter<int>("button", 0) != 1 || !target)
+            return;
+        if (isTextField(target)) {
+            if (target->HasAttribute("disabled"))
+                return;
+            event.StopPropagation();
+            open(*target, mouse);
+            return;
+        }
+        if (!selection || !selection->covers(mouse))
             return;
         event.StopPropagation();
-        open(*target, {event.GetParameter<float>("mouse_x", 0), event.GetParameter<float>("mouse_y", 0)});
+        openForSelection(*target, mouse);
         return;
     }
     case Rml::EventId::Click:
@@ -132,8 +189,12 @@ void TextMenu::ProcessEvent(Rml::Event& event) {
         }
         event.StopPropagation();
         return;
+    case Rml::EventId::Textinput:
     case Rml::EventId::Keydown:
-        if (!menu)
+        //! RmlUi has no read-only field, so a field with readonly gets no key that changes its text.
+        if (isTextField(target) && !editable(*target) && changesText(event))
+            event.StopPropagation();
+        if (event.GetId() == Rml::EventId::Textinput || !menu)
             return;
         if (event.GetParameter<int>("key_identifier", Rml::Input::KI_UNKNOWN) == Rml::Input::KI_ESCAPE)
             event.StopPropagation();
@@ -156,43 +217,28 @@ void TextMenu::open(Rml::Element& target, const Rml::Vector2f mouse) {
     const Selection selection = selectionOf(target);
     const bool selected = selection.end > selection.start && !hidesText(target);
     const bool writable = editable(target);
-    struct Item {
-        const char* action;
-        const char* label;
-        const char* hotkey;
-        bool enabled;
-    };
     const std::array items{
         Item{"cut", "Cut", "Mod+X", selected && writable},
         Item{"copy", "Copy", "Mod+C", selected},
         Item{"paste", "Paste", "Mod+V", writable && clipboardHasText()},
         Item{"select", "Select all", "Mod+A", true},
     };
-    Rml::String markup;
-    for (const Item& item : items) {
-        markup += std::format(R"(<div class="menu-item{}" {}="{}"><span>{}</span><span class="kbd">{}</span></div>)", item.enabled ? "" : " disabled",
-                              actionAttribute, item.action, item.label, formatHotkey(*parseHotkey(item.hotkey)));
-        if (item.action == std::string_view("paste"))
-            markup += R"(<div class="menu-separator"></div>)";
-    }
-
-    Rml::Element* element = document->AppendChild(document->CreateElement("div"));
-    element->SetClassNames("menu text-menu");
+    Rml::Element* element = showMenu(context, *document, items, mouse);
     element->SetAttribute("selection-start", selection.start);
     element->SetAttribute("selection-end", selection.end);
-    element->SetInnerRML(markup);
-    document->UpdateDocument();
     menu = element->GetObserverPtr();
+}
 
-    const float dp = context.GetDensityIndependentPixelRatio();
-    const float margin = marginDp * dp;
-    const Rml::Vector2f viewport(context.GetDimensions());
-    const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
-    const Rml::Vector2f origin = document->GetAbsoluteOffset(Rml::BoxArea::Border);
-    const float left = mouse.x + size.x + margin <= viewport.x ? mouse.x : mouse.x - size.x;
-    const float top = mouse.y + size.y + margin <= viewport.y ? mouse.y : mouse.y - size.y;
-    element->SetProperty(Rml::PropertyId::Left, Rml::Property(std::max(margin, left) - origin.x, Rml::Unit::PX));
-    element->SetProperty(Rml::PropertyId::Top, Rml::Property(std::max(margin, top) - origin.y, Rml::Unit::PX));
+void TextMenu::openForSelection(Rml::Element& target, const Rml::Vector2f mouse) {
+    Rml::ElementDocument* document = target.GetOwnerDocument();
+    if (!document)
+        return;
+    field.reset();
+    const std::array items{
+        Item{"copy", "Copy", "Mod+C", true},
+        Item{"select", "Select all", "Mod+A", true},
+    };
+    menu = showMenu(context, *document, items, mouse)->GetObserverPtr();
 }
 
 void TextMenu::close() {
@@ -203,7 +249,15 @@ void TextMenu::close() {
 
 void TextMenu::run(const Rml::String& action) {
     Rml::Element* target = field.get();
-    if (!target || !menu) {
+    if (!target) {
+        close();
+        if (action == "copy")
+            selection->copy();
+        else if (action == "select")
+            selection->selectAll();
+        return;
+    }
+    if (!menu) {
         close();
         return;
     }

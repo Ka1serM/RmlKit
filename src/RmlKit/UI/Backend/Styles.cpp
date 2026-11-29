@@ -1,0 +1,95 @@
+#include "RmlKit/UI/Backend/Styles.h"
+
+#include <format>
+#include <memory>
+#include <utility>
+
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/Core.h>
+#include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Factory.h>
+#include <RmlUi/Core/StyleSheetContainer.h>
+#include <SDL3/SDL_video.h>
+
+#include "RmlKit/UI/Backend/Fatal.h"
+
+namespace RmlKit::UI {
+
+namespace {
+
+Rml::SharedPtr<Rml::StyleSheetContainer> load(const Rml::String& path) {
+    Rml::SharedPtr<Rml::StyleSheetContainer> sheet = Rml::Factory::InstanceStyleSheetFile(path);
+    if (!sheet)
+        fatal(std::format("RmlUi cannot load {}", path));
+    return sheet;
+}
+
+}
+
+Styles::Styles() {
+    if (instance)
+        fatal("The styles already exist");
+    instance = this;
+    Rml::RegisterPlugin(this);
+}
+
+Styles::~Styles() {
+    Rml::UnregisterPlugin(this);
+    instance = nullptr;
+}
+
+Styles& Styles::getInstance() {
+    if (!instance)
+        fatal("The styles do not exist");
+    return *instance;
+}
+
+void Styles::use(const std::span<const char* const> paths) {
+    Styles& styles = getInstance();
+    styles.library.assign(paths.begin(), paths.end());
+    for (const auto& [document, own] : styles.documents)
+        styles.apply(*document, own.get());
+}
+
+void Styles::setColorScheme(const ColorScheme scheme) {
+    getInstance().scheme = scheme;
+}
+
+bool Styles::isLight() {
+    const ColorScheme scheme = getInstance().scheme;
+    if (scheme == ColorScheme::System)
+        return SDL_GetSystemTheme() == SDL_SYSTEM_THEME_LIGHT;
+    return scheme == ColorScheme::Light;
+}
+
+void Styles::applyColorScheme(Rml::Context& context) {
+    const bool light = isLight();
+    context.ActivateTheme("light", light);
+    context.ActivateTheme("dark", !light);
+}
+
+int Styles::GetEventClasses() {
+    return EVT_DOCUMENT;
+}
+
+void Styles::OnDocumentLoad(Rml::ElementDocument* document) {
+    const Rml::StyleSheetContainer* linked = document->GetStyleSheetContainer();
+    Rml::SharedPtr<Rml::StyleSheetContainer> own = linked ? linked->CombineStyleSheetContainer(Rml::StyleSheetContainer()) : nullptr;
+    apply(*document, own.get());
+    documents.emplace(document, std::move(own));
+}
+
+void Styles::OnDocumentUnload(Rml::ElementDocument* document) {
+    documents.erase(document);
+}
+
+void Styles::apply(Rml::ElementDocument& document, const Rml::StyleSheetContainer* own) const {
+    const Rml::SharedPtr<Rml::StyleSheetContainer> sheet = std::make_shared<Rml::StyleSheetContainer>();
+    for (const Rml::String& path : library)
+        sheet->MergeStyleSheetContainer(*load(path));
+    if (own)
+        sheet->MergeStyleSheetContainer(*own);
+    document.SetStyleSheetContainer(sheet);
+}
+
+}

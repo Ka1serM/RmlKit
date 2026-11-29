@@ -1,0 +1,34 @@
+    <div class="view pg-view" id="windows" nav="windows" crumb="Multiple windows">
+        <demo-page title="Multiple windows" text="The app opens a window with openWindow. In a browser, a window is an overlay on the page.">
+            <div class="pg-grid">
+                <card title="Open a window" class="pg-card">
+                    <field label="Title"><input class="input pg-wide" type="text" data-value="windowForm.title"/></field>
+                    <div class="pg-row">
+                        <field label="Width"><input class="input pg-number" type="text" data-value="windowForm.width"/></field>
+                        <field label="Height"><input class="input pg-number" type="text" data-value="windowForm.height"/></field>
+                    </div>
+                    <checkbox data-checked="windowForm.child">Keep it above the main window</checkbox>
+                    <div class="pg-row"><btn variant="primary" icon="external-link" id="open-window" data-event-click="windowOpen()">Open</btn></div>
+                </card>
+                <section class="card pg-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Open windows</h3>
+                        <p class="card-description">{{ openWindows.size }} next to the main one</p>
+                    </div>
+                    <div class="pg-stretch">
+                        <div data-for="row, i : openWindows">
+                            <div class="pg-line"><span class="pg-window-title">{{ row.title }}</span><btn size="small" data-event-click="windowRaise(i)">Raise</btn><btn variant="danger" size="small" data-event-click="windowClose(i)">Close</btn></div>
+                        </div>
+                    </div>
+                </section>
+                <card title="Shared data" description="Open two windows, then change the counter in one of them." class="pg-card full">
+                    <p class="stat-value">{{ demo.count }}</p>
+                    <div class="pg-row">
+                        <btn icon="minus" data-event-click="demoAdd(-1)">Less</btn>
+                        <btn icon="plus" data-event-click="demoAdd(1)">More</btn>
+                    </div>
+                    <input class="input pg-wide" type="text" placeholder="Your name" data-value="demo.name"/>
+                </card>
+            </div>
+        </demo-page>
+    </div>

@@ -25,7 +25,7 @@ struct LogRows {
 
 //! RmlUi lays out every row again on any layout change, so the list binds only the rows near its viewport.
 struct LogsModel {
-    static constexpr float rowHeight = 22;
+    static constexpr float rowHeight = 36;
 
     std::vector<LogLine> lines;
     int warningCount = 0;

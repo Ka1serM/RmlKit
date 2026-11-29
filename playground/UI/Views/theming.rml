@@ -1,0 +1,31 @@
+    <div class="view pg-view" id="theming" nav="theming" crumb="Theming">
+        <demo-page title="Theming" text="A style library gives every document its look. It follows the colour scheme of the system.">
+            <demo-block title="Style library" layout="row">
+                <btn data-event-click="useStyle('substrate')">Substrate</btn>
+                <btn data-event-click="useStyle('shadcn')">shadcn</btn>
+                <btn data-event-click="useStyle('html')">Plain HTML</btn>
+            </demo-block>
+            <demo-block title="Colour scheme">
+                <div class="segment">
+                    <segment-item icon="monitor" data-class-on="lookScheme == 'system'" data-event-click="useScheme('system')">System</segment-item>
+                    <segment-item icon="sun" data-class-on="lookScheme == 'light'" data-event-click="useScheme('light')">Light</segment-item>
+                    <segment-item icon="moon" data-class-on="lookScheme == 'dark'" data-event-click="useScheme('dark')">Dark</segment-item>
+                </div>
+            </demo-block>
+            <demo-block title="Size">
+                <div class="segment">
+                    <segment-item data-class-on="lookScale == 0.75" data-event-click="useScale(0.75)">75%</segment-item>
+                    <segment-item data-class-on="lookScale == 0.9" data-event-click="useScale(0.9)">90%</segment-item>
+                    <segment-item data-class-on="lookScale == 1" data-event-click="useScale(1)">100%</segment-item>
+                    <segment-item data-class-on="lookScale == 1.1" data-event-click="useScale(1.1)">110%</segment-item>
+                    <segment-item data-class-on="lookScale == 1.25" data-event-click="useScale(1.25)">125%</segment-item>
+                    <segment-item data-class-on="lookScale == 1.5" data-event-click="useScale(1.5)">150%</segment-item>
+                </div>
+            </demo-block>
+            <demo-block title="Surfaces" layout="row">
+                <div class="card pg-token"><p class="body-strong">Card</p></div>
+                <div class="alert pg-token"><p class="body-strong">Alert</p></div>
+                <div class="skeleton pg-token"><p class="body-strong">Muted</p></div>
+            </demo-block>
+        </demo-page>
+    </div>

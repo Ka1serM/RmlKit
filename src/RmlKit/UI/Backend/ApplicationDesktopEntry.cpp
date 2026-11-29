@@ -19,8 +19,7 @@ namespace RmlKit::UI {
 
 namespace {
 
-constexpr std::string_view launcherResource = "RmlKit/Desktop/launcher.desktop";
-constexpr std::string_view generatedMarker = "X-" PRODUCT_NAME "-Generated=true";
+constexpr std::string_view generatedMarker = "X-RmlKit-Generated=true";
 
 std::unexpected<Core::Error> failure(std::string message) {
     return Core::fail("desktop", std::move(message));
@@ -69,14 +68,6 @@ std::string execArgument(const std::string& path) {
     return argument + '"';
 }
 
-std::expected<void, Core::Error> replace(std::string& text, const std::string_view placeholder, const std::string_view value) {
-    const std::size_t position = text.find(placeholder);
-    if (position == std::string::npos)
-        return failure(std::format("The desktop entry has no {}.", placeholder));
-    text.replace(position, placeholder.size(), value);
-    return {};
-}
-
 std::expected<void, Core::Error> write(const std::filesystem::path& file, const std::string_view bytes) {
     std::error_code error;
     std::filesystem::create_directories(file.parent_path(), error);
@@ -92,16 +83,16 @@ std::expected<void, Core::Error> write(const std::filesystem::path& file, const 
 
 }
 
-std::expected<void, Core::Error> Application::installDesktopEntry() {
-    if (std::string_view(APP_ID).empty() || std::getenv("FLATPAK_ID") || !EmbeddedResources::exists(std::string(launcherResource)))
+std::expected<void, Core::Error> Application::installDesktopEntry(const AppIdentity& identity) {
+    const bool svg = EmbeddedResources::exists("assets/icon.svg");
+    if (identity.id.empty() || std::getenv("FLATPAK_ID") || (!svg && !EmbeddedResources::exists("assets/icon.png")))
         return {};
-    const bool svg = EmbeddedResources::exists("RmlKit/Desktop/icon.svg");
     const auto data = dataDirectory();
     if (!data)
         return std::unexpected(data.error());
-    const std::filesystem::path launcher = *data / "applications" / APP_ID ".desktop";
-    const std::filesystem::path icon =
-        svg ? *data / "icons" / "hicolor" / "scalable" / "apps" / APP_ID ".svg" : *data / "icons" / "hicolor" / "256x256" / "apps" / APP_ID ".png";
+    const std::filesystem::path launcher = *data / "applications" / (identity.id + ".desktop");
+    const std::filesystem::path icon = svg ? *data / "icons" / "hicolor" / "scalable" / "apps" / (identity.id + ".svg")
+                                           : *data / "icons" / "hicolor" / "256x256" / "apps" / (identity.id + ".png");
 
     std::error_code error;
     if (std::filesystem::exists(launcher, error)) {
@@ -118,12 +109,10 @@ std::expected<void, Core::Error> Application::installDesktopEntry() {
     const auto executable = executablePath();
     if (!executable)
         return std::unexpected(executable.error());
-    std::string entry(EmbeddedResources::read(std::string(launcherResource)));
-    if (auto replaced = replace(entry, "{{EXECUTABLE}}", execArgument(Core::utf8(*executable))); !replaced)
-        return replaced;
-    if (auto replaced = replace(entry, "{{ICON}}", Core::utf8(icon)); !replaced)
-        return replaced;
-    if (auto written = write(icon, EmbeddedResources::read(svg ? "RmlKit/Desktop/icon.svg" : "RmlKit/Desktop/icon.png")); !written)
+    const std::string entry = std::format(
+        "[Desktop Entry]\nType=Application\nName={}\nComment={}\nExec={}\nIcon={}\nStartupWMClass={}\nTerminal=false\nCategories={}\n{}\n",
+        PRODUCT_NAME, identity.comment, execArgument(Core::utf8(*executable)), Core::utf8(icon), identity.id, identity.categories, generatedMarker);
+    if (auto written = write(icon, EmbeddedResources::read(svg ? "assets/icon.svg" : "assets/icon.png")); !written)
         return written;
     return write(launcher, entry);
 }
@@ -134,7 +123,7 @@ std::expected<void, Core::Error> Application::installDesktopEntry() {
 
 namespace RmlKit::UI {
 
-std::expected<void, Core::Error> Application::installDesktopEntry() {
+std::expected<void, Core::Error> Application::installDesktopEntry(const AppIdentity&) {
     return {};
 }
 

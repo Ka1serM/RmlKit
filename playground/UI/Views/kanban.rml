@@ -1,0 +1,15 @@
+    <div class="view pg-view" id="kanban" nav="kanban" crumb="Kanban">
+        <demo-page title="Kanban" text="Cards that you drag between columns.">
+            <demo-block title="Board" class="wide">
+                <div class="kanban">
+                    <div class="kanban-column" data-for="column, c : board" data-event-dragdrop="boardDrop(c)">
+                        <div class="kanban-head"><span class="body-strong">{{ column.title }}</span><badge>{{ column.cards.size }}</badge></div>
+                        <div class="kanban-card" data-for="card : column.cards" data-attr-card="card.id">
+                            <p>{{ card.title }}</p>
+                            <div class="flex items-center justify-between gap-4"><badge variant="outline">{{ card.label }}</badge><avatar>{{ card.person }}</avatar></div>
+                        </div>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

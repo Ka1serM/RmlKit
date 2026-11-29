@@ -1,0 +1,1 @@
+<label class="flex items-center gap-2 ${class}"><input type="checkbox" ${?name name="${name}"} ${?value value="${value}"} ${?data-checked data-checked="${data-checked}"} ${?checked checked=""} ${?disabled disabled=""}/><span slot="optional"></span></label>

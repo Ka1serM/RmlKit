@@ -1,0 +1,20 @@
+    <div class="view pg-view" id="item" nav="item" crumb="Item">
+        <demo-page title="Item" text="A row with media, text and actions.">
+            <demo-block title="Item">
+                <div class="pg-stretch pg-narrow">
+                    <item variant="outline" icon="package" title="Basic item" description="A title and a description."><btn size="small">Action</btn></item>
+                    <item variant="outline small link" icon="badge-check" title="Your profile is verified" description="The check took two minutes."><icon name="chevron-right"/></item>
+                    <item variant="muted" icon="lock" title="Security" description="Two sessions are open."><btn size="small">Review</btn></item>
+                </div>
+            </demo-block>
+            <demo-block title="Group">
+                <div class="item-group pg-narrow">
+                    <item avatar="AL" title="Ada Lovelace" description="Analytical engine"><icon-btn icon="plus"/></item>
+                    <div class="separator"></div>
+                    <item avatar="AT" title="Alan Turing" description="Computability"><icon-btn icon="plus"/></item>
+                    <div class="separator"></div>
+                    <item avatar="GH" title="Grace Hopper" description="Compilers"><icon-btn icon="plus"/></item>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

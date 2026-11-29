@@ -1,0 +1,1 @@
+<button class="toggle-item ${variant} ${class}" ${?bind data-class-on="${bind} == '${value}'" data-event-click="${bind} = '${value}'"}>${?icon <svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/>}<span slot="optional"></span></button>

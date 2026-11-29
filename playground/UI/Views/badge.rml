@@ -1,0 +1,17 @@
+    <div class="view pg-view" id="badge" nav="badge" crumb="Badge">
+        <demo-page title="Badge" text="A small label for a state or a count.">
+            <demo-block title="Variants" layout="row">
+                <badge variant="solid">Default</badge>
+                <badge>Secondary</badge>
+                <badge variant="danger-solid">Destructive</badge>
+                <badge variant="outline">Outline</badge>
+            </demo-block>
+            <demo-block title="States" layout="row">
+                <badge variant="success">Success</badge>
+                <badge variant="warning">Warning</badge>
+                <badge variant="danger">Failed</badge>
+                <badge variant="info">Info</badge>
+                <badge variant="new">New</badge>
+            </demo-block>
+        </demo-page>
+    </div>

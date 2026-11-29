@@ -1,9 +1,7 @@
 cmake_path(SET rmlkit_ui_dir NORMALIZE "${CMAKE_CURRENT_SOURCE_DIR}/../ui")
 file(GLOB_RECURSE rmlkit_sources CONFIGURE_DEPENDS RmlKit/*.cpp)
-#! rmlkit_add_resources adds the resource reader with the index of the app's resources.
+#! rmlkit_add_app adds the resource reader with the index of the app's resources.
 list(FILTER rmlkit_sources EXCLUDE REGEX "/EmbeddedResourcesDesktop\\.cpp$")
-#! rmlkit_add_app adds the main function to the app.
-list(FILTER rmlkit_sources EXCLUDE REGEX "/UI/Main\\.cpp$")
 if(PLATFORM_WEB)
     list(FILTER rmlkit_sources EXCLUDE REGEX "Desktop\\.cpp$")
 else()
@@ -23,12 +21,11 @@ add_library(RmlKit STATIC ${rmlkit_sources})
 add_library(RmlKit::RmlKit ALIAS RmlKit)
 target_include_directories(RmlKit PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(RmlKit PUBLIC rmlui_backend plutovg::plutovg TBB::tbb RmlKitShaders)
-target_compile_options(RmlKit PRIVATE -fno-exceptions -fno-rtti)
+target_compile_options(RmlKit PUBLIC -fno-exceptions -fno-rtti)
 target_compile_definitions(RmlKit
     PUBLIC PLATFORM_WINDOWS=$<BOOL:${PLATFORM_WINDOWS}> PLATFORM_LINUX=$<BOOL:${PLATFORM_LINUX}> PLATFORM_WEB=$<BOOL:${PLATFORM_WEB}>
-        RMLKIT_VIDEO=$<BOOL:${RMLKIT_VIDEO}>
-    PRIVATE PRODUCT_NAME="${CMAKE_PROJECT_NAME}" PRODUCT_VERSION="${CMAKE_PROJECT_VERSION}" APP_ID="${RMLKIT_APP_ID}"
-        UI_SOURCE_DIR="${RMLKIT_UI_SOURCE_DIR}" ASSET_SOURCE_DIR="${RMLKIT_ASSET_SOURCE_DIR}" KIT_UI_DIR="${rmlkit_ui_dir}")
+        RMLKIT_VIDEO=$<BOOL:${RMLKIT_VIDEO}> RMLKIT_WEB_WORKERS=${RMLKIT_WEB_WORKERS} PRODUCT_NAME="${CMAKE_PROJECT_NAME}"
+    PRIVATE PRODUCT_VERSION="${CMAKE_PROJECT_VERSION}" KIT_UI_DIR="${rmlkit_ui_dir}")
 target_precompile_headers(RmlKit PRIVATE <RmlUi/Core/Types.h> <RmlUi/Core/DataModelHandle.h> <algorithm> <expected> <format>
     <memory> <optional> <string> <string_view> <utility> <vector> "${CMAKE_CURRENT_SOURCE_DIR}/RmlKit/Core/StdGaps.h")
 if(RMLKIT_VIDEO)
@@ -44,8 +41,8 @@ elseif(PLATFORM_LINUX)
     pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
     target_link_libraries(RmlKit PUBLIC PkgConfig::WAYLAND_CLIENT)
 elseif(PLATFORM_WEB)
-    target_link_options(RmlKit INTERFACE "--js-library=${PROJECT_SOURCE_DIR}/web/library.js" "--pre-js=${PROJECT_SOURCE_DIR}/web/files.js")
-    set_property(TARGET RmlKit APPEND PROPERTY INTERFACE_LINK_DEPENDS "${PROJECT_SOURCE_DIR}/web/library.js;${PROJECT_SOURCE_DIR}/web/files.js")
+    target_link_options(RmlKit INTERFACE "--js-library=${RMLKIT_DIR}/web/library.js" "--pre-js=${RMLKIT_DIR}/web/files.js")
+    set_property(TARGET RmlKit APPEND PROPERTY INTERFACE_LINK_DEPENDS "${RMLKIT_DIR}/web/library.js;${RMLKIT_DIR}/web/files.js")
     #! The JS side (web/files.js, web/library.js) calls these exports only by name, so the linker would otherwise drop their objects from the static library.
     foreach(export IN ITEMS rmlkit_mount_open rmlkit_mount_add rmlkit_mount_remove rmlkit_mount_slot rmlkit_paste rmlkit_url_view
                             rmlkit_dialog_chosen rmlkit_dialog_cancelled rmlkit_dialog_error)

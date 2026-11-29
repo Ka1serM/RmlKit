@@ -1,0 +1,7 @@
+    <div class="view pg-view" id="numberfield" nav="numberfield" crumb="Number field">
+        <demo-page title="Number field" text="A number with buttons to change it.">
+            <demo-block title="Number field">
+                <div class="number-field"><div class="number-step" data-event-click="demo.count = demo.count - 1"><icon name="minus"/></div><span>{{ demo.count }}</span><div class="number-step" data-event-click="demo.count = demo.count + 1"><icon name="plus"/></div></div>
+            </demo-block>
+        </demo-page>
+    </div>

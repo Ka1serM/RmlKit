@@ -1,0 +1,8 @@
+    <div class="view pg-view" id="tags" nav="tags" crumb="Tags input">
+        <demo-page title="Tags input" text="A field that holds words.">
+            <demo-block title="Tags input">
+                <div class="tags flex flex-col w-90 box-border" style="flex-direction: row;"><div class="tag" data-for="name, i : widgets.tags"><span>{{ name }}</span><icon name="x" data-event-click="widgetTagRemove(i)"/></div><input type="text" placeholder="Add a tag..." data-value="widgets.tag"/></div>
+                <p class="text-muted">Enter adds a tag. Backspace removes the last one.</p>
+            </demo-block>
+        </demo-page>
+    </div>

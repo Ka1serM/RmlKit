@@ -1,0 +1,10 @@
+    <div class="view pg-view" id="ratio" nav="ratio" crumb="Aspect ratio">
+        <demo-page title="Aspect ratio" text="Keeps the form of its content.">
+            <demo-block title="16 to 9">
+                <div class="pg-narrow"><div class="ratio"><div class="ratio-fill"><icon name="image"/></div></div></div>
+            </demo-block>
+            <demo-block title="Square">
+                <div style="width: 200dp;"><div class="ratio square"><div class="ratio-fill"><icon name="image"/></div></div></div>
+            </demo-block>
+        </demo-page>
+    </div>

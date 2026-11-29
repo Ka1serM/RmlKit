@@ -1,0 +1,1 @@
+<label class="choice-card ${class}"><input type="${type}" ${?name name="${name}"} ${?value value="${value}"} ${?data-checked data-checked="${data-checked}"} ${?checked checked=""} ${?disabled disabled=""}/><div slot=""><p class="body-strong">${title}</p>${?description <p class="text-muted">${description}</p>}</div></label>

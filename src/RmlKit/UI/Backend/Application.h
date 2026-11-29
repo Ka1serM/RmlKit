@@ -27,12 +27,22 @@
 
 namespace RmlKit::UI {
 
+//! The id names the app to the desktop: the Wayland app id, and the name of the Linux launcher, which shows the comment and lies in the categories.
+struct AppIdentity {
+    Rml::String id;
+    Rml::String comment;
+    Rml::String categories;
+};
+
 class Application {
 public:
-    explicit Application(const WindowOptions& options = {});
+    explicit Application(const AppIdentity& identity, const WindowOptions& options = {});
     virtual ~Application();
     Application(const Application&) = delete;
     Application& operator=(const Application&) = delete;
+
+    //! An app that needs more of the GPU than the WebGPU defaults hides this with its own needs; run<App> asks the browser for them before the app starts.
+    static constexpr NoorRHI::DeviceNeeds deviceNeeds{};
 
     virtual std::expected<void, Core::Error> startup() = 0;
     virtual std::expected<void, Core::Error> shutdown() = 0;
@@ -52,6 +62,15 @@ protected:
     VideoStore& getVideos() { return rml.getVideos(); }
 #endif
 
+    //! Draws the frame statistics over every window, the ones that open later too; on the web, over the main window, which also draws the overlays.
+    void setStatsShown(bool shown);
+    bool areStatsShown() const { return statsShown; }
+    //! Scales every dp size in every window, the ones that open later too: 1 is the display's own size. On the desktop, Ctrl and the wheel, Ctrl+Plus, Ctrl+Minus and Ctrl+0 step it like a browser zoom; on the web the browser zooms the page itself.
+    void setScale(float value);
+    float getScale() const { return scale; }
+    //! Steps the scale up or down through the browser zoom levels, or back to 1 for 0.
+    void stepScale(int direction);
+    virtual void scaleChanged(float) {}
     void closeDocuments();
     //! The window stays valid until windowClosed returns for it.
     SecondaryWindow& openWindow(const WindowOptions& options);
@@ -62,7 +81,7 @@ protected:
 private:
     class Sdl {
     public:
-        Sdl();
+        explicit Sdl(const Rml::String& id);
         ~Sdl();
         Sdl(const Sdl&) = delete;
         Sdl& operator=(const Sdl&) = delete;
@@ -71,8 +90,8 @@ private:
         static void setPlatformHints();
     };
 
-    //! On Linux, writes the app's launcher and icon to the user's data folder, so the desktop lists the app and shows its icon on Wayland. It keeps a launcher that the user edited, and does nothing in a Flatpak, on Windows, on the web, or when rmlkit_add_app had no ICON.
-    static std::expected<void, Core::Error> installDesktopEntry();
+    //! On Linux, writes the app's launcher and assets/icon.svg or assets/icon.png to the user's data folder, so the desktop lists the app and shows its icon on Wayland. It keeps a launcher that the user edited, and does nothing in a Flatpak, on Windows, on the web, or without an icon.
+    static std::expected<void, Core::Error> installDesktopEntry(const AppIdentity& identity);
 #if PLATFORM_WINDOWS
     static bool SDLCALL watchEvent(void* application, SDL_Event* event);
 #endif
@@ -87,6 +106,9 @@ private:
     void scheduleWake(double seconds);
     void draw();
     void removeClosedWindows();
+#if !PLATFORM_WEB
+    bool zoom(const SDL_Event& event);
+#endif
     //! Gives the event to the secondary window that it belongs to; false when it belongs to the main window.
     bool routeToWindow(SDL_Event& event);
 #if PLATFORM_WEB
@@ -122,6 +144,9 @@ private:
 #endif
     bool running = true;
     bool framePending = true;
+    bool statsShown = false;
+    float scale = 1.0f;
+    float wheelZoom = 0.0f;
     std::optional<SDL_Event> pendingMotion;
     Uint32 wakeEvent = 0;
     SDL_TimerID wakeTimer = 0;

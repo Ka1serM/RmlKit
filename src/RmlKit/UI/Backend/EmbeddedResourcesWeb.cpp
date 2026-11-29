@@ -4,6 +4,7 @@
 #include <format>
 #include <fstream>
 #include <iterator>
+#include <system_error>
 #include <mutex>
 #include <unordered_map>
 
@@ -36,9 +37,11 @@ std::string_view EmbeddedResources::read(const std::string& path) {
     return loaded.emplace(path, std::string(std::istreambuf_iterator<char>(stream), {})).first->second;
 }
 
+//! As in the desktop index, a folder that the app does not ship has no files.
 std::vector<std::string> EmbeddedResources::list(const std::string& directory) {
     std::vector<std::string> names;
-    for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(location(directory)))
+    std::error_code error;
+    for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(location(directory), error))
         if (entry.is_regular_file())
             names.push_back(entry.path().filename().string());
     return names;
@@ -47,7 +50,8 @@ std::vector<std::string> EmbeddedResources::list(const std::string& directory) {
 std::vector<std::string> EmbeddedResources::files(const std::string& directory) {
     const std::filesystem::path root = location(directory);
     std::vector<std::string> paths;
-    for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(root))
+    std::error_code error;
+    for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(root, error))
         if (entry.is_regular_file())
             paths.push_back(entry.path().lexically_relative(root).generic_string());
     return paths;

@@ -1,0 +1,17 @@
+    <div class="view pg-view" id="navigationmenu" nav="navigationmenu" crumb="Navigation menu">
+        <demo-page title="Navigation menu" text="Links of a site, with panels that open on hover.">
+            <demo-block title="Navigation menu">
+                <div class="navigation-menu">
+                    <div class="navigation-item">
+                        <div class="navigation-trigger"><span>Getting started</span><icon name="chevron-down"/></div>
+                        <div class="popover" style="width: 250dp;"><div class="navigation-link"><p class="body-strong">Introduction</p><p class="text-muted">Components for native apps.</p></div><div class="navigation-link"><p class="body-strong">Installation</p><p class="text-muted">Add the library to a project.</p></div><div class="navigation-link"><p class="body-strong">Typography</p><p class="text-muted">Headings, text and lists.</p></div></div>
+                    </div>
+                    <div class="navigation-item">
+                        <div class="navigation-trigger"><span>Components</span><icon name="chevron-down"/></div>
+                        <div class="popover" style="width: 480dp;"><div class="navigation-grid"><div class="navigation-link"><p class="body-strong">Alert dialog</p><p class="text-muted">Asks before an action.</p></div><div class="navigation-link"><p class="body-strong">Hover card</p><p class="text-muted">Shows what is behind a link.</p></div><div class="navigation-link"><p class="body-strong">Progress</p><p class="text-muted">Shows how far a task is.</p></div><div class="navigation-link"><p class="body-strong">Scroll area</p><p class="text-muted">Scrolls a part of the page.</p></div><div class="navigation-link"><p class="body-strong">Tabs</p><p class="text-muted">Shows one section at a time.</p></div><div class="navigation-link"><p class="body-strong">Tooltip</p><p class="text-muted">Explains a control.</p></div></div></div>
+                    </div>
+                    <div class="navigation-item"><div class="navigation-trigger" data-event-click="toast('', 'Docs', '')"><span>Docs</span></div></div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,74 @@
+    <div class="view pg-view" id="home" nav="home" crumb="Dashboard">
+        <demo-page title="Dashboard" text="A page of real components. Every one follows the style and the colour scheme of the title bar.">
+            <div class="flex items-center justify-between gap-4 pg-dash-bar">
+                <div class="segment">
+                    <segment-item bind="demo.dashboard" value="overview">Overview</segment-item>
+                    <segment-item bind="demo.dashboard" value="binding">Data binding</segment-item>
+                    <segment-item bind="demo.dashboard" value="notifications">Notifications</segment-item>
+                </div>
+                <btn variant="primary" icon="download" data-event-click="toast('success', 'Report ready', 'The report is in the downloads folder.')">Download</btn>
+            </div>
+            <div data-if="demo.dashboard == 'overview'">
+                <div class="pg-stats">
+                <div class="stat pg-stat">
+                    <div class="flex items-center justify-between gap-4"><p class="stat-label">Total revenue</p><icon name="dollar-sign"/></div>
+                    <div><p class="stat-value">$52,894.00</p><p class="stat-delta">+18.2% from last month</p></div>
+                </div>
+                <div class="stat pg-stat">
+                    <div class="flex items-center justify-between gap-4"><p class="stat-label">Subscriptions</p><icon name="users"/></div>
+                    <div><p class="stat-value">+1,875</p><p class="stat-delta">+12.4% from last month</p></div>
+                </div>
+                <div class="stat pg-stat">
+                    <div class="flex items-center justify-between gap-4"><p class="stat-label">Sales</p><icon name="credit-card"/></div>
+                    <div><p class="stat-value">+9,460</p><p class="stat-delta">+7.9% from last month</p></div>
+                </div>
+                <div class="stat pg-stat">
+                    <div class="flex items-center justify-between gap-4"><p class="stat-label">Active now</p><icon name="activity"/></div>
+                    <div><p class="stat-value">418</p><p class="stat-delta">+36 since the last hour</p></div>
+                </div>
+                </div>
+                <div class="pg-dash">
+                    <card title="Overview" class="pg-chart-card">
+                        <div class="pg-chart">
+                            <div class="pg-axis"><span>$6000</span><span>$4500</span><span>$3000</span><span>$1500</span><span>$0</span></div>
+                            <div class="pg-bars">
+                                <div class="pg-bar-slot" tooltip="Jan: $3,200"><div class="pg-bar" style="height: 53%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Feb: $4,100"><div class="pg-bar" style="height: 68%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Mar: $2,800"><div class="pg-bar" style="height: 46%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Apr: $5,200"><div class="pg-bar" style="height: 86%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="May: $3,900"><div class="pg-bar" style="height: 65%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Jun: $4,600"><div class="pg-bar" style="height: 76%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Jul: $5,600"><div class="pg-bar" style="height: 93%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Aug: $3,400"><div class="pg-bar" style="height: 56%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Sep: $4,900"><div class="pg-bar" style="height: 81%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Oct: $4,200"><div class="pg-bar" style="height: 70%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Nov: $5,900"><div class="pg-bar" style="height: 98%;"></div></div>
+                                <div class="pg-bar-slot" tooltip="Dec: $5,100"><div class="pg-bar" style="height: 85%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="pg-months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+                    </card>
+                    <card title="Recent sales" description="You made 265 sales this month." class="pg-sales">
+                        <div class="pg-line"><avatar>AL</avatar><div class="flex-1 text-left"><p class="body-strong">Ada Lovelace</p><p class="text-muted">ada@example.com</p></div><p class="body-strong">+$1,999.00</p></div>
+                        <div class="pg-line"><avatar>AT</avatar><div class="flex-1 text-left"><p class="body-strong">Alan Turing</p><p class="text-muted">alan@example.com</p></div><p class="body-strong">+$39.00</p></div>
+                        <div class="pg-line"><avatar>BL</avatar><div class="flex-1 text-left"><p class="body-strong">Barbara Liskov</p><p class="text-muted">barbara@example.com</p></div><p class="body-strong">+$299.00</p></div>
+                        <div class="pg-line"><avatar>GH</avatar><div class="flex-1 text-left"><p class="body-strong">Grace Hopper</p><p class="text-muted">grace@example.com</p></div><p class="body-strong">+$99.00</p></div>
+                        <div class="pg-line"><avatar>DK</avatar><div class="flex-1 text-left"><p class="body-strong">Donald Knuth</p><p class="text-muted">donald@example.com</p></div><p class="body-strong">+$39.00</p></div>
+                    </card>
+                </div>
+            </div>
+            <div class="pg-stretch" data-if="demo.dashboard == 'binding'">
+                <card title="One model" description="The buttons call demoAdd. Every view of the value follows, in all windows." class="flex flex-col w-90 box-border">
+                    <p class="stat-value">{{ demo.count }}</p>
+                    <div class="pg-row"><btn icon="minus" data-event-click="demoAdd(-1)">Less</btn><btn icon="plus" data-event-click="demoAdd(1)">More</btn><btn variant="ghost" icon="app-window" data-event-click="windowOpen()">Open a window</btn></div>
+                    <input class="input" type="text" placeholder="Your name" data-value="demo.name"/>
+                    <div class="pg-row"><btn variant="primary" data-event-click="demoGreet()">Say hello</btn></div>
+                </card>
+            </div>
+            <div class="pg-stretch" data-if="demo.dashboard == 'notifications'">
+                <card title="Notifications" description="Each button shows a toast." class="flex flex-col w-90 box-border">
+                    <div class="pg-row"><btn data-event-click="toast('info', 'Playground', 'This is a note.')">Note</btn><btn data-event-click="toast('warning', 'Playground', 'This is a warning.')">Warning</btn><btn data-event-click="toast('error', 'Playground', 'This is an error.')">Error</btn></div>
+                </card>
+            </div>
+        </demo-page>
+    </div>

@@ -1,0 +1,13 @@
+    <div class="view pg-view" id="codeeditor" nav="codeeditor" crumb="Code editor">
+        <demo-page title="Code editor" text="RML with colours in a text field. The text can be selected and copied, and without readonly it can be edited.">
+            <demo-block title="Live RML">
+                <div class="flex gap-4 w-full">
+                    <div class="pg-editor flex-1 h-48"><code-editor class="size-full" data-value="demo.code"/></div>
+                    <div class="pg-editor-result flex-1" data-rml="demo.code"></div>
+                </div>
+            </demo-block>
+            <demo-block title="Read-only">
+                <div class="pg-editor w-full"><code-editor readonly="" value="&lt;btn variant=&quot;primary&quot;&gt;Read only&lt;/btn&gt;"/></div>
+            </demo-block>
+        </demo-page>
+    </div>

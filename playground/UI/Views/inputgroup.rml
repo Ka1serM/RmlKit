@@ -1,0 +1,14 @@
+    <div class="view pg-view" id="inputgroup" nav="inputgroup" crumb="Input group">
+        <demo-page title="Input group" text="A field with parts before and after it.">
+            <demo-block title="Input group">
+                <div class="pg-stretch pg-wide">
+                    <div class="input-group"><icon name="search"/><input type="text" placeholder="Search..."/><span class="input-group-text">12 results</span></div>
+                    <div class="input-group"><span class="input-group-text">https://</span><input type="text" placeholder="example.com"/><icon name="info"/></div>
+                    <div class="input-group"><icon name="mail"/><input type="text" placeholder="Email"/><span class="kbd">Enter</span></div>
+                </div>
+            </demo-block>
+            <demo-block title="Text area">
+                <div class="input-group tall flex flex-col w-90 box-border"><textarea placeholder="Ask, search or chat..."></textarea><div class="input-group-bar"><icon-btn variant="secondary" icon="plus"/><span class="flex-1 text-left input-group-text">Auto</span><span class="input-group-text">52% used</span><icon-btn variant="on" icon="arrow-right"/></div></div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,22 @@
+    <div class="view pg-view" id="sidebarblock" nav="sidebarblock" crumb="Sidebar">
+        <demo-page title="Sidebar" text="The navigation of an application.">
+            <demo-block title="Sidebar" class="wide">
+                <div class="sidebar-block">
+                    <div class="sidebar-side">
+                        <p class="sidebar-heading">Platform</p>
+                        <div class="category-item" data-class-open="widgets.group" data-event-click="widgets.group = !widgets.group"><icon name="terminal"/><span>Playground</span><icon class="sidebar-caret" name="chevron-right"/></div>
+                        <div class="sidebar-sub" data-if="widgets.group"><div class="category-item"><span>History</span></div><div class="category-item"><span>Starred</span></div><div class="category-item"><span>Settings</span></div></div>
+                        <div class="category-item"><icon name="bot"/><span>Models</span></div>
+                        <div class="category-item"><icon name="book-open"/><span>Documentation</span></div>
+                        <p class="sidebar-heading">Projects</p>
+                        <div class="category-item"><icon name="chart-pie"/><span>Sales</span></div>
+                        <div class="category-item"><icon name="map"/><span>Travel</span></div>
+                    </div>
+                    <div class="sidebar-inset">
+                        <div class="sidebar-tiles"><div class="sidebar-tile"></div><div class="sidebar-tile"></div></div>
+                        <div class="sidebar-tile"></div>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

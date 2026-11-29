@@ -1,0 +1,21 @@
+    <div class="view pg-view" id="context" nav="context" crumb="Context menu">
+        <demo-page title="Context menu" text="A menu that opens at the pointer.">
+            <demo-block title="Context menu">
+                <div class="context-area" data-event-mousedown="widgets.contextX = ev.button == 1 ? ev.mouse_x : widgets.contextX; widgets.contextY = ev.button == 1 ? ev.mouse_y : widgets.contextY; demo.open = ev.button == 1 ? 'context' : demo.open"><span>Right click here</span></div>
+                <div class="pg-menu-scrim" data-if="demo.open == 'context'" data-event-click="demo.open = ''"></div>
+                <div class="popover menu context-menu" data-class-open="demo.open == 'context'" data-style-left="widgets.contextX + 'px'" data-style-top="widgets.contextY + 'px'">
+                            <menu-item hint="Ctrl+[" data-event-click="demoAction('Back')">Back</menu-item>
+                            <menu-item variant="disabled" hint="Ctrl+]" data-event-click="demoAction('Forward')">Forward</menu-item>
+                            <menu-item hint="Ctrl+R" data-event-click="demoAction('Reload')">Reload</menu-item>
+                            <div class="menu-item menu-sub"><span>Share</span><icon class="menu-arrow" name="chevron-right"/>
+                                <div class="popover menu"><menu-item data-event-click="demoAction('Email link')">Email link</menu-item><menu-item data-event-click="demoAction('Messages')">Messages</menu-item><menu-item data-event-click="demoAction('Notes')">Notes</menu-item></div>
+                            </div>
+                            <div class="menu-separator"></div>
+                            <menu-item hint="Ctrl+B" data-event-click="demoAction('Show bookmarks')">Show bookmarks</menu-item>
+                            <div class="menu-separator"></div>
+                            <menu-item variant="danger" data-event-click="demoAction('Delete')">Delete</menu-item>
+                </div>
+                <p class="text-muted">Last action: {{ demo.action }}</p>
+            </demo-block>
+        </demo-page>
+    </div>

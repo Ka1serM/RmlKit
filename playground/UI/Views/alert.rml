@@ -1,0 +1,17 @@
+    <div class="view pg-view" id="alert" nav="alert" crumb="Alert">
+        <demo-page title="Alert" text="A callout for the attention of the user.">
+            <demo-block title="Alert">
+                <div class="pg-narrow pg-stretch">
+                    <alert icon="circle-check" title="The changes are saved" text="This alert has an icon, a title and a text."/>
+                    <div class="alert"><icon name="info"/><p class="alert-title">This alert has only a title.</p></div>
+                    <div class="alert danger"><icon name="triangle-alert"/><div><p class="alert-title">The payment failed</p><p>Check the card, then try again.</p></div></div>
+                </div>
+            </demo-block>
+            <demo-block title="Banner">
+                <div class="pg-narrow pg-stretch">
+                    <banner title="An update is ready" message="It installs when the app closes."><btn size="small">Install</btn></banner>
+                    <banner variant="info" title="You work offline" message="The changes sync later."/>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

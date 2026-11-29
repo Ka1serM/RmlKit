@@ -1,0 +1,18 @@
+    <div class="view pg-view">
+        <div class="pg-page">
+            <section class="card pg-card">
+                <div class="card-header">
+                    <h3 class="card-title">One model, many windows</h3>
+                    <p class="card-description">This window shares the counter and the name with every other window.</p>
+                </div>
+                <p class="stat-value">{{ demo.count }}</p>
+                <div class="pg-row">
+                    <button class="button" data-event-click="demoAdd(-1)"><svg src="/UI/RmlKit/Icons/icon-minus.svg"/><span>Less</span></button>
+                    <button class="button" data-event-click="demoAdd(1)"><svg src="/UI/RmlKit/Icons/icon-plus.svg"/><span>More</span></button>
+                </div>
+                <input class="input pg-wide" type="text" placeholder="Your name" data-value="demo.name"/>
+                <p data-if="demo.name != ''">Hello, {{ demo.name }}.</p>
+                <p class="card-description">Windows next to the main one: {{ openWindows.size }}</p>
+            </section>
+        </div>
+    </div>

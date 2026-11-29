@@ -1,0 +1,32 @@
+    <div class="view pg-view" id="menus" nav="menus" crumb="Menu">
+        <demo-page title="Menu" text="A list of actions that opens from a button.">
+            <demo-block title="Dropdown menu">
+                <div class="relative flex">
+                    <btn data-event-click="demo.open = demo.open == 'menu' ? '' : 'menu'">Open</btn>
+                    <div class="pg-menu-scrim" data-if="demo.open == 'menu'" data-event-click="demo.open = ''"></div>
+                    <div class="popover menu pg-menu" data-class-open="demo.open == 'menu'">
+                        <p class="menu-label">My account</p>
+                        <menu-item icon="user" hint="Ctrl+P" data-event-click="demoAction('Profile')">Profile</menu-item>
+                        <menu-item icon="credit-card" hint="Ctrl+B" data-event-click="demoAction('Billing')">Billing</menu-item>
+                        <menu-item icon="settings" data-event-click="demoAction('Settings')">Settings</menu-item>
+                        <div class="menu-separator"></div>
+                        <menu-item variant="disabled">Not available</menu-item>
+                        <menu-item variant="danger" icon="trash-2" data-event-click="demoAction('Delete')">Delete</menu-item>
+                    </div>
+                </div>
+                <p class="text-muted">Last action: {{ demo.action }}</p>
+            </demo-block>
+            <demo-block title="Checkboxes">
+                <div class="relative flex">
+                    <btn data-event-click="demo.open = demo.open == 'checks' ? '' : 'checks'">View</btn>
+                    <div class="pg-menu-scrim" data-if="demo.open == 'checks'" data-event-click="demo.open = ''"></div>
+                    <div class="popover menu pg-menu" data-class-open="demo.open == 'checks'">
+                        <p class="menu-label">Appearance</p>
+                        <div class="menu-separator"></div>
+                        <div class="menu-item" data-event-click="demo.showStatus = !demo.showStatus"><div class="pg-menu-check"><icon data-if="demo.showStatus" name="check"/></div><span>Status bar</span></div>
+                        <div class="menu-item" data-event-click="demo.showPanel = !demo.showPanel"><div class="pg-menu-check"><icon data-if="demo.showPanel" name="check"/></div><span>Panel</span></div>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

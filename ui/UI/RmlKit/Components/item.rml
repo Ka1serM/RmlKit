@@ -1,0 +1,1 @@
+<div class="item ${variant} ${class}" slot="">${?icon <div class="item-media"><svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/></div>}${?avatar <div class="avatar"><span>${avatar}</span></div>}<div class="item-text"><p class="item-title">${title}</p>${?description <p class="item-detail">${description}</p>}</div></div>

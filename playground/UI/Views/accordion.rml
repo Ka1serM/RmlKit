@@ -1,0 +1,11 @@
+    <div class="view pg-view" id="accordion" nav="accordion" crumb="Accordion">
+        <demo-page title="Accordion" text="A list of headings that each open a section of content.">
+            <demo-block title="Accordion">
+                <div class="pg-narrow">
+                    <accordion-item bind="demo.accordion" value="style" title="Is it styled?"><p>Yes. The shadcn library gives it the look of the other components.</p></accordion-item>
+                    <accordion-item bind="demo.accordion" value="motion" title="Is it animated?"><p>Yes. The content slides open and the arrow turns.</p></accordion-item>
+                    <accordion-item bind="demo.accordion" value="native" title="Is it a browser?"><p>No. RmlUi lays it out and NoorRHI draws it.</p></accordion-item>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

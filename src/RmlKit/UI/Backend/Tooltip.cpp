@@ -104,7 +104,9 @@ void Tooltip::show(const Rml::Element& host, Rml::Vector2f cursor) {
     const float margin = marginDp * dp;
 
     const float below = cursor.y + cursorOffsetYDp * dp;
-    const float top = below + size.y + margin <= viewport.y ? below : cursor.y - gapDp * dp - size.y;
+    const bool above = below + size.y + margin > viewport.y;
+    const float top = above ? cursor.y - gapDp * dp - size.y : below;
+    element->SetClass("above", above);
     const float left = std::clamp(cursor.x + cursorOffsetXDp * dp, margin, std::max(margin, viewport.x - size.x - margin));
     element->SetProperty(Rml::PropertyId::Left, Rml::Property(left, Rml::Unit::PX));
     element->SetProperty(Rml::PropertyId::Top, Rml::Property(std::max(margin, top), Rml::Unit::PX));

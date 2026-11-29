@@ -12,13 +12,16 @@ class Element;
 
 namespace RmlKit::UI {
 
+class TextSelection;
+
 //! Sends an editing shortcut (Ctrl+A/C/V/X/Z/Y) to a text field, which RmlUi handles with Ctrl on every platform.
 void sendEditKey(Rml::Element& field, Rml::Input::KeyIdentifier key);
 
-//! The menu of every text field in a window: a right click opens Cut, Copy, Paste and Select all.
+//! The right-click menu of a window: Cut, Copy, Paste and Select all on a text field, where readonly keeps the text; Copy and Select all on selected text.
 class TextMenu final : public Rml::EventListener {
 public:
-    explicit TextMenu(Rml::Context& context);
+    //! Without a selection the menu is only for text fields.
+    TextMenu(Rml::Context& context, TextSelection* selection);
     TextMenu(const TextMenu&) = delete;
     TextMenu& operator=(const TextMenu&) = delete;
     ~TextMenu() override;
@@ -27,10 +30,12 @@ public:
 
 private:
     void open(Rml::Element& field, Rml::Vector2f mouse);
+    void openForSelection(Rml::Element& target, Rml::Vector2f mouse);
     void close();
     void run(const Rml::String& action);
 
     Rml::Context& context;
+    TextSelection* selection;
     Rml::ObserverPtr<Rml::Element> field;
     Rml::ObserverPtr<Rml::Element> menu;
 };

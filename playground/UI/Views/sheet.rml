@@ -1,0 +1,37 @@
+    <div class="view pg-view" id="sheet" nav="sheet" crumb="Sheet">
+        <demo-page title="Sheet" text="A panel that slides in from an edge of the window.">
+            <demo-block title="Sides">
+                <div class="pg-row">
+                    <btn data-event-click="demo.open = 'sheet-top'">Top</btn>
+                    <btn data-event-click="demo.open = 'sheet-right'">Right</btn>
+                    <btn data-event-click="demo.open = 'sheet-bottom'">Bottom</btn>
+                    <btn data-event-click="demo.open = 'sheet-left'">Left</btn>
+                </div>
+                <div class="overlay-scrim" data-class-open="demo.open == 'sheet-top' || demo.open == 'sheet-right' || demo.open == 'sheet-bottom' || demo.open == 'sheet-left'" data-event-click="demo.open = ''"></div>
+                <div class="sheet top" data-class-open="demo.open == 'sheet-top'">
+                    <div class="dialog-header"><p class="dialog-title">Edit profile</p><p class="dialog-text">This panel slides in from the top.</p></div>
+                    <input class="input" type="text" placeholder="Your name" data-value="demo.name"/>
+                    <div class="pg-row"><btn variant="primary" data-event-click="demo.open = ''">Save changes</btn></div>
+                    <div class="dialog-close" data-event-click="demo.open = ''"><icon name="x"/></div>
+                </div>
+                <div class="sheet right" data-class-open="demo.open == 'sheet-right'">
+                    <div class="dialog-header"><p class="dialog-title">Edit profile</p><p class="dialog-text">This panel slides in from the right.</p></div>
+                    <input class="input" type="text" placeholder="Your name" data-value="demo.name"/>
+                    <div class="pg-row"><btn variant="primary" data-event-click="demo.open = ''">Save changes</btn></div>
+                    <div class="dialog-close" data-event-click="demo.open = ''"><icon name="x"/></div>
+                </div>
+                <div class="sheet bottom" data-class-open="demo.open == 'sheet-bottom'">
+                    <div class="dialog-header"><p class="dialog-title">Edit profile</p><p class="dialog-text">This panel slides in from the bottom.</p></div>
+                    <input class="input" type="text" placeholder="Your name" data-value="demo.name"/>
+                    <div class="pg-row"><btn variant="primary" data-event-click="demo.open = ''">Save changes</btn></div>
+                    <div class="dialog-close" data-event-click="demo.open = ''"><icon name="x"/></div>
+                </div>
+                <div class="sheet left" data-class-open="demo.open == 'sheet-left'">
+                    <div class="dialog-header"><p class="dialog-title">Edit profile</p><p class="dialog-text">This panel slides in from the left.</p></div>
+                    <input class="input" type="text" placeholder="Your name" data-value="demo.name"/>
+                    <div class="pg-row"><btn variant="primary" data-event-click="demo.open = ''">Save changes</btn></div>
+                    <div class="dialog-close" data-event-click="demo.open = ''"><icon name="x"/></div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,15 @@
+    <div class="view pg-view" id="splitter" nav="splitter" crumb="Splitter">
+        <demo-page title="Splitter" text="Drag the line between two panes.">
+            <demo-block title="Columns and rows" class="wide">
+                <div class="pg-split">
+                    <div class="pg-pane sized" style="width: 220dp;"><span>Left</span></div>
+                    <splitter class="vertical" target-before="true" min-size="120" max-size="420" default-size="220"/>
+                    <div class="flex flex-col flex-1">
+                        <div class="pg-pane"><span>Top</span></div>
+                        <splitter class="horizontal" min-size="60" max-size="220" default-size="110"/>
+                        <div class="pg-pane sized"><span>Bottom</span></div>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,3 +1,5 @@
+body.overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; padding: 0; background-color: transparent; }
+
 .message-box-scrim {
     position: absolute;
     left: 0;
@@ -13,6 +15,8 @@
     width: 440dp;
     margin-left: -220dp;
 }
+
+.message-box-title { display: flex; align-items: center; gap: 8dp; }
 
 .message-box-body { display: flex; flex-direction: column; gap: 6dp; padding: 16dp 12dp; }
 

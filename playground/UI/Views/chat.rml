@@ -1,0 +1,11 @@
+    <div class="view pg-view" id="chat" nav="chat" crumb="Chat">
+        <demo-page title="Chat" text="A conversation and a field for the next message.">
+            <demo-block title="Chat">
+                <div class="card chat">
+                    <div class="pg-line"><avatar>SD</avatar><div><p class="body-strong">Sofia Davis</p><p class="text-muted">m@example.com</p></div></div>
+                    <div class="chat-list"><div class="chat-line" data-for="message : widgets.messages" data-class-mine="message.mine"><div class="chat-bubble">{{ message.text }}</div></div></div>
+                    <form class="pg-line" data-event-submit="widgetSend()"><input class="input flex-1 text-left" type="text" placeholder="Type your message..." data-value="widgets.draft"/><btn variant="primary" size="icon" icon="send" type="submit"/></form>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

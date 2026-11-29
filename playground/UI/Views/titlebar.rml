@@ -1,0 +1,39 @@
+    <div class="view pg-view" id="titlebar" nav="titlebar" crumb="Title bar buttons">
+        <demo-page title="Title bar buttons" text="RmlKit places and draws the buttons as the desktop does.">
+            <div class="pg-grid">
+                <section class="card pg-card">
+                    <div class="card-header">
+                        <h3 class="card-title">This window</h3>
+                        <p class="card-description">The style is {{ windowButtonStyle }}.</p>
+                    </div>
+                    <div class="pg-row">
+                        <btn data-event-click="buttonStyle('windows')">Windows</btn>
+                        <btn data-event-click="buttonStyle('gnome')">GNOME</btn>
+                        <btn data-event-click="buttonStyle('kde')">KDE</btn>
+                        <btn data-event-click="buttonStyle('macos')">macOS</btn>
+                        <btn data-event-click="buttonStyle('gtk')">GTK</btn>
+                    </div>
+                    <div class="pg-row"><btn data-event-click="buttonSide()">Move to the other side</btn></div>
+                </section>
+                <section class="card pg-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Window state</h3>
+                        <p class="card-description">Focus: {{ windowFocused ? 'yes' : 'no' }}. Maximized: {{ windowMaximized ? 'yes' : 'no' }}.</p>
+                    </div>
+                    <div class="pg-row">
+                        <btn data-event-click="windowMinimize()">Minimize</btn>
+                        <btn data-event-click="windowMaximize()">Maximize or restore</btn>
+                        <btn data-event-click="windowFullscreen()">Full screen</btn>
+                    </div>
+                </section>
+                <card title="Styles" description="The buttons of each platform." class="pg-card full">
+                    <div class="pg-stretch">
+                        <div class="pg-sample-bar"><span>Windows</span><div class="window-buttons windows"><button class="title-button minimize"><svg src="/UI/RmlKit/Icons/window-windows-minimize.svg"/></button><button class="title-button maximize"><svg src="/UI/RmlKit/Icons/window-windows-maximize.svg"/></button><button class="title-button close"><svg src="/UI/RmlKit/Icons/window-windows-close.svg"/></button></div></div>
+                        <div class="pg-sample-bar"><span>GNOME</span><div class="window-buttons gnome"><button class="title-button minimize"><svg src="/UI/RmlKit/Icons/window-gnome-minimize.svg"/></button><button class="title-button maximize"><svg src="/UI/RmlKit/Icons/window-gnome-maximize.svg"/></button><button class="title-button close"><svg src="/UI/RmlKit/Icons/window-gnome-close.svg"/></button></div></div>
+                        <div class="pg-sample-bar"><span>KDE</span><div class="window-buttons kde"><button class="title-button minimize"><svg src="/UI/RmlKit/Icons/window-kde-minimize.svg"/></button><button class="title-button maximize"><svg src="/UI/RmlKit/Icons/window-kde-maximize.svg"/></button><button class="title-button close"><svg src="/UI/RmlKit/Icons/window-kde-close.svg"/></button></div></div>
+                        <div class="pg-sample-bar"><span>macOS</span><div class="window-buttons macos"><button class="title-button close"><svg src="/UI/RmlKit/Icons/window-macos-close.svg"/></button><button class="title-button minimize"><svg src="/UI/RmlKit/Icons/window-macos-minimize.svg"/></button><button class="title-button maximize"><svg src="/UI/RmlKit/Icons/window-macos-maximize.svg"/></button></div></div>
+                    </div>
+                </card>
+            </div>
+        </demo-page>
+    </div>

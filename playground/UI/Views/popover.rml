@@ -1,0 +1,15 @@
+    <div class="view pg-view" id="popover" nav="popover" crumb="Popover">
+        <demo-page title="Popover" text="Rich content next to the button that opens it.">
+            <demo-block title="Popover">
+                <div class="relative flex">
+                    <btn data-event-click="demo.open = demo.open == 'popover' ? '' : 'popover'">Open popover</btn>
+                    <div class="pg-menu-scrim" data-if="demo.open == 'popover'" data-event-click="demo.open = ''"></div>
+                    <div class="popover pg-popover pg-stretch" data-class-open="demo.open == 'popover'">
+                        <div><p class="body-strong">Dimensions</p><p class="text-muted">Set the size of the second window.</p></div>
+                        <div class="pg-line"><span class="flex-1 text-left">Width</span><input class="input pg-number" type="text" data-value="windowForm.width"/></div>
+                        <div class="pg-line"><span class="flex-1 text-left">Height</span><input class="input pg-number" type="text" data-value="windowForm.height"/></div>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

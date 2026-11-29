@@ -1,0 +1,22 @@
+    <div class="view pg-view" id="filetree" nav="filetree" crumb="File tree">
+        <demo-page title="File tree" text="Folders that open and close. The arrow keys move through it.">
+            <demo-block title="File tree" class="wide">
+                <div class="flex items-center justify-between gap-4">
+                    <div class="crumbs"><div class="pg-line" data-for="part, i : files.path"><icon data-if="i > 0" name="chevron-right"/><span>{{ part }}</span></div></div>
+                    <div class="pg-line">
+                        <icon-btn tooltip="Open all" icon="chevrons-up-down" data-event-click="fileOpenAll(true)"/>
+                        <icon-btn tooltip="Close all" icon="chevrons-down-up" data-event-click="fileOpenAll(false)"/>
+                    </div>
+                </div>
+                <div class="file-tree" data-event-keydown="fileKey()">
+                    <div class="file-row" data-for="row : files.rows" data-class-open="row.open" data-class-selected="row.selected" data-event-click="filePick(row.node)">
+                        <div class="file-guide" data-for="guide : row.guides"></div>
+                        <icon class="file-chevron" data-if="row.folder" name="chevron-right"/>
+                        <svg data-attr-src="'/UI/RmlKit/Icons/icon-' + row.icon + '.svg'"/>
+                        <span class="file-name">{{ row.name }}</span>
+                        <span class="file-status" data-class-m="row.status == 'M'" data-class-u="row.status == 'U'">{{ row.status }}</span>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -55,6 +55,7 @@ void Application::scheduleNextFrame() {}
 SecondaryWindow& Application::openWindow(const WindowOptions& options) {
     framePending = true;
     SecondaryWindow& overlay = *windows.emplace_back(std::make_unique<SecondaryWindow>(window, options));
+    overlay.getView().setScale(scale);
     keyWindow = &overlay;
     return overlay;
 }
@@ -142,7 +143,10 @@ void Application::draw() {
         if (secondary->getView().prepare())
             layers.push_back({secondary->getContext(), secondary->getArea().Position()});
     }
+    if (Rml::Context* stats = view.getStatsContext())
+        layers.push_back({*stats, {}});
     window.render(layers);
+    view.recordFrame();
 }
 
 }

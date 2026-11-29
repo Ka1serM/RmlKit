@@ -92,6 +92,19 @@ struct Gtk {
     int (*surfaceStride)(void*);
     void (*surfaceDestroy)(void*);
 
+    void* (*styleManagerDefault)();
+    void (*styleManagerSetScheme)(void*, int);
+    void* (*settingsDefault)();
+    void (*objectSet)(void*, const char*, ...);
+
+    void setScheme(const bool light) {
+        constexpr int forceLight = 1;
+        constexpr int forceDark = 4;
+        if (adwInit)
+            return styleManagerSetScheme(styleManagerDefault(), light ? forceLight : forceDark);
+        objectSet(settingsDefault(), "gtk-application-prefer-dark-theme", light ? 0 : 1, nullptr);
+    }
+
     template <class Function>
     bool find(Function& function, const char* name) {
         function = reinterpret_cast<Function>(dlsym(library, name));
@@ -104,7 +117,8 @@ struct Gtk {
             library = dlopen("libgtk-4.so.1", RTLD_LAZY | RTLD_LOCAL);
         if (!library)
             return false;
-        if (!find(adwInit, "adw_init"))
+        if (!find(adwInit, "adw_init") || !find(styleManagerDefault, "adw_style_manager_get_default")
+            || !find(styleManagerSetScheme, "adw_style_manager_set_color_scheme"))
             adwInit = nullptr;
         return find(disableSetlocale, "gtk_disable_setlocale") && find(initCheck, "gtk_init_check") && find(windowNew, "gtk_window_new")
                && find(windowDestroy, "gtk_window_destroy") && find(windowSetTitlebar, "gtk_window_set_titlebar") && find(headerBarNew, "gtk_header_bar_new")
@@ -123,7 +137,8 @@ struct Gtk {
                && find(nodeDraw, "gsk_render_node_draw") && find(nodeUnref, "gsk_render_node_unref") && find(displayDefault, "gdk_display_get_default")
                && find(iconThemeForDisplay, "gtk_icon_theme_get_for_display") && find(lookupIcon, "gtk_icon_theme_lookup_icon")
                && find(snapshotSymbolic, "gtk_symbolic_paintable_snapshot_symbolic") && find(imageIconName, "gtk_image_get_icon_name")
-               && find(objectUnref, "g_object_unref") && find(surfaceCreate, "cairo_image_surface_create") && find(cairoCreate, "cairo_create")
+               && find(objectUnref, "g_object_unref") && find(objectSet, "g_object_set")
+               && find(settingsDefault, "gtk_settings_get_default") && find(surfaceCreate, "cairo_image_surface_create") && find(cairoCreate, "cairo_create")
                && find(cairoScale, "cairo_scale") && find(cairoDestroy, "cairo_destroy") && find(surfaceFlush, "cairo_surface_flush")
                && find(surfaceData, "cairo_image_surface_get_data") && find(surfaceStride, "cairo_image_surface_get_stride")
                && find(surfaceDestroy, "cairo_surface_destroy");
@@ -239,23 +254,10 @@ constexpr std::array<State, 5> states{{
     {"-backdrop-hover", statePrelight, true, ":hover"},
 }};
 
-}
-
-std::optional<GtkWindowButtons> renderGtkWindowButtons() {
-    //! GTK 3 and GTK 4 cannot share a process, and a file dialog or a plugin may have loaded GTK 3.
-    if (dlopen("libgtk-3.so.0", RTLD_LAZY | RTLD_NOLOAD))
-        return std::nullopt;
-    static Gtk gtk;
-    if (!gtk.load())
-        return std::nullopt;
-    //! GTK would otherwise set the C locale from the environment, and number parsing in RmlUi depends on it.
-    gtk.disableSetlocale();
-    //! The window is never shown, so GTK need not connect to the accessibility bus.
-    setenv("GTK_A11Y", "none", 0);
-    if (!gtk.initCheck())
-        return std::nullopt;
-    if (gtk.adwInit)
-        gtk.adwInit();
+//! The widgets are new for each scheme, so GTK computes their styles after the change.
+bool renderScheme(Gtk& gtk, const bool light, GtkWindowButtons& result, std::string& style) {
+    gtk.setScheme(light);
+    const char* scheme = light ? "light" : "dark";
     void* window = gtk.windowNew();
     void* header = gtk.headerBarNew();
     gtk.headerBarSetShowTitleButtons(header, 0);
@@ -264,7 +266,6 @@ std::optional<GtkWindowButtons> renderGtkWindowButtons() {
     gtk.headerBarPackEnd(header, controls);
     gtk.windowControlsSetDecorationLayout(controls, ":minimize,maximize,close");
 
-    GtkWindowButtons result;
     std::string rules;
     int count = 0;
     int buttonsWidth = 0;
@@ -300,10 +301,11 @@ std::optional<GtkWindowButtons> renderGtkWindowButtons() {
                     gtk.nodeUnref(node);
                 if (!png)
                     continue;
-                const std::string image = file + state.suffix + ".png";
+                const std::string image = std::format("{}-{}{}.png", scheme, file, state.suffix);
                 result.files.emplace(image, std::move(*png));
-                rules += std::format(".window-buttons.gtk{}{} .title-button.{}{} {{ width: {}dp; height: {}dp; decorator: image(/UI/Platform/WindowButtons/{}); }}\n",
-                                     maximized ? ".maximized" : "", state.backdrop ? ".unfocused" : "", name, state.selector, size.width, size.height, image);
+                rules += std::format(
+                    ".window-buttons.gtk{}{} .title-button.{}{} {{ width: {}dp; height: {}dp; decorator: image(/UI/Platform/WindowButtons/{}); }}\n",
+                    maximized ? ".maximized" : "", state.backdrop ? ".unfocused" : "", name, state.selector, size.width, size.height, image);
             }
             if (maximized)
                 gtk.removeCssClass(window, "maximized");
@@ -313,14 +315,38 @@ std::optional<GtkWindowButtons> renderGtkWindowButtons() {
     const int gap = count > 1 ? std::max(0, (naturalSize(gtk, controls).width - frame - buttonsWidth) / (count - 1)) : 0;
     gtk.windowDestroy(window);
     if (count == 0)
-        return std::nullopt;
-    result.files.emplace("style.rcss", std::format(".window-buttons.gtk {{ gap: {}dp; padding: 0 {}dp; min-height: {}dp; }}\n"
-                                                   ".window-buttons.gtk .title-button {{ border-radius: 0; background-color: transparent; }}\n"
-                                                   ".window-buttons.gtk .title-button svg {{ display: none; }}\n{}",
-                                                   gap, std::max(frame / 2, 8), largest.height, rules));
-    return result;
+        return false;
+    style += std::format("@media (theme: {}) {{\n.window-buttons.gtk {{ gap: {}dp; padding: 0 {}dp; min-height: {}dp; }}\n{}}}\n", scheme, gap,
+                         std::max(frame / 2, 8), largest.height, rules);
+    return true;
 }
 
+}
+
+std::optional<GtkWindowButtons> renderGtkWindowButtons() {
+    //! GTK 3 and GTK 4 cannot share a process, and a file dialog or a plugin may have loaded GTK 3.
+    if (dlopen("libgtk-3.so.0", RTLD_LAZY | RTLD_NOLOAD))
+        return std::nullopt;
+    static Gtk gtk;
+    if (!gtk.load())
+        return std::nullopt;
+    //! GTK would otherwise set the C locale from the environment, and number parsing in RmlUi depends on it.
+    gtk.disableSetlocale();
+    //! The window is never shown, so GTK need not connect to the accessibility bus.
+    setenv("GTK_A11Y", "none", 0);
+    if (!gtk.initCheck())
+        return std::nullopt;
+    if (gtk.adwInit)
+        gtk.adwInit();
+    GtkWindowButtons result;
+    std::string style = ".window-buttons.gtk .title-button { border-radius: 0; background-color: transparent; }\n"
+                        ".window-buttons.gtk .title-button svg { display: none; }\n";
+    for (const bool light : {false, true})
+        if (!renderScheme(gtk, light, result, style))
+            return std::nullopt;
+    result.files.emplace("style.rcss", std::move(style));
+    return result;
+}
 }
 
 #else

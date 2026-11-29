@@ -1,0 +1,35 @@
+    <div class="view pg-view" id="dialogs" nav="dialogs" crumb="Dialog">
+        <demo-page title="Dialog" text="A window over the page that needs an answer.">
+            <demo-block title="Dialog">
+                <btn data-event-click="demo.open = 'dialog'">Edit profile</btn>
+                <div class="overlay-scrim" data-class-open="demo.open == 'dialog'" data-event-click="demo.open = ''"></div>
+                <div class="dialog-layer">
+                    <div class="dialog" data-class-open="demo.open == 'dialog'">
+                        <div class="dialog-header"><p class="dialog-title">Edit profile</p><p class="dialog-text">Change the profile here. Save when you are done.</p></div>
+                        <field label="Name"><input class="input" type="text" placeholder="Your name" data-value="demo.name"/></field>
+                        <div class="dialog-footer"><btn data-event-click="demo.open = ''">Cancel</btn><btn variant="primary" data-event-click="demo.open = ''; toast('success', 'Saved', 'The profile is up to date.')">Save changes</btn></div>
+                        <div class="dialog-close" data-event-click="demo.open = ''"><icon name="x"/></div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Alert dialog">
+                <btn variant="danger" data-event-click="demo.open = 'alert'">Delete account</btn>
+                <div class="overlay-scrim" data-class-open="demo.open == 'alert'"></div>
+                <div class="dialog-layer">
+                    <div class="dialog" data-class-open="demo.open == 'alert'">
+                        <div class="dialog-header"><p class="dialog-title">Are you sure?</p><p class="dialog-text">This removes the account and its data. You cannot undo it.</p></div>
+                        <div class="dialog-footer"><btn data-event-click="demo.open = ''">Cancel</btn><btn variant="primary" data-event-click="demo.open = ''">Continue</btn></div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Message box" layout="row">
+                <btn data-event-click="demoMessage('info')">Info</btn>
+                <btn data-event-click="demoMessage('warning')">Warning</btn>
+                <btn data-event-click="demoMessage('error')">Error</btn>
+            </demo-block>
+            <demo-block title="File dialog" layout="row">
+                <btn icon="folder-open" data-event-click="demoOpenFile()">Open a file</btn>
+                <span class="text-muted" data-if="demo.file != ''">{{ demo.file }}</span>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,22 @@
+    <div class="view pg-view" id="breadcrumb" nav="breadcrumb" crumb="Breadcrumb">
+        <demo-page title="Breadcrumb" text="The path to the current page.">
+            <demo-block title="Breadcrumb">
+                <div class="crumbs"><a class="crumb-link" data-event-click="toast('', 'Home', '')">Home</a><icon name="chevron-right"/><a class="crumb-link" data-event-click="toast('', 'Components', '')">Components</a><icon name="chevron-right"/><span class="crumb-page">Breadcrumb</span></div>
+            </demo-block>
+            <demo-block title="With a menu">
+                <div class="crumbs">
+                    <a class="crumb-link">Home</a><icon name="chevron-right"/>
+                    <div class="relative flex">
+                        <a class="crumb-link" data-event-click="demo.open = 'crumbs'"><icon name="ellipsis"/></a>
+                        <div class="pg-menu-scrim" data-if="demo.open == 'crumbs'" data-event-click="demo.open = ''"></div>
+                        <div class="popover menu pg-menu" data-class-open="demo.open == 'crumbs'">
+                            <div class="menu-item" data-event-click="demo.open = ''"><span>Documentation</span></div>
+                            <div class="menu-item" data-event-click="demo.open = ''"><span>Themes</span></div>
+                            <div class="menu-item" data-event-click="demo.open = ''"><span>GitHub</span></div>
+                        </div>
+                    </div>
+                    <icon name="chevron-right"/><a class="crumb-link">Components</a><icon name="chevron-right"/><span class="crumb-page">Breadcrumb</span>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

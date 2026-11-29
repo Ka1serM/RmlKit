@@ -5,8 +5,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <memory>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <RmlUi/Core/Core.h>
@@ -24,9 +26,10 @@ namespace RmlKit::UI {
 
 namespace {
 
-constexpr NoorRHI::ImageFormat colorFormat = NoorRHI::ImageFormat::Rgba8Unorm;
-constexpr NoorRHI::ImageFormat stencilFormat = NoorRHI::ImageFormat::D32FloatS8Uint;
+constexpr NoorRHI::ImageFormat stencilFormat = NoorRHI::ImageFormat::S8Uint;
+//! WebGPU renders with one or four samples only.
 constexpr std::uint32_t layerSamples = 4;
+constexpr std::chrono::seconds idleTargetLifetime{3};
 constexpr int blurWeightCount = static_cast<int>(RenderShaders::blurTaps / 2 + 1);
 
 NoorRHI::float4 toFloat4(const Rml::ColourbPremultiplied color) {
@@ -60,27 +63,27 @@ NoorRHI::float4 blurWeights(const float sigma) {
 
 }
 
-Renderer::Renderer(NoorRHI::Device& device, const NoorRHI::ImageFormat targetFormat) : device(device), commands(device) {
-    openPipelines(targetFormat);
+Renderer::Renderer(NoorRHI::Device& device, const NoorRHI::ImageFormat targetFormat) : device(device), commands(device), colorFormat(targetFormat) {
+    openPipelines();
     if (auto opened = repeatSampler.open(device, {.filter = NoorRHI::Filter::Linear}); !opened)
-        fatal(std::format("The renderer cannot open a sampler: {}", opened.error().message));
+        fatal("The renderer cannot open a sampler", opened.error());
     const NoorRHI::SamplerDesc clamp{.filter = NoorRHI::Filter::Linear,
                                      .addressU = NoorRHI::AddressMode::ClampToEdge,
                                      .addressV = NoorRHI::AddressMode::ClampToEdge,
                                      .addressW = NoorRHI::AddressMode::ClampToEdge};
     if (auto opened = clampSampler.open(device, clamp); !opened)
-        fatal(std::format("The renderer cannot open a sampler: {}", opened.error().message));
+        fatal("The renderer cannot open a sampler", opened.error());
     constexpr Rml::byte transparent[4] = {};
     placeholder = GenerateTexture({transparent, sizeof(transparent)}, {1, 1});
 }
 
 Renderer::~Renderer() = default;
 
-void Renderer::openPipelines(const NoorRHI::ImageFormat targetFormat) {
+void Renderer::openPipelines() {
     using NoorRHI::BlendMode;
     using NoorRHI::CompareOp;
     using NoorRHI::StencilOp;
-    enum class Target : std::uint8_t { Layer, Postprocess, Present };
+    enum class Target : std::uint8_t { Layer, Postprocess };
     const NoorRHI::StencilState none;
     const NoorRHI::StencilState test{.compare = CompareOp::Equal, .pass = StencilOp::Keep};
     const NoorRHI::StencilState replace{.compare = CompareOp::Always, .pass = StencilOp::Replace};
@@ -91,14 +94,14 @@ void Renderer::openPipelines(const NoorRHI::ImageFormat targetFormat) {
             .vertex = vertex,
             .fragment = fragment,
             .state = {.cull = NoorRHI::CullMode::None, .blend = blend, .colorWrite = colorWrite, .stencil = stencil},
-            .colorFormat = target == Target::Present ? targetFormat : colorFormat,
+            .colorFormat = colorFormat,
         };
         if (target == Target::Layer) {
             desc.depthFormat = stencilFormat;
             desc.samples = layerSamples;
         }
         if (auto opened = pipelines[static_cast<std::size_t>(program)].openAsync(device, desc); !opened)
-            fatal(std::format("The renderer cannot open a pipeline: {}", opened.error().message));
+            fatal("The renderer cannot open a pipeline", opened.error());
     };
     const NoorRHI::Shader& geometry = RenderShaders::geometryMain;
     const NoorRHI::Shader& pass = RenderShaders::passMain;
@@ -123,10 +126,9 @@ void Renderer::openPipelines(const NoorRHI::ImageFormat targetFormat) {
     open(Program::BlendMask, pass, RenderShaders::blendMaskMain, Target::Postprocess, BlendMode::Opaque, none);
     open(Program::Blur, pass, RenderShaders::blurMain, Target::Postprocess, BlendMode::Opaque, none);
     open(Program::DropShadow, pass, RenderShaders::dropShadowMain, Target::Postprocess, BlendMode::Opaque, none);
-    open(Program::Present, pass, RenderShaders::copyMain, Target::Present, BlendMode::PremultipliedAlpha, none);
     for (const NoorRHI::GraphicsPipeline& pipeline : pipelines)
         if (auto compiled = pipeline.wait(); !compiled)
-            fatal(std::format("The renderer cannot compile a pipeline: {}", compiled.error().message));
+            fatal("The renderer cannot compile a pipeline", compiled.error());
 }
 
 NoorRHI::Image Renderer::openImage(const Rml::Vector2i size, const NoorRHI::ImageFormat format, const NoorRHI::ImageUsage usage,
@@ -135,19 +137,64 @@ NoorRHI::Image Renderer::openImage(const Rml::Vector2i size, const NoorRHI::Imag
     const NoorRHI::ImageDesc desc{
         .width = static_cast<std::uint32_t>(size.x), .height = static_cast<std::uint32_t>(size.y), .format = format, .usage = usage, .samples = samples};
     if (auto opened = image.open(device, desc); !opened)
-        fatal(std::format("The renderer cannot open a {} x {} image: {}", size.x, size.y, opened.error().message));
+        fatal(std::format("The renderer cannot open a {} x {} image", size.x, size.y), opened.error());
     return image;
 }
 
 void Renderer::openTargets(const Rml::Vector2i size) {
     endPass();
+    ++counts.targetRebuilds;
     viewport = size;
     layers.clear();
+    layerUses.clear();
+    stencil = {};
+    postprocess = {};
+    blendMask = {};
+    //! NoorRHI frees an image only when the lists open at its release close, so the open list goes now and the new targets reuse the old memory.
+    if (auto submitted = device.submit(std::exchange(commands, NoorRHI::CommandList(device))); !submitted)
+        fatal("The renderer cannot submit the commands before it resizes", submitted.error());
     stencil = openImage(size, stencilFormat, NoorRHI::ImageUsage::DepthAttachment, layerSamples);
-    constexpr NoorRHI::ImageUsage usage = NoorRHI::ImageUsage::ColorAttachment | NoorRHI::ImageUsage::Sampled;
-    for (NoorRHI::Image& image : postprocess)
-        image = openImage(size, colorFormat, usage, 1);
-    blendMask = openImage(size, colorFormat, usage, 1);
+}
+
+const NoorRHI::Image& Renderer::getPostprocess(const std::size_t index) {
+    postprocessUses[index] = std::chrono::steady_clock::now();
+    if (!postprocess[index])
+        postprocess[index] = openImage(viewport, colorFormat, NoorRHI::ImageUsage::ColorAttachment | NoorRHI::ImageUsage::Sampled, 1);
+    return postprocess[index];
+}
+
+const NoorRHI::Image& Renderer::getBlendMask() {
+    blendMaskUse = std::chrono::steady_clock::now();
+    if (!blendMask)
+        blendMask = openImage(viewport, colorFormat, NoorRHI::ImageUsage::ColorAttachment | NoorRHI::ImageUsage::Sampled, 1);
+    return blendMask;
+}
+
+void Renderer::releaseIdleTargets() {
+    const std::chrono::steady_clock::time_point oldest = std::chrono::steady_clock::now() - idleTargetLifetime;
+    while (layers.size() > 1 && layerUses.back() < oldest) {
+        layers.pop_back();
+        layerUses.pop_back();
+    }
+    for (std::size_t index = 0; index < postprocess.size(); ++index)
+        if (postprocessUses[index] < oldest)
+            postprocess[index] = {};
+    if (blendMaskUse < oldest)
+        blendMask = {};
+}
+
+double Renderer::nextReleaseDelay() const {
+    std::chrono::steady_clock::time_point last = std::chrono::steady_clock::time_point::max();
+    if (layers.size() > 1)
+        last = layerUses.back();
+    for (std::size_t index = 0; index < postprocess.size(); ++index)
+        if (postprocess[index])
+            last = std::min(last, postprocessUses[index]);
+    if (blendMask)
+        last = std::min(last, blendMaskUse);
+    if (last == std::chrono::steady_clock::time_point::max())
+        return std::numeric_limits<double>::infinity();
+    return std::chrono::duration<double>(last + idleTargetLifetime - std::chrono::steady_clock::now()).count();
 }
 
 NoorRHI::CommandList& Renderer::record() {
@@ -156,18 +203,29 @@ NoorRHI::CommandList& Renderer::record() {
 }
 
 Rml::TextureHandle Renderer::addTexture(NoorRHI::Image image, const TextureMode mode) {
+    ++counts.textureUploads;
     return textures.add({std::move(image), mode});
 }
 
 void Renderer::beginFrame(const Rml::Vector2i size) {
     if (size != viewport)
         openTargets(size);
+    releaseIdleTargets();
     setOrigin({});
     scissor.reset();
     clipMask = false;
     stencilTest = 1;
     layerCount = 0;
+    if (timed) {
+        NoorRHI::TimestampQuery& query = timestamps[timestampIndex];
+        if (query)
+            gpuMilliseconds = query.getMilliseconds();
+        else if (auto opened = query.open(device); !opened)
+            fatal("The renderer cannot open a timestamp query", opened.error());
+        commands.beginTimestamp(query);
+    }
     const NoorRHI::Image& base = acquireLayer();
+    ++counts.passes;
     commands.beginRender({.color = &base, .depth = &stencil, .clear = true, .clearColor = {0.0f, 0.0f, 0.0f, 0.0f}});
     passTarget = base;
     applyScissor();
@@ -182,11 +240,15 @@ void Renderer::setOrigin(const Rml::Vector2i newOrigin) {
 }
 
 NoorRHI::CommandList Renderer::endFrame(const NoorRHI::Image& target) {
-    resolve(0, Rml::Rectanglei::FromSize(viewport));
+    //! The last pass of the base layer resolves into the target and drops the layer and the stencil, which the next frame clears.
+    beginPass(layers[0]);
+    commands.endRender({.resolve = &target, .keepColor = false, .keepDepth = false});
+    passTarget = {};
     layerCount = 0;
-    commands.beginRender({.color = &target, .clear = true, .clearColor = {0.0f, 0.0f, 0.0f, 0.0f}});
-    commands.draw(pipelines[static_cast<std::size_t>(Program::Present)], 6, 1, fullscreen(postprocess[0]));
-    commands.endRender();
+    if (timed) {
+        commands.endTimestamp(timestamps[timestampIndex]);
+        timestampIndex = (timestampIndex + 1) % timestamps.size();
+    }
     return std::exchange(commands, NoorRHI::CommandList(device));
 }
 
@@ -195,6 +257,7 @@ void Renderer::beginPass(const NoorRHI::Image& target) {
         return;
     endPass();
     const bool layer = target.getSamples() > 1;
+    ++counts.passes;
     commands.beginRender({.color = &target, .depth = layer ? &stencil : nullptr, .clear = false});
     passTarget = target;
     applyScissor();
@@ -231,11 +294,13 @@ void Renderer::setStencilReference(const std::uint32_t reference) {
 void Renderer::swapPostprocess() {
     endPass();
     std::swap(postprocess[0], postprocess[1]);
+    std::swap(postprocessUses[0], postprocessUses[1]);
 }
 
 void Renderer::resolve(const Rml::LayerHandle layer, const Rml::Rectanglei area) {
     endPass();
-    commands.beginRender({.color = &layers[layer], .resolve = &postprocess[0], .area = toRect(area), .clear = false});
+    ++counts.passes;
+    commands.beginRender({.color = &layers[layer], .resolve = &getPostprocess(0), .area = toRect(area), .clear = false});
     commands.endRender();
 }
 
@@ -286,6 +351,7 @@ std::array<NoorRHI::float4, 4> Renderer::toRows(const Rml::Matrix4f& matrix) {
 
 void Renderer::draw(const NoorRHI::Image& target, const Program program, const RenderShaders::PassArguments& arguments) {
     beginPass(target);
+    ++counts.draws;
     commands.draw(pipelines[static_cast<std::size_t>(program)], 6, 1, arguments);
 }
 
@@ -301,6 +367,7 @@ void Renderer::drawGeometry(const Program program, const Rml::CompiledGeometryHa
         return;
     beginPass(layers[layerCount - 1]);
     arguments.vertices = geometry.vertices.getPtr().as<RenderShaders::Vertex>();
+    ++counts.draws;
     commands.draw(pipelines[static_cast<std::size_t>(program)], geometry.indices.getPtr().as<std::uint32_t>(), geometry.indexCount, 1, arguments);
 }
 
@@ -309,14 +376,16 @@ Rml::CompiledGeometryHandle Renderer::CompileGeometry(const Rml::Span<const Rml:
     if (vertices.empty() || indices.empty())
         return geometries.add(std::move(geometry));
     if (auto opened = geometry.vertices.open(device, vertices.size()); !opened)
-        fatal(std::format("The renderer cannot open a vertex buffer: {}", opened.error().message));
+        fatal("The renderer cannot open a vertex buffer", opened.error());
     if (auto opened = geometry.indices.open(device, indices.size()); !opened)
-        fatal(std::format("The renderer cannot open an index buffer: {}", opened.error().message));
+        fatal("The renderer cannot open an index buffer", opened.error());
     if (auto uploaded = geometry.vertices.upload({vertices.data(), vertices.size()}); !uploaded)
-        fatal(std::format("The renderer cannot upload vertices: {}", uploaded.error().message));
+        fatal("The renderer cannot upload vertices", uploaded.error());
     if (auto uploaded = geometry.indices.upload({indices.data(), indices.size()}); !uploaded)
-        fatal(std::format("The renderer cannot upload indices: {}", uploaded.error().message));
+        fatal("The renderer cannot upload indices", uploaded.error());
     geometry.indexCount = static_cast<std::uint32_t>(indices.size());
+    ++counts.geometryUploads;
+    counts.uploadedBytes += vertices.size() * sizeof(Rml::Vertex) + indices.size() * sizeof(int);
     return geometries.add(std::move(geometry));
 }
 
@@ -333,6 +402,22 @@ void Renderer::RenderGeometry(const Rml::CompiledGeometryHandle geometry, const 
 
 void Renderer::ReleaseGeometry(const Rml::CompiledGeometryHandle geometry) {
     geometries.remove(geometry);
+}
+
+RenderCounts Renderer::takeCounts() {
+    RenderCounts taken = std::exchange(counts, {});
+    taken.liveGeometries = geometries.size();
+    taken.liveTextures = textures.size();
+    return taken;
+}
+
+void Renderer::setTimed(const bool timed) {
+    this->timed = timed;
+    if (timed)
+        return;
+    timestamps = {};
+    timestampIndex = 0;
+    gpuMilliseconds = 0.0;
 }
 
 void Renderer::setExternalTextureReader(const std::string_view prefix, ExternalTextureReader* const reader) {
@@ -425,7 +510,7 @@ Rml::TextureHandle Renderer::loadImageFile(Rml::Vector2i& textureDimensions, con
 Rml::TextureHandle Renderer::GenerateTexture(const Rml::Span<const Rml::byte> source, const Rml::Vector2i sourceDimensions) {
     NoorRHI::Image image = openImage(sourceDimensions, colorFormat, NoorRHI::ImageUsage::Sampled, 1);
     if (auto uploaded = image.upload(std::as_bytes(std::span(source.data(), source.size()))); !uploaded)
-        fatal(std::format("The renderer cannot upload a texture: {}", uploaded.error().message));
+        fatal("The renderer cannot upload a texture", uploaded.error());
     return addTexture(std::move(image), TextureMode::Premultiplied);
 }
 
@@ -450,10 +535,13 @@ void Renderer::EnableClipMask(const bool enable) {
 
 void Renderer::fillStencil(const std::uint32_t value) {
     setStencilReference(value);
-    draw(layers[layerCount - 1], Program::StencilFill, fullscreen(postprocess[0]));
+    draw(layers[layerCount - 1], Program::StencilFill, fullscreen(textures.get(placeholder).image));
 }
 
 void Renderer::RenderToClipMask(const Rml::ClipMaskOperation operation, const Rml::CompiledGeometryHandle geometry, const Rml::Vector2f translation) {
+    //! RmlUi keeps a mask while the scissor changes, so the mask covers the target and not only the scissor.
+    const std::optional<Rml::Rectanglei> region = scissor;
+    setScissor(std::nullopt);
     switch (operation) {
     case Rml::ClipMaskOperation::Set:
         fillStencil(0);
@@ -473,6 +561,7 @@ void Renderer::RenderToClipMask(const Rml::ClipMaskOperation operation, const Rm
         break;
     }
     setStencilReference(stencilTest);
+    setScissor(region);
 }
 
 void Renderer::SetTransform(const Rml::Matrix4f* const newTransform) {
@@ -493,13 +582,17 @@ void Renderer::SetTransform(const Rml::Matrix4f* const newTransform) {
 }
 
 Rml::LayerHandle Renderer::PushLayer() {
-    draw(acquireLayer(), Program::LayerClear, fullscreen(postprocess[0]));
+    ++counts.layers;
+    draw(acquireLayer(), Program::LayerClear, fullscreen(textures.get(placeholder).image));
     return layerCount - 1;
 }
 
 const NoorRHI::Image& Renderer::acquireLayer() {
-    if (layerCount == layers.size())
+    if (layerCount == layers.size()) {
         layers.push_back(openImage(viewport, colorFormat, NoorRHI::ImageUsage::ColorAttachment, layerSamples));
+        layerUses.emplace_back();
+    }
+    layerUses[layerCount] = std::chrono::steady_clock::now();
     return layers[layerCount++];
 }
 
@@ -508,7 +601,7 @@ void Renderer::CompositeLayers(const Rml::LayerHandle source, const Rml::LayerHa
     resolve(source, getScissorOrViewport());
     renderFilters(filterHandles);
     const Program program = blendMode == Rml::BlendMode::Replace ? Program::CompositeReplace : Program::Composite;
-    draw(layers[destination], clipped(program), fullscreen(postprocess[0]));
+    draw(layers[destination], clipped(program), fullscreen(getPostprocess(0)));
 }
 
 void Renderer::PopLayer() {
@@ -523,13 +616,13 @@ Rml::TextureHandle Renderer::SaveLayerAsTexture() {
     }
     NoorRHI::Image image = openImage(bounds.Size(), colorFormat, NoorRHI::ImageUsage::Sampled, 1);
     resolve(layerCount - 1, bounds);
-    commands.copy(postprocess[0], image, toRect(bounds));
+    commands.copy(getPostprocess(0), image, toRect(bounds));
     return addTexture(std::move(image), TextureMode::Premultiplied);
 }
 
 Rml::CompiledFilterHandle Renderer::SaveLayerAsMaskImage() {
     resolve(layerCount - 1, getScissorOrViewport());
-    draw(blendMask, Program::Copy, fullscreen(postprocess[0]));
+    draw(getBlendMask(), Program::Copy, fullscreen(getPostprocess(0)));
     return filters.add({.type = FilterType::MaskImage});
 }
 
@@ -646,13 +739,13 @@ Rml::CompiledShaderHandle Renderer::CompileShader(const Rml::String& name, const
         positions.push_back(stop.position.number);
     }
     if (auto opened = gradient.colors.open(device, colors.size()); !opened)
-        fatal(std::format("The renderer cannot open a gradient buffer: {}", opened.error().message));
+        fatal("The renderer cannot open a gradient buffer", opened.error());
     if (auto opened = gradient.positions.open(device, positions.size()); !opened)
-        fatal(std::format("The renderer cannot open a gradient buffer: {}", opened.error().message));
+        fatal("The renderer cannot open a gradient buffer", opened.error());
     if (auto uploaded = gradient.colors.upload(colors); !uploaded)
-        fatal(std::format("The renderer cannot upload a gradient: {}", uploaded.error().message));
+        fatal("The renderer cannot upload a gradient", uploaded.error());
     if (auto uploaded = gradient.positions.upload(positions); !uploaded)
-        fatal(std::format("The renderer cannot upload a gradient: {}", uploaded.error().message));
+        fatal("The renderer cannot upload a gradient", uploaded.error());
     gradient.stopCount = static_cast<std::uint32_t>(stops.size());
     return gradients.add(std::move(gradient));
 }
@@ -677,15 +770,15 @@ void Renderer::ReleaseShader(const Rml::CompiledShaderHandle shader) {
 void Renderer::renderFilters(const Rml::Span<const Rml::CompiledFilterHandle> filterHandles) {
     for (const Rml::CompiledFilterHandle handle : filterHandles) {
         const Filter& filter = filters.get(handle);
-        RenderShaders::PassArguments arguments = fullscreen(postprocess[0]);
+        RenderShaders::PassArguments arguments = fullscreen(getPostprocess(0));
         switch (filter.type) {
         case FilterType::Opacity:
             arguments.opacity = filter.value;
-            draw(postprocess[1], Program::Copy, arguments);
+            draw(getPostprocess(1), Program::Copy, arguments);
             swapPostprocess();
             break;
         case FilterType::Blur:
-            blur(filter.value, postprocess[0], postprocess[1], getScissorOrViewport());
+            blur(filter.value, getPostprocess(0), getPostprocess(1), getScissorOrViewport());
             break;
         case FilterType::DropShadow: {
             const Rml::Rectanglei window = getScissorOrViewport();
@@ -693,10 +786,10 @@ void Renderer::renderFilters(const Rml::Span<const Rml::CompiledFilterHandle> fi
             arguments.source = {-offset.x, -offset.y, 1.0f - offset.x, 1.0f - offset.y};
             arguments.limits = toLimits(window);
             arguments.color = filter.color;
-            draw(postprocess[1], Program::DropShadow, arguments);
+            draw(getPostprocess(1), Program::DropShadow, arguments);
             if (filter.value >= 0.5f)
-                blur(filter.value, postprocess[1], postprocess[2], window);
-            draw(postprocess[1], Program::CopyBlended, fullscreen(postprocess[0]));
+                blur(filter.value, getPostprocess(1), getPostprocess(2), window);
+            draw(getPostprocess(1), Program::CopyBlended, fullscreen(getPostprocess(0)));
             swapPostprocess();
             break;
         }
@@ -705,12 +798,12 @@ void Renderer::renderFilters(const Rml::Span<const Rml::CompiledFilterHandle> fi
             arguments.colorMatrix[1] = filter.colorMatrix[1];
             arguments.colorMatrix[2] = filter.colorMatrix[2];
             arguments.colorMatrix[3] = filter.colorMatrix[3];
-            draw(postprocess[1], Program::ColorMatrix, arguments);
+            draw(getPostprocess(1), Program::ColorMatrix, arguments);
             swapPostprocess();
             break;
         case FilterType::MaskImage:
-            arguments.mask = blendMask.getSampledHandle();
-            draw(postprocess[1], Program::BlendMask, arguments);
+            arguments.mask = getBlendMask().getSampledHandle();
+            draw(getPostprocess(1), Program::BlendMask, arguments);
             swapPostprocess();
             break;
         }

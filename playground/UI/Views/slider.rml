@@ -1,0 +1,10 @@
+    <div class="view pg-view" id="slider" nav="slider" crumb="Slider">
+        <demo-page title="Slider" text="Picks a value in a range.">
+            <demo-block title="Slider">
+                <div class="pg-line">
+                    <input class="pg-wide" type="range" min="0" max="100" step="1" data-value="demo.volume"/>
+                    <span class="w-12 text-right">{{ demo.volume | round }}</span>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

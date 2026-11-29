@@ -1,0 +1,13 @@
+    <div class="view pg-view" id="otp" nav="otp" crumb="Input OTP">
+        <demo-page title="Input OTP" text="A code of one use.">
+            <demo-block title="One-time code">
+                <div class="otp">
+                    <div class="otp-group"><div class="otp-slot" data-class-active="widgets.codeSize == 0"><span>{{ widgets.codeSlots[0] }}</span><div class="otp-caret"></div></div><div class="otp-slot" data-class-active="widgets.codeSize == 1"><span>{{ widgets.codeSlots[1] }}</span><div class="otp-caret"></div></div><div class="otp-slot" data-class-active="widgets.codeSize == 2"><span>{{ widgets.codeSlots[2] }}</span><div class="otp-caret"></div></div></div>
+                    <icon name="minus"/>
+                    <div class="otp-group"><div class="otp-slot" data-class-active="widgets.codeSize == 3"><span>{{ widgets.codeSlots[3] }}</span><div class="otp-caret"></div></div><div class="otp-slot" data-class-active="widgets.codeSize == 4"><span>{{ widgets.codeSlots[4] }}</span><div class="otp-caret"></div></div><div class="otp-slot" data-class-active="widgets.codeSize == 5 || widgets.codeSize == 6"><span>{{ widgets.codeSlots[5] }}</span><div class="otp-caret"></div></div></div>
+                    <input class="otp-input" type="text" maxlength="6" data-value="widgets.code" data-event-change="widgetCode()"/>
+                </div>
+                <p class="text-muted">{{ widgets.codeSize == 0 ? 'Type a code of six numbers.' : 'You typed ' + widgets.code }}</p>
+            </demo-block>
+        </demo-page>
+    </div>

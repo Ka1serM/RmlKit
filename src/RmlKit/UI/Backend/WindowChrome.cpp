@@ -10,6 +10,7 @@
 #include <SDL3/SDL.h>
 
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Backend/TextSelection.h"
 #include "RmlKit/UI/Models/Model.h"
 
 namespace RmlKit::UI {
@@ -46,8 +47,8 @@ bool isEmptyLayoutBox(const Rml::Element& element) {
 
 }
 
-WindowChrome::WindowChrome(Rml::Context& context, Model& model, SDL_Window* window, std::move_only_function<void()> close)
-    : context(context), model(model), window(window), close(std::move(close)), wayland(std::string_view(SDL_GetCurrentVideoDriver()) == "wayland") {
+WindowChrome::WindowChrome(Rml::Context& context, Model& model, SDL_Window* window, const bool textSelection, std::move_only_function<void()> close)
+    : context(context), model(model), window(window), textSelection(textSelection), close(std::move(close)), wayland(std::string_view(SDL_GetCurrentVideoDriver()) == "wayland") {
     model.bindWindowEvent("closeWindow", &WindowChrome::closeWindow, this);
     model.bindWindowEvent("minimizeWindow", &WindowChrome::minimizeWindow, this);
     model.bindWindowEvent("toggleMaximized", &WindowChrome::toggleMaximized, this);
@@ -207,14 +208,14 @@ SDL_HitTestResult WindowChrome::hitTestAt(const SDL_Point area) const {
     return regionAt(static_cast<float>(area.x), static_cast<float>(area.y)) != Region::None ? SDL_HITTEST_DRAGGABLE : SDL_HITTEST_NORMAL;
 }
 
-//! The hit test looks through transparent layout boxes and overlay documents, so a press on the window background drags the window; only a .window-drag-region is the title bar, where a double click maximizes.
+//! The hit test looks through transparent layout boxes and overlay documents, so a press on the window background drags the window and a press on selectable text selects it; only a .window-drag-region is the title bar, where a double click maximizes.
 WindowChrome::Region WindowChrome::regionAt(const float x, const float y) const {
     const float density = SDL_GetWindowPixelDensity(window);
     const Rml::Vector2f point{x * density, y * density};
     Rml::Element* ignored = nullptr;
     for (int depth = 0; depth < 16; ++depth) {
         Rml::Element* hit = context.GetElementAtPoint(point, ignored);
-        if (!hit)
+        if (!hit || (textSelection && TextSelection::isTextAt(*hit, point)))
             return Region::None;
         for (Rml::Element* element = hit; element; element = element->GetParentNode()) {
             if (isControl(*element))

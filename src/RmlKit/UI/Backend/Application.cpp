@@ -1,11 +1,14 @@
 #include "RmlKit/UI/Backend/Application.h"
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <format>
+#include <iterator>
 #include <limits>
-#include <algorithm>
 
 #include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>
 
@@ -13,11 +16,11 @@
 
 namespace RmlKit::UI {
 
-Application::Sdl::Sdl() {
+Application::Sdl::Sdl(const Rml::String& id) {
     SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "composition");
     setPlatformHints();
     //! On Wayland, the app id must match the name of the launcher.
-    if (!SDL_SetAppMetadata(PRODUCT_NAME, PRODUCT_VERSION, APP_ID))
+    if (!SDL_SetAppMetadata(PRODUCT_NAME, PRODUCT_VERSION, id.c_str()))
         fatal(std::format("SDL_SetAppMetadata failed: {}", SDL_GetError()));
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
         fatal(std::format("SDL_Init failed: {}", SDL_GetError()));
@@ -27,8 +30,8 @@ Application::Sdl::~Sdl() {
     SDL_Quit();
 }
 
-Application::Application(const WindowOptions& options)
-    : window(device, options), rml(window), view(window, "main", [this] { running = false; }), logRoute(rml.getSystem(), getModel()),
+Application::Application(const AppIdentity& identity, const WindowOptions& options)
+    : sdl(identity.id), window(device, options), rml(window), view(window, "main", options.textSelection, [this] { running = false; }), logRoute(rml.getSystem(), getModel()),
       linkDrag(getContext(), getModel(), window.getNative()), fileDrop(getContext(), window.getNative()), router(getContext(), getModel()),
       messageBoxes(getContext(), getModel()), logs(getModel()) {
 #ifndef NDEBUG
@@ -38,7 +41,7 @@ Application::Application(const WindowOptions& options)
     if (wakeEvent == 0)
         fatal(std::format("SDL_RegisterEvents failed: {}", SDL_GetError()));
     watchResize();
-    if (auto installed = installDesktopEntry(); !installed)
+    if (auto installed = installDesktopEntry(identity); !installed)
         getModel().report(ReportLevel::Warning, "desktop", std::format("The launcher is not installed: {}", installed.error().message));
 }
 
@@ -69,6 +72,75 @@ double Application::nextFrameDelay() const {
         delay = std::min(delay, secondary->getView().nextFrameDelay());
     return delay;
 }
+
+void Application::setStatsShown(const bool shown) {
+    statsShown = shown;
+    framePending = true;
+    view.setStatsShown(shown);
+#if !PLATFORM_WEB
+    for (const std::unique_ptr<SecondaryWindow>& secondary : windows)
+        secondary->getView().setStatsShown(shown);
+#endif
+}
+
+void Application::setScale(const float value) {
+    scale = value;
+    framePending = true;
+    view.setScale(value);
+    for (const std::unique_ptr<SecondaryWindow>& secondary : windows)
+        secondary->getView().setScale(value);
+    scaleChanged(value);
+}
+
+void Application::stepScale(const int direction) {
+    constexpr std::array levels{0.5f, 0.67f, 0.75f, 0.8f, 0.9f, 1.0f, 1.1f, 1.25f, 1.5f, 1.75f, 2.0f};
+    if (direction == 0)
+        return setScale(1.0f);
+    if (direction > 0) {
+        const auto next = std::ranges::upper_bound(levels, scale + 1e-3f);
+        return setScale(next == levels.end() ? levels.back() : *next);
+    }
+    const auto next = std::ranges::lower_bound(levels, scale - 1e-3f);
+    setScale(next == levels.begin() ? levels.front() : *std::prev(next));
+}
+
+#if !PLATFORM_WEB
+//! A touchpad sends many small wheel steps, so they add up to whole notches before the scale steps.
+bool Application::zoom(const SDL_Event& event) {
+#if defined(SDL_PLATFORM_APPLE)
+    constexpr SDL_Keymod command = SDL_KMOD_GUI;
+#else
+    constexpr SDL_Keymod command = SDL_KMOD_CTRL;
+#endif
+    if (event.type == SDL_EVENT_MOUSE_WHEEL && (SDL_GetModState() & command)) {
+        wheelZoom += event.wheel.y;
+        for (; wheelZoom >= 1.0f; wheelZoom -= 1.0f)
+            stepScale(1);
+        for (; wheelZoom <= -1.0f; wheelZoom += 1.0f)
+            stepScale(-1);
+        return true;
+    }
+    if (event.type != SDL_EVENT_KEY_DOWN || !(event.key.mod & command))
+        return false;
+    switch (event.key.key) {
+    case SDLK_EQUALS:
+    case SDLK_PLUS:
+    case SDLK_KP_PLUS:
+        stepScale(1);
+        return true;
+    case SDLK_MINUS:
+    case SDLK_KP_MINUS:
+        stepScale(-1);
+        return true;
+    case SDLK_0:
+    case SDLK_KP_0:
+        stepScale(0);
+        return true;
+    default:
+        return false;
+    }
+}
+#endif
 
 void Application::closeDocuments() {
 #ifndef NDEBUG
@@ -129,6 +201,10 @@ void Application::dispatch(SDL_Event& event) {
         return;
     if (dispatcher.dispatch(event))
         return;
+#if !PLATFORM_WEB
+    if (zoom(event))
+        return;
+#endif
     if (routeToWindow(event))
         return;
     if (handleEvent(event))

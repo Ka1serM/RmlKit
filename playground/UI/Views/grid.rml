@@ -1,0 +1,15 @@
+    <div class="view" id="grid" nav="grid" crumb="Virtual grid">
+        <demo-page title="Virtual grid" text="10 000 items. Only the rows near the viewport exist." class="fill">
+            <virtual-grid class="pg-cards" data-event-viewport="cardsViewport()">
+                <div data-for="row : cards.rows">
+                    <div data-if="row.items.size == 0" data-style-height="row.height + 'dp'"></div>
+                    <div class="grid-row" data-if="row.items.size > 0">
+                        <div class="grid-item" data-for="card : row.items">
+                            <div class="pg-tile" data-class-selected="card.index == demo.pickedCard" data-event-click="demoPickCard(card.index)"><span>{{ card.title }}</span><span class="small text-muted">Index {{ card.index }}</span></div>
+                        </div>
+                        <div class="grid-filler" data-if="row.emptyColumns > 0" data-style-flex-grow="row.emptyColumns" data-style-padding-left="row.emptyGaps + 'dp'"></div>
+                    </div>
+                </div>
+            </virtual-grid>
+        </demo-page>
+    </div>

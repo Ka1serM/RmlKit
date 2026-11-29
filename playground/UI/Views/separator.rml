@@ -1,0 +1,7 @@
+    <div class="view pg-view" id="separator" nav="separator" crumb="Separator">
+        <demo-page title="Separator" text="A line between parts.">
+            <demo-block title="Separator">
+                <div class="flex flex-col w-90 box-border"><p class="body-strong">RmlKit</p><p class="text-muted">Components for native apps.</p><div class="separator" style="margin: 16dp 0;"></div><div class="pg-line" style="gap: 16dp;"><span>Blog</span><div class="separator vertical"></div><span>Docs</span><div class="separator vertical"></div><span>Source</span></div></div>
+            </demo-block>
+        </demo-page>
+    </div>

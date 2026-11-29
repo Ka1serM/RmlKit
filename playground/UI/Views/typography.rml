@@ -1,0 +1,39 @@
+    <div class="view pg-view" id="typography" nav="typography" crumb="Typography">
+        <demo-page title="Typography" text="The text classes of the style library, and the fonts of the kit.">
+            <demo-block title="Prose">
+                <div class="prose pg-narrow">
+                    <h1>Taxing laughter</h1>
+                    <p>The king thought long and hard, and finally came up with <a>a brilliant plan</a>: he would tax the jokes.</p>
+                    <h2>The plan</h2>
+                    <blockquote>"After all," he said, "everyone enjoys a good joke, so it is only fair that they pay."</blockquote>
+                    <h3>The joke tax</h3>
+                    <ul>
+                        <li>1st level of puns: 5 gold coins</li>
+                        <li>2nd level of jokes: 10 gold coins</li>
+                    </ul>
+                    <p>The <code>tax</code> was a <b>great</b> success.</p>
+                </div>
+            </demo-block>
+            <demo-block title="Text classes" layout="stack">
+                <p class="display">Display</p>
+                <p class="title-section">Section title</p>
+                <p class="title-card">Card title</p>
+                <p class="body-strong">Strong body text</p>
+                <p class="body-secondary">Secondary body text</p>
+                <p class="small text-muted">Small muted text</p>
+            </demo-block>
+            <demo-block title="Colours" layout="row">
+                <span class="text-primary">Primary</span>
+                <span class="text-secondary">Secondary</span>
+                <span class="text-success">Success</span>
+                <span class="text-warning">Warning</span>
+                <span class="text-danger">Danger</span>
+                <span class="text-info">Info</span>
+            </demo-block>
+            <demo-block title="Fonts" layout="stack">
+                <p style="font-family: Inter;">Inter: The quick brown fox jumps over the lazy dog.</p>
+                <p style="font-family: JetBrains Mono;">JetBrains Mono: 0123456789 =&gt; !=</p>
+                <p style="font-family: Space Grotesk; font-weight: bold;">Space Grotesk: The quick brown fox.</p>
+            </demo-block>
+        </demo-page>
+    </div>

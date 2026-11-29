@@ -1,0 +1,10 @@
+    <div class="view pg-view" id="hovercard" nav="hovercard" crumb="Hover card">
+        <demo-page title="Hover card" text="Shows what is behind a link.">
+            <demo-block title="Hover card">
+                <div class="hover-card">
+                    <btn variant="link">@rmlui</btn>
+                    <div class="popover"><div class="pg-line" style="align-items: flex-start; gap: 16dp;"><avatar>RU</avatar><div><p class="body-strong">@rmlui</p><p>The HTML and CSS user interface library.</p><p class="small text-muted">Joined December 2019</p></div></div></div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

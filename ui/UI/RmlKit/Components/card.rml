@@ -1,0 +1,1 @@
+<div class="card ${class}" slot="">${?title|description <div class="card-header">${?title <h3 class="card-title">${title}</h3>}${?description <p class="card-description">${description}</p>}</div>}</div>

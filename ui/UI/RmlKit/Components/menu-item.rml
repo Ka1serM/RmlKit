@@ -1,0 +1,1 @@
+<div class="menu-item ${variant} ${class}">${?icon <svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/>}<span slot=""></span>${?hint <span class="menu-hint">${hint}</span>}</div>

@@ -12,8 +12,9 @@ from pathlib import Path
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True, capture_output=True, text=True).stdout.strip())
 CPP_EXTENSIONS = ("h", "hpp", "cpp", "inc")
 PLATFORM_SUFFIXES = ("", "Desktop", "Web")
-BUILD_DIRECTORY = ROOT / f"build-{platform.system().lower()}-relwithdebinfo"
-WEB_BUILD_DIRECTORY = ROOT / "build-web-relwithdebinfo"
+#! The kit builds as the playground, so the hook reads the compile databases of its release builds.
+BUILD_DIRECTORY = ROOT / "playground" / f"build-{platform.system().lower()}-release"
+WEB_BUILD_DIRECTORY = ROOT / "playground" / "build-web-release"
 
 
 def git(*arguments: str, stdin: str | None = None) -> subprocess.CompletedProcess:

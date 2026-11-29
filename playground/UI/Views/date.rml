@@ -1,0 +1,30 @@
+    <div class="view pg-view" id="date" nav="date" crumb="Date picker">
+        <demo-page title="Date picker" text="A calendar, in the page or in a popover.">
+            <demo-block title="Calendar">
+                <div class="card pg-calendar">
+                    <div class="calendar">
+                        <div class="calendar-head"><icon-btn icon="chevron-left" data-event-click="calendarStep(-1)"/><span>{{ calendar.title }}</span><icon-btn icon="chevron-right" data-event-click="calendarStep(1)"/></div>
+                        <div class="calendar-week"><span class="calendar-weekday">Su</span><span class="calendar-weekday">Mo</span><span class="calendar-weekday">Tu</span><span class="calendar-weekday">We</span><span class="calendar-weekday">Th</span><span class="calendar-weekday">Fr</span><span class="calendar-weekday">Sa</span></div>
+                        <div class="calendar-week" data-for="week : calendar.weeks">
+                            <div data-for="day : week.days"><div class="calendar-day" data-class-outside="day.outside" data-class-today="day.today" data-class-selected="day.selected" data-event-click="calendarPick(day.number)"><span>{{ day.day }}</span></div></div>
+                        </div>
+                    </div>
+                </div>
+            </demo-block>
+            <demo-block title="Date picker">
+                <div class="relative flex">
+                    <button class="button pg-combo" data-event-click="demo.open = demo.open == 'date' ? '' : 'date'"><icon name="calendar"/><span class="flex-1 text-left">{{ calendar.picked }}</span></button>
+                    <div class="pg-menu-scrim" data-if="demo.open == 'date'" data-event-click="demo.open = ''"></div>
+                    <div class="popover up pg-date" data-class-open="demo.open == 'date'">
+                        <div class="calendar">
+                            <div class="calendar-head"><icon-btn icon="chevron-left" data-event-click="calendarStep(-1)"/><span>{{ calendar.title }}</span><icon-btn icon="chevron-right" data-event-click="calendarStep(1)"/></div>
+                            <div class="calendar-week"><span class="calendar-weekday">Su</span><span class="calendar-weekday">Mo</span><span class="calendar-weekday">Tu</span><span class="calendar-weekday">We</span><span class="calendar-weekday">Th</span><span class="calendar-weekday">Fr</span><span class="calendar-weekday">Sa</span></div>
+                            <div class="calendar-week" data-for="week : calendar.weeks">
+                                <div data-for="day : week.days"><div class="calendar-day" data-class-outside="day.outside" data-class-today="day.today" data-class-selected="day.selected" data-event-click="calendarPick(day.number)"><span>{{ day.day }}</span></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

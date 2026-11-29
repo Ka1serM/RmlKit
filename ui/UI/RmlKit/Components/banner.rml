@@ -1,0 +1,1 @@
+<div class="banner ${variant} ${class}" slot=""><div class="banner-text"><p class="banner-title">${title}</p>${?message <p class="banner-message">${message}</p>}</div></div>

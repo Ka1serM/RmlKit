@@ -35,13 +35,13 @@ VideoConverter::VideoConverter(Renderer& renderer) : renderer(renderer) {
                                              .state = {.cull = NoorRHI::CullMode::None},
                                              .colorFormat = NoorRHI::ImageFormat::Rgba8Unorm};
     if (auto opened = pipeline.open(device, desc); !opened)
-        fatal(std::format("The video converter cannot open its pipeline: {}", opened.error().message));
+        fatal("The video converter cannot open its pipeline", opened.error());
     const NoorRHI::SamplerDesc clamp{.filter = NoorRHI::Filter::Linear,
                                      .addressU = NoorRHI::AddressMode::ClampToEdge,
                                      .addressV = NoorRHI::AddressMode::ClampToEdge,
                                      .addressW = NoorRHI::AddressMode::ClampToEdge};
     if (auto opened = sampler.open(device, clamp); !opened)
-        fatal(std::format("The video converter cannot open its sampler: {}", opened.error().message));
+        fatal("The video converter cannot open its sampler", opened.error());
 }
 
 void VideoConverter::upload(const Media::VideoImage& frame, const std::size_t plane, NoorRHI::Image& image) {
@@ -51,20 +51,20 @@ void VideoConverter::upload(const Media::VideoImage& frame, const std::size_t pl
         const NoorRHI::ImageDesc desc{
             .width = static_cast<std::uint32_t>(width), .height = static_cast<std::uint32_t>(height), .format = NoorRHI::ImageFormat::R8Unorm};
         if (auto opened = image.open(renderer.getDevice(), desc); !opened)
-            fatal(std::format("The video converter cannot open a plane: {}", opened.error().message));
+            fatal("The video converter cannot open a plane", opened.error());
     }
     const auto* const source = reinterpret_cast<const std::byte*>(frame.planes[plane]);
     const int stride = frame.strides[plane];
     if (stride == width) {
         if (auto uploaded = image.upload({source, static_cast<std::size_t>(width) * height}); !uploaded)
-            fatal(std::format("The video converter cannot upload a plane: {}", uploaded.error().message));
+            fatal("The video converter cannot upload a plane", uploaded.error());
         return;
     }
     packed.resize(static_cast<std::size_t>(width) * height);
     for (int y = 0; y < height; ++y)
         std::memcpy(packed.data() + static_cast<std::size_t>(y) * width, source + static_cast<std::ptrdiff_t>(y) * stride, static_cast<std::size_t>(width));
     if (auto uploaded = image.upload(packed); !uploaded)
-        fatal(std::format("The video converter cannot upload a plane: {}", uploaded.error().message));
+        fatal("The video converter cannot upload a plane", uploaded.error());
 }
 
 void VideoConverter::convert(const Media::VideoImage& frame, Planes& planes, const NoorRHI::Image& target) {

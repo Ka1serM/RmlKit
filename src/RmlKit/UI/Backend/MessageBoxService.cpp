@@ -3,6 +3,7 @@
 #include <format>
 #include <utility>
 
+#include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Input.h>
@@ -17,6 +18,7 @@ namespace {
 
 constexpr const char* documentPath = "UI/RmlKit/Documents/message-box.rml";
 constexpr const char* documentId = "message-box";
+constexpr const char* closingClass = "closing";
 
 }
 
@@ -29,8 +31,10 @@ MessageBoxService::MessageBoxService(Rml::Context& context, Model& model) : cont
 }
 
 MessageBoxService::~MessageBoxService() {
-    if (document)
+    if (document) {
+        document->RemoveEventListener(Rml::EventId::Animationend, this);
         document->Close();
+    }
     instance = nullptr;
 }
 
@@ -70,11 +74,14 @@ void MessageBoxService::present() {
     shown.title = message.title;
     shown.text = message.text;
     model.dirty("messageBox");
-    if (document)
+    if (document) {
+        document->SetClass(closingClass, false);
         return;
+    }
     document = context.LoadDocument(documentPath);
     if (!document || document->GetId() != documentId)
         fatal(std::format("{} is not the message box: its <body> needs id=\"{}\"", documentPath, documentId));
+    document->AddEventListener(Rml::EventId::Animationend, this);
     document->Show(Rml::ModalFlag::Modal, Rml::FocusFlag::Auto);
 }
 
@@ -84,14 +91,30 @@ void MessageBoxService::close() {
     waiting.pop_front();
     if (!waiting.empty())
         return present();
-    //! RmlUi deletes a closed document in its next update, so the element of the event stays alive.
+    document->SetClass(closingClass, true);
+    document->UpdateDocument();
+    const Rml::AnimationList* animations = document->GetComputedValues().animation();
+    if (animations && !animations->empty())
+        return;
     document->Close();
     document = nullptr;
 }
 
+void MessageBoxService::ProcessEvent(Rml::Event& event) {
+    if (event.GetTargetElement() != document || !document->IsClassSet(closingClass))
+        return;
+    document->Close();
+    document = nullptr;
+}
+
+//! Close frees the data expressions of the document, and one of them runs this event.
+void MessageBoxService::requestClose() {
+    Dispatcher::postUi([] { getInstance().close(); });
+}
+
 void MessageBoxService::onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
     Model::requireNoArguments(arguments, "closeMessageBox");
-    close();
+    requestClose();
 }
 
 void MessageBoxService::onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
@@ -100,7 +123,7 @@ void MessageBoxService::onKey(Rml::DataModelHandle, Rml::Event& event, const Rml
     if (key != Rml::Input::KI_RETURN && key != Rml::Input::KI_NUMPADENTER && key != Rml::Input::KI_ESCAPE)
         return;
     event.StopPropagation();
-    close();
+    requestClose();
 }
 
 }

@@ -1,0 +1,1 @@
+<label class="toggle ${class}"><input type="checkbox" ${?name name="${name}"} ${?value value="${value}"} ${?data-checked data-checked="${data-checked}"} ${?checked checked=""} ${?disabled disabled=""}/><span class="toggle-knob"></span><span slot="optional"></span></label>

@@ -1,0 +1,7 @@
+    <div class="view pg-view" id="empty" nav="empty" crumb="Empty">
+        <demo-page title="Empty" text="What a page shows when it has no content.">
+            <demo-block title="Empty">
+                <empty icon="folder-tree" title="No projects yet" text="You have no projects. Create the first one to start."><btn variant="primary">Create project</btn><btn>Import project</btn></empty>
+            </demo-block>
+        </demo-page>
+    </div>

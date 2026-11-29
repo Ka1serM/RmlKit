@@ -5,6 +5,8 @@
 #include <format>
 #include <utility>
 
+#include <SDL3/SDL_timer.h>
+
 #include "RmlKit/Core/Utf8Path.h"
 #include "RmlKit/UI/Backend/Fatal.h"
 
@@ -44,14 +46,14 @@ Window::Window(NoorRHI::Device& device, const WindowOptions& options)
 
 Window::~Window() {
     if (auto idle = device.waitIdle(); !idle)
-        fatal(std::format("The GPU did not finish its work: {}", idle.error().message));
+        fatal("The GPU did not finish its work", idle.error());
 }
 
 void Window::openDevice(const NoorRHI::ExtensionProvider* extensions) {
     if (auto result =
-            device.open({.applicationName = PRODUCT_NAME, .presentation = this, .extensions = extensions, .pipelineDirectory = pipelineDirectory()});
+            device.open({.applicationName = PRODUCT_NAME, .presentation = this, .extensions = extensions, .pipelineDirectory = pipelineDirectory(), .needs = deviceNeeds});
         !result)
-        fatal(std::format("The GPU device cannot open: {}", result.error().message));
+        fatal("The GPU device cannot open", result.error());
 }
 
 NoorRHI::Swapchain Window::openSwapchain(const NoorRHI::ExtensionProvider* extensions) {
@@ -60,7 +62,7 @@ NoorRHI::Swapchain Window::openSwapchain(const NoorRHI::ExtensionProvider* exten
     NoorRHI::Swapchain opened;
     const NoorRHI::SwapchainDesc desc{.presentMode = NoorRHI::PresentMode::Vsync, .maxFramesInFlight = 2, .transparent = transparent};
     if (auto result = opened.open(device, *this, desc); !result)
-        fatal(std::format("The swapchain cannot open: {}", result.error().message));
+        fatal("The swapchain cannot open", result.error());
     return opened;
 }
 
@@ -96,7 +98,7 @@ NoorRHI::Frame Window::acquire() {
     for (int attempt = 0; attempt < attempts; ++attempt) {
         auto frame = swapchain.acquire();
         if (!frame)
-            fatal(std::format("The swapchain cannot give a frame: {}", frame.error().message));
+            fatal("The swapchain cannot give a frame", frame.error());
         if (*frame)
             return std::move(*frame);
     }
@@ -104,24 +106,36 @@ NoorRHI::Frame Window::acquire() {
 }
 
 void Window::render(const std::span<const Layer> layers) {
+    const auto since = [](const Uint64 start) { return static_cast<double>(SDL_GetTicksNS() - start) / SDL_NS_PER_MS; };
+    Uint64 start = SDL_GetTicksNS();
     NoorRHI::Frame frame = acquire();
+    timing.acquire = since(start);
+    start = SDL_GetTicksNS();
     const NoorRHI::Image& image = frame.getImage();
     renderer.beginFrame({static_cast<int>(image.getWidth()), static_cast<int>(image.getHeight())});
     for (const Layer& layer : layers) {
         renderer.setOrigin(layer.origin);
         layer.context.Render();
     }
-    if (auto submitted = device.submit(renderer.endFrame(image)); !submitted)
-        fatal(std::format("The GPU cannot run the frame: {}", submitted.error().message));
+    NoorRHI::CommandList commands = renderer.endFrame(image);
+    timing.record = since(start);
+    start = SDL_GetTicksNS();
+    if (auto submitted = device.submit(std::move(commands)); !submitted)
+        fatal("The GPU cannot run the frame", submitted.error());
+    timing.submit = since(start);
+    start = SDL_GetTicksNS();
     if (auto presented = swapchain.present(std::move(frame)); !presented)
-        fatal(std::format("The swapchain cannot present the frame: {}", presented.error().message));
+        fatal("The swapchain cannot present the frame", presented.error());
+    timing.present = since(start);
+    start = SDL_GetTicksNS();
     waitForNextFrame();
+    timing.wait = since(start);
 }
 
 //! On the web, a wait that yields between the resize of the canvas and its draw shows the cleared canvas.
 void Window::waitForNextFrame() {
     if (auto ready = swapchain.wait(); !ready)
-        fatal(std::format("The swapchain cannot wait for a frame: {}", ready.error().message));
+        fatal("The swapchain cannot wait for a frame", ready.error());
 }
 
 }

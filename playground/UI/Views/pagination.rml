@@ -1,0 +1,12 @@
+    <div class="view pg-view" id="pagination" nav="pagination" crumb="Pagination">
+        <demo-page title="Pagination" text="Moves through numbered pages.">
+            <demo-block title="Pagination">
+                <div class="pagination">
+                    <btn variant="ghost" icon="chevron-left" data-event-click="widgets.page = widgets.page > 1 ? widgets.page - 1 : 1">Previous</btn>
+                    <button class="button icon" data-for="n : widgets.stars" data-class-ghost="n != widgets.page" data-event-click="widgets.page = n"><span>{{ n }}</span></button>
+                    <div class="page-gap"><icon name="ellipsis"/></div>
+                    <button class="button ghost" data-event-click="widgets.page = widgets.page < 5 ? widgets.page + 1 : 5"><span>Next</span><icon name="chevron-right"/></button>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,12 @@
+    <div class="view pg-view" id="timeline" nav="timeline" crumb="Timeline">
+        <demo-page title="Timeline" text="Events in the order of time.">
+            <demo-block title="Timeline">
+                <div class="timeline pg-narrow">
+                    <timeline-item state="on" line="" title="Order delivered" time="Today, 14:20">It is at the front door.</timeline-item>
+                    <timeline-item line="" title="Out for delivery" time="Today, 08:05">The driver has the parcel.</timeline-item>
+                    <timeline-item line="" title="Shipped" time="Yesterday, 17:40">It left the warehouse.</timeline-item>
+                    <timeline-item title="Order placed" time="Monday, 10:12">We received the payment.</timeline-item>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

@@ -1,0 +1,11 @@
+<div class="pg-page ${class}">
+<div class="pg-head">
+<div class="pg-head-text"><h1 class="page-title">${title}</h1><p class="page-subtitle">${text}</p></div>
+<div class="pg-head-actions">
+<button class="icon-button large pg-step" tooltip="Open in a window" data-event-click="windowPop(navigation.view, navigation.crumb)"><icon name="picture-in-picture-2"/></button>
+<btn size="icon" class="pg-step" tooltip="Previous page" icon="arrow-left" data-event-click="pageStep(-1)"/>
+<btn size="icon" class="pg-step" tooltip="Next page" icon="arrow-right" data-event-click="pageStep(1)"/>
+</div>
+</div>
+<div class="pg-body" slot=""></div>
+</div>
