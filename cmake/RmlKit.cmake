@@ -58,6 +58,10 @@ if(NOT PROJECT_NAME)
     endif()
     #! emcc finds its tools through the .emscripten file that EM_CONFIG names.
     set(ENV{EM_CONFIG} "${EMSDK_ROOT}/.emscripten")
+    #! The toolchain looks for node on the PATH, and a CI container has none, so the build runs scripts with the node that emsdk installs.
+    file(GLOB emsdk_node "${EMSDK_ROOT}/node/*/bin/node" "${EMSDK_ROOT}/node/*/bin/node.exe")
+    list(GET emsdk_node 0 emsdk_node)
+    set(CMAKE_CROSSCOMPILING_EMULATOR "${emsdk_node}" CACHE FILEPATH "The node that runs the build scripts and the web tests")
     set(CMAKE_TOOLCHAIN_FILE "${EMSDK_ROOT}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake")
     return()
 endif()
