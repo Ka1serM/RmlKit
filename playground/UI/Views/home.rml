@@ -1,0 +1,78 @@
+    <div class="view pg-view" id="home" nav="home" crumb="Home">
+        <!--! The landing page of the site: it sells the kit, and the docs are the component pages. -->
+        <div class="pg-landing">
+            <section class="pg-hero">
+                <span class="badge outline pg-hero-badge">C++23 · Linux, Windows and the web</span>
+                <h1 class="pg-hero-title">Native apps with the ease of HTML and CSS</h1>
+                <p class="pg-hero-text">RmlKit is a C++ framework for desktop and web apps. You write the UI as documents and style sheets, bind it to your C++ data, and one GPU renderer draws it on Vulkan and WebGPU.</p>
+                <div class="pg-hero-actions">
+                    <btn variant="primary large" icon="book-open" data-event-click="showView('dashboard')">Read the docs</btn>
+                    <btn variant="secondary large" icon="git-branch" data-event-click="openLink('https://github.com/Ka1serM/RmlKit')">View on GitHub</btn>
+                </div>
+            </section>
+
+            <section class="pg-code-card">
+                <div class="pg-code-head"><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-code-name">Main.cpp</span></div>
+                <div class="pg-code-lines">
+                    <p><span class="pg-k">#include</span>&#160;<span class="pg-s">"RmlKit/UI/Main.h"</span></p>
+                    <p>&nbsp;</p>
+                    <p><span class="pg-k">class</span>&#160;App :&#160;<span class="pg-k">public</span>&#160;RmlKit::UI::Application {</p>
+                    <p><span class="pg-k">public</span>:</p>
+                    <p>&#160;&#160;&#160;&#160;App() : Application({.id =&#160;<span class="pg-s">"dev.example.app"</span>}) {}</p>
+                    <p>&#160;&#160;&#160;&#160;std::expected&lt;<span class="pg-k">void</span>, RmlKit::Core::Error&gt; startup()&#160;<span class="pg-k">override</span>&#160;{</p>
+                    <p>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;getRouter().open(); &#160;<span class="pg-c">// loads UI/Documents/main.rml</span></p>
+                    <p>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="pg-k">return</span>&#160;{};</p>
+                    <p>&#160;&#160;&#160;&#160;}</p>
+                    <p>};</p>
+                    <p>&nbsp;</p>
+                    <p><span class="pg-k">int</span>&#160;main(<span class="pg-k">int</span>&#160;argc,&#160;<span class="pg-k">char</span>** argv) {</p>
+                    <p>&#160;&#160;&#160;&#160;<span class="pg-k">return</span>&#160;RmlKit::UI::run&lt;App&gt;(argc, argv);</p>
+                    <p>}</p>
+                </div>
+            </section>
+
+            <section class="pg-numbers">
+                <div class="pg-number-item"><p class="pg-number-value">43</p><p class="pg-number-label">components</p></div>
+                <div class="pg-number-item"><p class="pg-number-value">3</p><p class="pg-number-label">style libraries</p></div>
+                <div class="pg-number-item"><p class="pg-number-value">3</p><p class="pg-number-label">platforms</p></div>
+                <div class="pg-number-item"><p class="pg-number-value">1</p><p class="pg-number-label">C++ code base</p></div>
+            </section>
+
+            <section class="pg-section">
+                <h2 class="pg-section-title">Everything an app needs</h2>
+                <p class="pg-section-text">The parts that each app writes again come with the kit.</p>
+                <div class="pg-features">
+                    <div class="pg-feature"><div class="pg-feature-icon"><icon name="globe"/></div><p class="pg-feature-title">One code base</p><p class="pg-feature-text">The same app builds for Linux, Windows and the browser. The platform parts live in RmlKit.</p></div>
+                    <div class="pg-feature"><div class="pg-feature-icon"><icon name="zap"/></div><p class="pg-feature-title">GPU renderer</p><p class="pg-feature-text">NoorRHI draws on Vulkan on the desktop and on WebGPU in the browser, with filters, masks and MSAA.</p></div>
+                    <div class="pg-feature"><div class="pg-feature-icon"><icon name="layers"/></div><p class="pg-feature-title">Data binding</p><p class="pg-feature-text">Data models connect the documents to your C++ structs, so the UI follows the data.</p></div>
+                    <div class="pg-feature"><div class="pg-feature-icon"><icon name="layout-grid"/></div><p class="pg-feature-title">Ready components</p><p class="pg-feature-text">Menus, tables, charts, a code editor, date pickers, toasts and more, each with its own docs page.</p></div>
+                    <div class="pg-feature"><div class="pg-feature-icon"><icon name="palette"/></div><p class="pg-feature-title">Themes</p><p class="pg-feature-text">Substrate, shadcn and plain HTML, each in a light and a dark scheme. Change them while the app runs.</p></div>
+                    <div class="pg-feature"><div class="pg-feature-icon"><icon name="package"/></div><p class="pg-feature-title">Fast on the web</p><p class="pg-feature-text">Brotli files, a small worker pool and versioned scripts give a quick first start and a clean update.</p></div>
+                </div>
+            </section>
+
+            <section class="pg-section">
+                <h2 class="pg-section-title">Built with RmlKit</h2>
+                <div class="pg-showcase">
+                    <div class="pg-show" data-event-click="openLink('https://verylia.marcelk.dev')">
+                        <p class="pg-feature-title">Verylia</p>
+                        <p class="pg-feature-text">Browse VALORANT straight from the install and export agents and skins to Blender or Unreal Editor.</p>
+                        <p class="pg-show-link">verylia.marcelk.dev <icon name="arrow-right"/></p>
+                    </div>
+                    <div class="pg-show" data-event-click="openLink('https://noorray.marcelk.dev')">
+                        <p class="pg-feature-title">NoorRay</p>
+                        <p class="pg-feature-text">A spectral path tracer with a material node graph, in the desktop app and in the browser.</p>
+                        <p class="pg-show-link">noorray.marcelk.dev <icon name="arrow-right"/></p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="pg-cta">
+                <h2 class="pg-section-title">See every component at work</h2>
+                <p class="pg-section-text">This site is an RmlKit app. The docs show each component live, with its code.</p>
+                <div class="pg-hero-actions"><btn variant="primary large" icon="arrow-right" data-event-click="showView('dashboard')">Open the docs</btn></div>
+            </section>
+
+            <p class="pg-footer">RmlKit · built on RmlUi, SDL and NoorRHI</p>
+        </div>
+    </div>

@@ -36,6 +36,9 @@ public:
 private:
     void onSearch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void onToggleSidebar(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onToggleDrawer(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onPickPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onOpenLink(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
 
     RmlKit::UI::Model& model;
@@ -43,6 +46,8 @@ private:
     Rml::String search;
     std::vector<Page> pages;
     bool sidebar = true;
+    //! A phone layout shows the pages as a drawer over the page, and this opens it.
+    bool drawer = false;
 };
 
 }

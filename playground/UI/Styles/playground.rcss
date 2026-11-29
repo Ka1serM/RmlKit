@@ -387,3 +387,186 @@ body { border-radius: 10dp; overflow: hidden; }
 }
 
 #slider input.pg-wide { flex: 0 0 auto; width: 320dp; }
+
+/*! The title bar drags through its left side, so the side stacks over the drag region as the right side does, and its buttons take the pointer back. */
+.pg-title-bar .title-left { position: relative; }
+
+.pg-brand, .pg-menu-button { pointer-events: auto; }
+
+.pg-brand { display: flex; align-items: center; min-width: 0; cursor: pointer; }
+
+.pg-product { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pg-menu-button, .pg-drawer-scrim { display: none; }
+
+.pg-site-nav { display: flex; align-items: center; gap: 4dp; }
+
+.pg-site-link { display: block; padding: 6dp 10dp; border-radius: 6dp; opacity: 0.6; text-decoration: none; cursor: pointer; }
+
+.pg-site-link:hover { opacity: 1; background-color: #80808020; }
+
+.pg-site-link.on { opacity: 1; font-weight: bold; }
+
+/*! The landing page has no docs sidebar. */
+body[nav="home"] .pg-sidebar, body[nav="home"] .pg-menu-button { display: none; }
+
+.pg-landing { display: block; max-width: 1080dp; margin: 0 auto; padding: 72dp 32dp 48dp 32dp; }
+
+.pg-hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.pg-hero-badge { margin-bottom: 20dp; }
+
+.pg-hero-title { width: 100%; max-width: 760dp; margin: 0; font-size: 52dp; line-height: 1.1; font-weight: bold; letter-spacing: -1.5dp; }
+
+.pg-hero-text { width: 100%; max-width: 620dp; margin: 20dp 0 0 0; font-size: 18dp; line-height: 1.55; opacity: 0.7; }
+
+.pg-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12dp; margin-top: 32dp; }
+
+.pg-code-card { display: block; width: 100%; max-width: 720dp; box-sizing: border-box; margin: 56dp auto 0 auto; border-width: 1dp; border-color: #ffffff1a; border-radius: 14dp; background-color: #8080800f; overflow: hidden; box-shadow: #00000059 0 24dp 48dp -12dp; }
+
+.pg-code-head { display: flex; align-items: center; gap: 6dp; height: 38dp; padding: 0 14dp; border-bottom-width: 1dp; border-bottom-color: #ffffff1a; }
+
+.pg-dot { width: 10dp; height: 10dp; border-radius: 5dp; background-color: #80808059; }
+
+.pg-code-name { margin-left: 10dp; font-size: 12dp; opacity: 0.6; }
+
+.pg-code-lines { display: block; padding: 16dp 20dp; overflow-x: auto; font-family: "JetBrains Mono"; font-size: 13dp; line-height: 21dp; }
+
+.pg-code-lines p { margin: 0; white-space: pre; }
+
+.pg-k { color: #c678dd; }
+
+.pg-s { color: #98c379; }
+
+.pg-c { color: #7f848e; }
+
+.pg-numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 16dp; margin-top: 56dp; }
+
+.pg-number-item { flex: 1 1 160dp; text-align: center; }
+
+.pg-number-item p { margin: 0; }
+
+.pg-number-value { font-size: 36dp; font-weight: bold; letter-spacing: -1dp; }
+
+.pg-number-label { opacity: 0.6; }
+
+.pg-section { display: block; margin-top: 88dp; text-align: center; }
+
+.pg-section-title { margin: 0; font-size: 30dp; font-weight: bold; letter-spacing: -0.5dp; }
+
+.pg-section-text { margin: 10dp 0 0 0; font-size: 16dp; opacity: 0.7; }
+
+.pg-features, .pg-showcase { display: flex; flex-wrap: wrap; gap: 16dp; margin-top: 32dp; text-align: left; }
+
+.pg-feature, .pg-show { flex: 1 1 300dp; min-width: 0; padding: 24dp; box-sizing: border-box; border-width: 1dp; border-color: #ffffff1a; border-radius: 14dp; }
+
+.pg-feature p, .pg-show p { margin: 0; }
+
+.pg-feature-icon { display: flex; align-items: center; justify-content: center; width: 40dp; height: 40dp; margin-bottom: 16dp; border-radius: 10dp; background-color: #80808024; }
+
+.pg-feature-icon svg { width: 20dp; height: 20dp; }
+
+.pg-feature-title { font-size: 17dp; font-weight: 600; }
+
+.pg-feature-text { margin-top: 6dp; line-height: 1.55; opacity: 0.7; }
+
+.pg-show { cursor: pointer; transition: border-color 0.15s linear-in-out; }
+
+.pg-show:hover { border-color: #80808080; }
+
+.pg-show-link { display: flex; align-items: center; gap: 6dp; margin-top: 16dp; font-weight: 600; }
+
+.pg-show-link svg { width: 14dp; height: 14dp; }
+
+.pg-cta { display: block; margin-top: 88dp; padding: 48dp 24dp; text-align: center; border-width: 1dp; border-color: #ffffff1a; border-radius: 18dp; background-color: #8080800f; }
+
+.pg-footer { margin: 48dp 0 0 0; text-align: center; font-size: 12dp; opacity: 0.5; }
+
+@media (theme: light) {
+    .pg-code-card, .pg-code-head, .pg-feature, .pg-show, .pg-cta { border-color: #e5e5e5; }
+
+    .pg-code-card { box-shadow: #0000001f 0 24dp 48dp -12dp; }
+
+    .pg-k { color: #a626a4; }
+
+    .pg-s { color: #50a14f; }
+
+    .pg-c { color: #a0a1a7; }
+}
+
+/*! A phone or a narrow window: the pages are a drawer over the page, and each page stacks its parts. */
+@media (max-width: 720dp) {
+    .pg-title-bar .title-left { flex: 1 1 0; min-width: 0; }
+
+    .pg-menu-button { display: flex; }
+
+    .pg-product, #style-switch { display: none; }
+
+    .pg-site-nav { margin-right: 0; }
+
+    .app-body { position: relative; }
+
+    .pg-sidebar { display: none; }
+
+    .pg-sidebar.drawer { display: flex; position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; width: 280dp; background-color: #0a0a0a; box-shadow: #00000066 0 0 32dp 0; }
+
+    .pg-sidebar.drawer .pg-label { opacity: 1; visibility: visible; }
+
+    .pg-sidebar.drawer .pg-search { height: 44dp; opacity: 1; }
+
+    .pg-drawer-scrim.open { display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 29; background-color: #00000080; }
+
+    .pg-page { padding: 20dp 16dp 48dp 16dp; }
+
+    .pg-head { flex-direction: column; gap: 12dp; margin-bottom: 20dp; }
+
+    .pg-head-text { flex: 0 0 auto; width: 100%; }
+
+    .pg-head-actions { display: none; }
+
+    .pg-preview { padding: 20dp; }
+
+    .pg-card { min-width: 0; flex: 1 1 100%; }
+
+    .pg-dash-bar { flex-wrap: wrap; }
+
+    .pg-stats { flex-wrap: wrap; gap: 12dp; }
+
+    .pg-stat { flex: 1 1 140dp; min-height: 100dp; }
+
+    .pg-dash { flex-direction: column; }
+
+    .pg-chart-card, .pg-sales { flex: 0 0 auto; }
+
+    .pg-chart { flex: 0 0 220dp; }
+
+    #toasts, .pg-toast, .pg-toast .toast { width: 300dp; }
+
+    #toasts { right: 12dp; bottom: 12dp; }
+
+    .pg-landing { padding: 40dp 16dp 32dp 16dp; }
+
+    .pg-hero-title { font-size: 34dp; letter-spacing: -0.8dp; }
+
+    .pg-hero-text { font-size: 16dp; }
+
+    .pg-code-card { margin: 40dp 0 0 0; box-shadow: none; }
+
+    .pg-code-lines { font-size: 11dp; line-height: 18dp; padding: 12dp 14dp; overflow-x: hidden; }
+
+    .pg-code-lines p { white-space: pre-wrap; }
+
+    .pg-number-item { flex: 1 1 120dp; }
+
+    .pg-number-value { font-size: 28dp; }
+
+    .pg-section, .pg-cta { margin-top: 56dp; }
+
+    .pg-section-title { font-size: 24dp; }
+
+    .pg-feature, .pg-show { flex: 1 1 100%; padding: 20dp; }
+}
+
+@media (max-width: 720dp) and (theme: light) {
+    .pg-sidebar.drawer { background-color: #ffffff; }
+}

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="home" nav="home" crumb="Dashboard">
+    <div class="view pg-view" id="dashboard" nav="dashboard" crumb="Dashboard">
         <demo-page title="Dashboard" text="A page of real components. Every one follows the style and the colour scheme of the title bar.">
             <div class="flex items-center justify-between gap-4 pg-dash-bar">
                 <div class="segment">

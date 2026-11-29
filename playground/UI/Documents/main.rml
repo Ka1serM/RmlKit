@@ -15,23 +15,30 @@
         <div class="window-drag-region"></div>
         <template src="rmlkit-window-buttons-start"/>
         <div class="title-left">
-            <svg class="pg-mark" src="../../assets/icon.svg"/>
-            <span class="title-card">{{ productName }}</span>
+            <button class="icon-button pg-title-icon pg-menu-button" tooltip="Pages" data-event-click="toggleDrawer()"><icon name="menu"/></button>
+            <div class="pg-brand" data-event-click="showView('home')">
+                <svg class="pg-mark" src="../../assets/icon.svg"/>
+                <span class="title-card pg-product">{{ productName }}</span>
+            </div>
         </div>
         <div class="title-right pg-title-right">
+            <div class="pg-site-nav pg-title-item">
+                <a class="pg-site-link" data-class-on="navigation.view == 'home'" data-event-click="showView('home')">Home</a>
+                <a class="pg-site-link" data-class-on="navigation.view != 'home'" data-event-click="showView('dashboard')">Docs</a>
+            </div>
             <div class="segment small pg-title-item" id="style-switch">
                 <segment-item id="style-substrate" data-class-on="lookStyle == 'substrate'" data-event-click="useStyle('substrate')">Substrate</segment-item>
                 <segment-item id="style-shadcn" data-class-on="lookStyle == 'shadcn'" data-event-click="useStyle('shadcn')">shadcn</segment-item>
                 <segment-item id="style-html" data-class-on="lookStyle == 'html'" data-event-click="useStyle('html')">HTML</segment-item>
             </div>
             <button class="icon-button pg-title-icon" data-attr-tooltip="'Colour scheme: ' + lookScheme" data-event-click="nextScheme()"><icon class="pg-scheme" data-class-on="lookScheme == 'system'" name="monitor"/><icon class="pg-scheme sun" data-class-on="lookScheme == 'light'" name="sun"/><icon class="pg-scheme" data-class-on="lookScheme == 'dark'" name="moon"/></button>
-            <button class="icon-button pg-title-icon" tooltip="Full screen" data-event-click="windowFullscreen()"><icon name="maximize"/></button>
             <template src="rmlkit-window-buttons-end"/>
         </div>
     </header>
 
     <div class="app-body maximize-area">
-        <nav class="pg-sidebar" data-class-narrow="!sidebar">
+        <div class="pg-drawer-scrim" data-class-open="drawer" data-event-click="toggleDrawer()"></div>
+        <nav class="pg-sidebar" data-class-narrow="!sidebar" data-class-drawer="drawer">
             <div class="pg-sidebar-head">
                 <span class="pg-label title-card">Gallery</span>
                 <button class="icon-button pg-sidebar-toggle" tooltip="Show or hide the labels" data-event-click="toggleSidebar()"><icon name="panel-left"/></button>
@@ -45,7 +52,7 @@
             <div class="pg-pages">
                 <div data-for="page : pages">
                     <div class="pg-group" data-if="page.heading != ''"><p class="sidebar-heading pg-label">{{ page.heading }}</p></div>
-                    <a class="category-item pg-page-link" data-attr-tooltip="page.title" data-class-active="navigation.view == page.id" data-event-click="showView(page.id)">
+                    <a class="category-item pg-page-link" data-attr-tooltip="page.title" data-class-active="navigation.view == page.id" data-event-click="pickPage(page.id)">
                         <svg data-attr-src="'/UI/RmlKit/Icons/icon-' + page.icon + '.svg'"/>
                         <span class="pg-label">{{ page.title }}</span>
                     </a>

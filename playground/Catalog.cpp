@@ -1,11 +1,14 @@
 #include "Catalog.h"
 
 #include <algorithm>
+#include <format>
 #include <iterator>
 #include <string_view>
 #include <utility>
 
 #include <RmlUi/Core/StringUtilities.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_misc.h>
 
 #include "RmlKit/UI/Backend/Fatal.h"
 
@@ -20,7 +23,7 @@ struct Entry {
 };
 
 constexpr Entry entries[] = {
-    {"Get started", "home", "Dashboard", "layout-dashboard"},
+    {"Get started", "dashboard", "Dashboard", "layout-dashboard"},
     {"Get started", "theming", "Theming", "palette"},
     {"Get started", "typography", "Typography", "type"},
     {"Get started", "html", "HTML elements", "globe"},
@@ -103,9 +106,13 @@ Catalog::Catalog(RmlKit::UI::Model& model, Show show) : model(model), show(std::
         constructor.Bind("pages", &pages);
         constructor.Bind("pageSearch", &search);
         constructor.Bind("sidebar", &sidebar);
+        constructor.Bind("drawer", &drawer);
     });
     model.bindEvent("searchPages", &Catalog::onSearch, this);
     model.bindEvent("toggleSidebar", &Catalog::onToggleSidebar, this);
+    model.bindEvent("toggleDrawer", &Catalog::onToggleDrawer, this);
+    model.bindEvent("pickPage", &Catalog::onPickPage, this);
+    model.bindEvent("openLink", &Catalog::onOpenLink, this);
     model.bindEvent("pageStep", &Catalog::onStep, this);
 }
 
@@ -140,6 +147,28 @@ void Catalog::onSearch(Rml::DataModelHandle, Rml::Event& event, const Rml::Varia
 void Catalog::onToggleSidebar(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
     RmlKit::UI::Model::requireNoArguments(arguments, "toggleSidebar");
     toggleSidebar();
+}
+
+void Catalog::onToggleDrawer(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
+    RmlKit::UI::Model::requireNoArguments(arguments, "toggleDrawer");
+    drawer = !drawer;
+    model.dirty("drawer");
+}
+
+void Catalog::onPickPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
+    if (arguments.size() != 1)
+        RmlKit::UI::fatal("pickPage takes one argument: the page");
+    drawer = false;
+    model.dirty("drawer");
+    show(arguments[0].Get<Rml::String>());
+}
+
+void Catalog::onOpenLink(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
+    if (arguments.size() != 1)
+        RmlKit::UI::fatal("openLink takes one argument: the address");
+    //! A browser can block the new tab, and the page stays usable then.
+    if (!SDL_OpenURL(arguments[0].Get<Rml::String>().c_str()))
+        model.report(RmlKit::UI::ReportLevel::Warning, "playground", std::format("The address did not open: {}", SDL_GetError()));
 }
 
 void Catalog::onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
