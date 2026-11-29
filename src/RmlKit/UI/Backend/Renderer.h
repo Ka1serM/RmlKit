@@ -52,7 +52,8 @@ enum class TextureMode : std::uint32_t {
 
 class Renderer final : public Rml::RenderInterface {
 public:
-    Renderer(NoorRHI::Device& device, NoorRHI::ImageFormat targetFormat);
+    //! samples is 1 or 4, because WebGPU renders with no other count.
+    Renderer(NoorRHI::Device& device, NoorRHI::ImageFormat targetFormat, std::uint32_t samples);
     ~Renderer() override;
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
@@ -62,7 +63,7 @@ public:
     Rml::TextureHandle addTexture(NoorRHI::Image image, TextureMode mode);
     const NoorRHI::Image& getTexture(Rml::TextureHandle handle) const { return textures.get(handle).image; }
 
-    void beginFrame(Rml::Vector2i size);
+    void beginFrame(const NoorRHI::Image& target);
     //! The contexts that render next draw with their top left corner at origin, in pixels of the frame.
     void setOrigin(Rml::Vector2i origin);
     NoorRHI::CommandList endFrame(const NoorRHI::Image& target);
@@ -209,6 +210,7 @@ private:
     RenderShaders::GeometryArguments describeGeometry(Rml::Vector2f translation) const;
     void fillStencil(std::uint32_t value);
     void beginPass(const NoorRHI::Image& target);
+    bool isLayer(const NoorRHI::Image& image) const;
     void endPass();
     void applyScissor();
     void setScissor(std::optional<Rml::Rectanglei> region);
@@ -238,6 +240,7 @@ private:
     NoorRHI::CommandList commands;
     //! The layers have the format of the window, so the last one resolves straight into the window image.
     NoorRHI::ImageFormat colorFormat;
+    std::uint32_t layerSamples;
     std::array<NoorRHI::GraphicsPipeline, static_cast<std::size_t>(Program::Count)> pipelines;
     NoorRHI::Sampler repeatSampler;
     NoorRHI::Sampler clampSampler;
@@ -260,6 +263,8 @@ private:
     std::chrono::steady_clock::time_point blendMaskUse;
 
     NoorRHI::Image passTarget;
+    //! A pass on a layer has the stencil, and a pass on another image has none.
+    bool passLayer = false;
     std::optional<Rml::Rectanglei> scissor;
     bool clipMask = false;
     std::uint32_t stencilTest = 1;

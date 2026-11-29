@@ -10,6 +10,10 @@
 
 namespace RmlKit::UI {
 
+std::uint32_t Window::getLayerSamples() {
+    return 4;
+}
+
 //! Window coordinates are pixels on X11 and Windows, and points on Wayland and macOS.
 SDL_Window* Window::create(const WindowOptions& options) {
     const SDL_DisplayID display = SDL_GetPrimaryDisplay();

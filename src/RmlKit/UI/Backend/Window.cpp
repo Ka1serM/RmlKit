@@ -42,7 +42,7 @@ void ContextRemover::operator()(Rml::Context* context) const noexcept {
 }
 
 Window::Window(NoorRHI::Device& device, const WindowOptions& options)
-    : window(create(options)), device(device), swapchain(openSwapchain(options.extensions)), renderer(device, swapchain.getFormat()) {}
+    : window(create(options)), device(device), swapchain(openSwapchain(options.extensions)), renderer(device, swapchain.getFormat(), getLayerSamples()) {}
 
 Window::~Window() {
     if (auto idle = device.waitIdle(); !idle)
@@ -112,7 +112,7 @@ void Window::render(const std::span<const Layer> layers) {
     timing.acquire = since(start);
     start = SDL_GetTicksNS();
     const NoorRHI::Image& image = frame.getImage();
-    renderer.beginFrame({static_cast<int>(image.getWidth()), static_cast<int>(image.getHeight())});
+    renderer.beginFrame(image);
     for (const Layer& layer : layers) {
         renderer.setOrigin(layer.origin);
         layer.context.Render();

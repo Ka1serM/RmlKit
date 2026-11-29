@@ -85,6 +85,8 @@ public:
 
 private:
     static SDL_Window* create(const WindowOptions& options);
+    //! The samples of the renderer layers: a phone screen is too dense for the edges to show the difference, and it has the least GPU time to give.
+    static std::uint32_t getLayerSamples();
     static inline NoorRHI::DeviceNeeds deviceNeeds;
     void openDevice(const NoorRHI::ExtensionProvider* extensions);
     NoorRHI::Swapchain openSwapchain(const NoorRHI::ExtensionProvider* extensions);

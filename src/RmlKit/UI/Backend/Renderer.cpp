@@ -27,10 +27,15 @@ namespace RmlKit::UI {
 namespace {
 
 constexpr NoorRHI::ImageFormat stencilFormat = NoorRHI::ImageFormat::S8Uint;
-//! WebGPU renders with one or four samples only.
-constexpr std::uint32_t layerSamples = 4;
 constexpr std::chrono::seconds idleTargetLifetime{3};
 constexpr int blurWeightCount = static_cast<int>(RenderShaders::blurTaps / 2 + 1);
+
+//! RmlUi gives texture bytes in RGBA order, and Safari and many Vulkan drivers present in BGRA, so a texture keeps only the sRGB encoding of the target.
+NoorRHI::ImageFormat getTextureFormat(const NoorRHI::ImageFormat targetFormat) {
+    if (targetFormat == NoorRHI::ImageFormat::Bgra8Srgb || targetFormat == NoorRHI::ImageFormat::Rgba8Srgb)
+        return NoorRHI::ImageFormat::Rgba8Srgb;
+    return NoorRHI::ImageFormat::Rgba8Unorm;
+}
 
 NoorRHI::float4 toFloat4(const Rml::ColourbPremultiplied color) {
     constexpr float scale = 1.0f / 255.0f;
@@ -63,7 +68,8 @@ NoorRHI::float4 blurWeights(const float sigma) {
 
 }
 
-Renderer::Renderer(NoorRHI::Device& device, const NoorRHI::ImageFormat targetFormat) : device(device), commands(device), colorFormat(targetFormat) {
+Renderer::Renderer(NoorRHI::Device& device, const NoorRHI::ImageFormat targetFormat, const std::uint32_t samples)
+    : device(device), commands(device), colorFormat(targetFormat), layerSamples(samples) {
     openPipelines();
     if (auto opened = repeatSampler.open(device, {.filter = NoorRHI::Filter::Linear}); !opened)
         fatal("The renderer cannot open a sampler", opened.error());
@@ -207,7 +213,8 @@ Rml::TextureHandle Renderer::addTexture(NoorRHI::Image image, const TextureMode 
     return textures.add({std::move(image), mode});
 }
 
-void Renderer::beginFrame(const Rml::Vector2i size) {
+void Renderer::beginFrame(const NoorRHI::Image& target) {
+    const Rml::Vector2i size{static_cast<int>(target.getWidth()), static_cast<int>(target.getHeight())};
     if (size != viewport)
         openTargets(size);
     releaseIdleTargets();
@@ -224,10 +231,19 @@ void Renderer::beginFrame(const Rml::Vector2i size) {
             fatal("The renderer cannot open a timestamp query", opened.error());
         commands.beginTimestamp(query);
     }
+    //! A layer of one sample needs no resolve, so the base layer is the target, and a phone writes each pixel once.
+    if (layerSamples == 1) {
+        if (layers.empty()) {
+            layers.emplace_back();
+            layerUses.emplace_back();
+        }
+        layers[0] = target;
+    }
     const NoorRHI::Image& base = acquireLayer();
     ++counts.passes;
     commands.beginRender({.color = &base, .depth = &stencil, .clear = true, .clearColor = {0.0f, 0.0f, 0.0f, 0.0f}});
     passTarget = base;
+    passLayer = true;
     applyScissor();
     commands.setStencilReference(stencilReference);
 }
@@ -240,10 +256,19 @@ void Renderer::setOrigin(const Rml::Vector2i newOrigin) {
 }
 
 NoorRHI::CommandList Renderer::endFrame(const NoorRHI::Image& target) {
-    //! The last pass of the base layer resolves into the target and drops the layer and the stencil, which the next frame clears.
-    beginPass(layers[0]);
-    commands.endRender({.resolve = &target, .keepColor = false, .keepDepth = false});
-    passTarget = {};
+    //! The last pass of the base layer resolves into the target, or is the target, and drops the stencil, which the next frame clears.
+    if (layerSamples > 1) {
+        beginPass(layers[0]);
+        commands.endRender({.resolve = &target, .keepColor = false, .keepDepth = false});
+        passTarget = {};
+    } else if (passTarget.getBackend() == layers[0].getBackend()) {
+        commands.endRender({.keepDepth = false});
+        passTarget = {};
+    } else {
+        endPass();
+    }
+    if (layerSamples == 1)
+        layers[0] = {};
     layerCount = 0;
     if (timed) {
         commands.endTimestamp(timestamps[timestampIndex]);
@@ -256,13 +281,18 @@ void Renderer::beginPass(const NoorRHI::Image& target) {
     if (passTarget.getBackend() == target.getBackend())
         return;
     endPass();
-    const bool layer = target.getSamples() > 1;
+    const bool layer = isLayer(target);
     ++counts.passes;
     commands.beginRender({.color = &target, .depth = layer ? &stencil : nullptr, .clear = false});
     passTarget = target;
+    passLayer = layer;
     applyScissor();
     if (layer)
         commands.setStencilReference(stencilReference);
+}
+
+bool Renderer::isLayer(const NoorRHI::Image& image) const {
+    return std::ranges::any_of(layers, [&](const NoorRHI::Image& layer) { return layer.getBackend() == image.getBackend(); });
 }
 
 void Renderer::endPass() {
@@ -287,7 +317,7 @@ void Renderer::setScissor(const std::optional<Rml::Rectanglei> region) {
 
 void Renderer::setStencilReference(const std::uint32_t reference) {
     stencilReference = reference;
-    if (passTarget && passTarget.getSamples() > 1)
+    if (passTarget && passLayer)
         commands.setStencilReference(reference);
 }
 
@@ -298,6 +328,19 @@ void Renderer::swapPostprocess() {
 }
 
 void Renderer::resolve(const Rml::LayerHandle layer, const Rml::Rectanglei area) {
+    //! The target cannot be sampled, so the base layer copies as a whole.
+    if (layerSamples == 1 && layer == 0) {
+        endPass();
+        commands.copy(layers[0], getPostprocess(0));
+        return;
+    }
+    if (layerSamples == 1) {
+        const std::optional<Rml::Rectanglei> kept = std::exchange(scissor, area);
+        draw(getPostprocess(0), Program::Copy, fullscreen(layers[layer]));
+        endPass();
+        scissor = kept;
+        return;
+    }
     endPass();
     ++counts.passes;
     commands.beginRender({.color = &layers[layer], .resolve = &getPostprocess(0), .area = toRect(area), .clear = false});
@@ -508,7 +551,7 @@ Rml::TextureHandle Renderer::loadImageFile(Rml::Vector2i& textureDimensions, con
 }
 
 Rml::TextureHandle Renderer::GenerateTexture(const Rml::Span<const Rml::byte> source, const Rml::Vector2i sourceDimensions) {
-    NoorRHI::Image image = openImage(sourceDimensions, colorFormat, NoorRHI::ImageUsage::Sampled, 1);
+    NoorRHI::Image image = openImage(sourceDimensions, getTextureFormat(colorFormat), NoorRHI::ImageUsage::Sampled, 1);
     if (auto uploaded = image.upload(std::as_bytes(std::span(source.data(), source.size()))); !uploaded)
         fatal("The renderer cannot upload a texture", uploaded.error());
     return addTexture(std::move(image), TextureMode::Premultiplied);
@@ -589,7 +632,9 @@ Rml::LayerHandle Renderer::PushLayer() {
 
 const NoorRHI::Image& Renderer::acquireLayer() {
     if (layerCount == layers.size()) {
-        layers.push_back(openImage(viewport, colorFormat, NoorRHI::ImageUsage::ColorAttachment, layerSamples));
+        //! A layer of one sample is drawn from in place of a resolve.
+        const NoorRHI::ImageUsage usage = layerSamples > 1 ? NoorRHI::ImageUsage::ColorAttachment : NoorRHI::ImageUsage::ColorAttachment | NoorRHI::ImageUsage::Sampled;
+        layers.push_back(openImage(viewport, colorFormat, usage, layerSamples));
         layerUses.emplace_back();
     }
     layerUses[layerCount] = std::chrono::steady_clock::now();
