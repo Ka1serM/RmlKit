@@ -85,7 +85,7 @@ void LogsController::filter() {
 void LogsController::copy(const int row) {
     model.logs.copiedRow = row;
     const LogLine& line = model.logs.lines[static_cast<std::size_t>(row)];
-    Rml::GetSystemInterface()->SetClipboardText(std::format("{} {} {} · {}", line.time, line.level, line.source, line.message));
+    Rml::GetSystemInterface()->SetClipboardText(std::format("{} {} {}: {}", line.time, line.level, line.source, line.message));
     model.dirty("logs");
 }
 

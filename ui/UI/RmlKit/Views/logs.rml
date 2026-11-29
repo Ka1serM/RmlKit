@@ -35,8 +35,8 @@
                             <button class="segment-item" data-class-on="logs.levelFilter == 'ERR'" data-event-click="logsLevel('ERR')"><span>Error</span> <span class="segment-count">{{ logs.errorCount }}</span></button>
                         </div>
                         <select class="input select logs-source" data-value="logs.sourceFilter" data-event-change="logsSource()">
-                            <option value="">Source · All</option>
-                            <option data-for="source : logs.sources" data-attr-value="source">Source · {{ source }}</option>
+                            <option value="">All sources</option>
+                            <option data-for="source : logs.sources" data-attr-value="source">Source: {{ source }}</option>
                         </select>
                         <label class="toggle ml-auto">
                             <input type="checkbox" data-checked="logs.follow"/>
@@ -77,8 +77,8 @@
                     </virtual-grid>
                     <div class="logs-footer">
                         <div class="status-dot online" data-if="logs.follow"></div>
-                        <span class="text-secondary" data-if="logs.follow">Following · new lines scroll into view</span>
-                        <span class="text-secondary" data-if="!logs.follow">Paused · new lines do not scroll the list</span>
+                        <span class="text-secondary" data-if="logs.follow">Following: new lines scroll into view</span>
+                        <span class="text-secondary" data-if="!logs.follow">Paused: new lines do not scroll the list</span>
                         <span class="text-secondary ml-auto">{{ logs.shownCount }} of {{ logLines.size }} lines</span>
                     </div>
                 </section>

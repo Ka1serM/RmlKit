@@ -2,7 +2,7 @@
         <!--! The landing page of the site: it sells the kit, and the docs are the component pages. -->
         <div class="pg-landing">
             <section class="pg-hero">
-                <span class="badge outline pg-hero-badge">C++23 · Linux, Windows and the web</span>
+                <span class="badge outline pg-hero-badge">C++23 for Linux, Windows and the web</span>
                 <h1 class="pg-hero-title">Native apps with the ease of HTML and CSS</h1>
                 <p class="pg-hero-text">RmlKit is a C++ framework for desktop and web apps. You write the UI as documents and style sheets, bind it to your C++ data, and one GPU renderer draws it on Vulkan and WebGPU.</p>
                 <div class="pg-hero-actions">
@@ -73,6 +73,6 @@
                 <div class="pg-hero-actions"><btn variant="primary large" icon="arrow-right" data-event-click="showView('dashboard')">Open the docs</btn></div>
             </section>
 
-            <p class="pg-footer">RmlKit · built on RmlUi, SDL and NoorRHI</p>
+            <p class="pg-footer">RmlKit is built on RmlUi, SDL and NoorRHI</p>
         </div>
     </div>
