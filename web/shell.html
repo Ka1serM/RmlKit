@@ -24,6 +24,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 #status button:first-child { border-color: #f2f2f2; background: #f2f2f2; color: #111111; }
 #loader.error #track { display: none; }
 #loader.error #status { color: #ff4655; }
+html.cached #loader:not(.error) > * { visibility: hidden; }
 #link-drag { position: fixed; cursor: grab; }
 </style>
 </head>
@@ -55,6 +56,11 @@ function showStep(text) {
 const downloadSize = __RMLKIT_DOWNLOAD_SIZE__;
 const buildVersion = '__RMLKIT_BUILD_VERSION__';
 const downloadedBytes = {wasm: 0, data: 0};
+//! The build files have the build version in their address, so a stored copy never goes stale. iOS can drop a large file from the HTTP cache, but keeps the Cache Storage of a site.
+const buildFiles = window.caches ? caches.open('rmlkit-build') : null;
+let cachedVersion = null;
+try { cachedVersion = localStorage.getItem('rmlkit-build'); } catch { cachedVersion = null; }
+if (buildFiles && cachedVersion === buildVersion) document.documentElement.classList.add('cached');
 function showDownload() {
     if (loader.className) return;
     const fraction = Math.min((downloadedBytes.wasm + downloadedBytes.data) / downloadSize, 1);
@@ -63,8 +69,19 @@ function showDownload() {
     status.textContent = `Downloading… ${Math.floor(fraction * 100)}%`;
 }
 const fetchResource = window.fetch;
-window.fetch = async (resource, options) => {
+async function fetchBuildFile(resource, options) {
+    const address = new URL(resource instanceof Request ? resource.url : resource, location.href);
+    if (!buildFiles || address.searchParams.get('v') !== buildVersion) return fetchResource(resource, options);
+    const files = await buildFiles;
+    const stored = await files.match(address);
+    if (stored) return stored;
+    document.documentElement.classList.remove('cached');
     const response = await fetchResource(resource, options);
+    if (response.ok) files.put(address, response.clone()).catch(error => console.warn('The build file is not stored:', error));
+    return response;
+}
+window.fetch = async (resource, options) => {
+    const response = await fetchBuildFile(resource, options);
     if (!response.ok || !new URL(response.url).pathname.endsWith('.wasm')) return response;
     const reader = response.clone().body.getReader();
     (async () => {
@@ -92,7 +109,16 @@ var Module = {
         const start = Module.rmlkitStart || (async () => Module.callMain());
         start(status).catch(showBrowserError);
     },
-    rmlkitShowFirstFrame: () => { if (loader.className !== 'error') loader.className = 'done'; },
+    rmlkitShowFirstFrame: () => {
+        if (loader.className === 'error') return;
+        loader.className = 'done';
+        if (!buildFiles) return;
+        try { localStorage.setItem('rmlkit-build', buildVersion); } catch { return; }
+        buildFiles.then(files => files.keys().then(keys => Promise.all(keys
+            .filter(key => new URL(key.url).searchParams.get('v') !== buildVersion)
+            .map(key => files.delete(key)))))
+            .catch(error => console.warn('The old build files are not removed:', error));
+    },
     rmlkitShowError: showBrowserError,
 };
 <!--! SDL cancels the browser's action of every key that the canvas gets, and cannot read the clipboard. -->
