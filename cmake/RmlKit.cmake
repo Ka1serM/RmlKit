@@ -183,14 +183,16 @@ ${data}
     target_include_directories(${target} PRIVATE "${output}" "${RMLKIT_DIR}/src")
 endfunction()
 
-#! Makes the executable target an RmlKit app: it ships UI/ and assets/ of the calling folder and UI/ of each further folder, such as a plugin's; assets/icon.svg or icon.png is its icon.
+#! Makes the executable target an RmlKit app: it ships UI/ and assets/ of the calling folder, UI/ of each further folder, such as a plugin's, and FILES by their path below FILES_ROOT; assets/icon.svg or icon.png is its icon.
 function(rmlkit_add_app target)
+    cmake_parse_arguments(PARSE_ARGV 1 APP "" "FILES_ROOT" "FILES")
     target_link_libraries(${target} PRIVATE RmlKit::RmlKit)
     set(app_dir "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_definitions(RmlKit PRIVATE APP_SOURCE_DIR="${app_dir}")
-    set(roots "${RMLKIT_DIR}/ui" "${app_dir}" ${ARGN})
+    set(roots "${RMLKIT_DIR}/ui" "${app_dir}" ${APP_UNPARSED_ARGUMENTS} ${APP_FILES_ROOT})
     file(GLOB_RECURSE files CONFIGURE_DEPENDS "${RMLKIT_DIR}/ui/UI/RmlKit/*" "${app_dir}/assets/*")
-    foreach(root IN ITEMS "${app_dir}" ${ARGN})
+    list(APPEND files ${APP_FILES})
+    foreach(root IN ITEMS "${app_dir}" ${APP_UNPARSED_ARGUMENTS})
         file(GLOB_RECURSE ui_files CONFIGURE_DEPENDS "${root}/UI/*.rml" "${root}/UI/*.rcss" "${root}/UI/*.svg" "${root}/UI/*.png" "${root}/UI/Fonts/*.ttf")
         list(APPEND files ${ui_files})
     endforeach()
