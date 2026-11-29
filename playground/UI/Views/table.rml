@@ -2,7 +2,7 @@
         <demo-page title="Data table" text="Filters, sorts, selects and pages its rows.">
             <demo-block title="Payments">
                 <div class="pg-stretch w-full">
-                    <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center justify-between gap-4 pg-table-bar">
                         <input class="input pg-wide" type="text" placeholder="Filter emails" data-value="payments.filter" data-event-change="paymentFilter()"/>
                         <span class="text-muted">{{ payments.matches }} payments</span>
                     </div>
@@ -17,13 +17,13 @@
                             <div class="table-row" data-class-selected="row.selected" data-event-click="paymentSelect(row.index)">
                                 <div class="pg-cell check"><input class="pg-check" type="checkbox" data-attrif-checked="row.selected"/></div>
                                 <span class="pg-cell status">{{ row.status }}</span>
-                                <span class="pg-cell flex-1">{{ row.person }}</span>
+                                <span class="pg-cell flex-1 pg-email">{{ row.person }}</span>
                                 <span class="pg-cell amount">{{ row.amount }}</span>
                             </div>
                         </div>
                         <div class="empty-state" data-if="payments.matches == 0"><p class="empty-message">No results.</p></div>
                     </div>
-                    <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center justify-between gap-4 pg-table-bar">
                         <span class="text-muted">{{ payments.selected }} of {{ payments.matches }} selected. Page {{ payments.page + 1 }} of {{ payments.pages }}.</span>
                         <div class="pg-row">
                             <btn size="small" data-attrif-disabled="payments.page == 0" data-event-click="paymentPage(-1)">Previous</btn>

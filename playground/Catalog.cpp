@@ -1,16 +1,14 @@
 #include "Catalog.h"
 
 #include <algorithm>
-#include <format>
 #include <iterator>
 #include <string_view>
 #include <utility>
 
 #include <RmlUi/Core/StringUtilities.h>
-#include <SDL3/SDL_error.h>
-#include <SDL3/SDL_misc.h>
 
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Backend/OpenLink.h"
 
 namespace Playground {
 namespace {
@@ -166,9 +164,8 @@ void Catalog::onPickPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantLi
 void Catalog::onOpenLink(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
     if (arguments.size() != 1)
         RmlKit::UI::fatal("openLink takes one argument: the address");
-    //! A browser can block the new tab, and the page stays usable then.
-    if (!SDL_OpenURL(arguments[0].Get<Rml::String>().c_str()))
-        model.report(RmlKit::UI::ReportLevel::Warning, "playground", std::format("The address did not open: {}", SDL_GetError()));
+    if (const auto opened = RmlKit::UI::openLink(arguments[0].Get<Rml::String>()); !opened)
+        model.report(RmlKit::UI::ReportLevel::Warning, "playground", opened.error().message);
 }
 
 void Catalog::onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {

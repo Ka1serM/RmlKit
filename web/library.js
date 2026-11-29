@@ -44,6 +44,19 @@ addToLibrary({
         Module.rmlkitHideLinkDrag();
     },
 
+    //! The app runs a click in the next frame, after the browser event, and iOS Safari blocks a new tab then.
+    rmlkit_open_link__deps: ['$UTF8ToString'],
+    rmlkit_open_link__sig: 'vp',
+    rmlkit_open_link: (address) => {
+        const link = UTF8ToString(address);
+        const opened = window.open(link, '_blank');
+        if (opened === null) {
+            location.assign(link);
+            return;
+        }
+        opened.opener = null;
+    },
+
     rmlkit_read_url_view__deps: ['$stringToNewUTF8'],
     rmlkit_read_url_view__sig: 'p',
     rmlkit_read_url_view: () => stringToNewUTF8(decodeURIComponent(location.pathname.slice(1))),

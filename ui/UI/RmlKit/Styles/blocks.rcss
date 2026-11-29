@@ -210,6 +210,12 @@
 
 .kanban-card:drag-over { border-color: #3b82f6; }
 
+@media (max-width: 560dp) {
+    .kanban { flex-direction: column; align-items: stretch; }
+
+    .kanban-column { flex: 0 0 auto; min-height: 0; }
+}
+
 .stepper { display: flex; align-items: flex-start; }
 
 .stepper-item { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 8dp; text-align: center; cursor: pointer; }

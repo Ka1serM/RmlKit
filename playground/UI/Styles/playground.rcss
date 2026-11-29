@@ -508,7 +508,7 @@ body[nav="home"] .pg-sidebar, body[nav="home"] .pg-menu-button { display: none; 
 
     .pg-sidebar { display: none; }
 
-    .pg-sidebar.drawer { display: flex; position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; width: 280dp; background-color: #0a0a0a; box-shadow: #00000066 0 0 32dp 0; }
+    .pg-sidebar.drawer { display: flex; position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; width: 280dp; background-color: #0a0a0a; }
 
     .pg-sidebar.drawer .pg-label { opacity: 1; visibility: visible; }
 
@@ -565,6 +565,16 @@ body[nav="home"] .pg-sidebar, body[nav="home"] .pg-menu-button { display: none; 
     .pg-section-title { font-size: 24dp; }
 
     .pg-feature, .pg-show { flex: 1 1 100%; padding: 20dp; }
+
+    .pg-table-bar { flex-wrap: wrap; }
+
+    .pg-table-bar .pg-wide { width: 100%; }
+
+    .pg-cell.status { display: none; }
+
+    .pg-cell.amount { width: 80dp; }
+
+    .pg-email { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 720dp) and (theme: light) {
