@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True, capture_output=True, text=True).stdout.strip())
 CPP_EXTENSIONS = ("h", "hpp", "cpp", "inc")
 PLATFORM_SUFFIXES = ("", "Desktop", "Web")
-#! The kit builds as the playground, so the hook reads the compile databases of its release builds.
-BUILD_DIRECTORY = ROOT / "playground" / f"build-{platform.system().lower()}-release"
-WEB_BUILD_DIRECTORY = ROOT / "playground" / "build-web-release"
+#! The kit builds as the playground, and an app builds from its root, so the hook reads the compile databases of the release builds there.
+BUILD_ROOT = ROOT / "playground" if (ROOT / "playground" / "CMakePresets.json").exists() else ROOT
+BUILD_DIRECTORY = BUILD_ROOT / f"build-{platform.system().lower()}-release"
+WEB_BUILD_DIRECTORY = BUILD_ROOT / "build-web-release"
 
 
 def git(*arguments: str, stdin: str | None = None) -> subprocess.CompletedProcess:
