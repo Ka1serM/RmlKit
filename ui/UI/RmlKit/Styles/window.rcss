@@ -75,6 +75,7 @@ scrollbarvertical sliderbar {
 .title-right {
     position: relative;
     flex: 1 1 0;
+    align-self: stretch;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -86,14 +87,6 @@ scrollbarvertical sliderbar {
     justify-content: center;
     width: 46dp;
     height: 36dp;
-}
-
-.window-buttons.windows .title-button.close {
-    border-top-right-radius: 10dp;
-}
-
-body.window-maximized .window-buttons.windows .title-button.close {
-    border-top-right-radius: 0;
 }
 
 .app-body {
