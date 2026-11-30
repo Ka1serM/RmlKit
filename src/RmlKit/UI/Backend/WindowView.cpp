@@ -34,7 +34,7 @@ bool changesValues(const SDL_Event& event) {
 
 WindowView::WindowView(Window& window, const Rml::String& name, const bool textSelection, std::move_only_function<void()> close)
     : window(window), context(window.openContext(name, textInput)), model(*context),
-      chrome(*context, model, window.getNative(), textSelection, [this] { this->close(); }), tooltip(*context), dragClone(*context), hotkeys(*context),
+      chrome(*context, model, window.getNative(), textSelection, [this] { this->close(); }), tooltip(*context), dragClone(*context), hotkeys(*context), pinch(*context),
       textSelection(textSelection ? std::make_optional<TextSelection>(*context) : std::nullopt),
       textMenu(*context, this->textSelection ? &*this->textSelection : nullptr), close(std::move(close)) {}
 
@@ -67,6 +67,8 @@ void WindowView::recordFrame() {
 
 void WindowView::handle(SDL_Event& event) {
     chrome.handle(event);
+    if (pinch.handle(event))
+        return;
     switch (event.type) {
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
         return close();

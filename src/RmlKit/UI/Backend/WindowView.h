@@ -10,6 +10,7 @@
 #include "RmlKit/UI/Backend/DragClone.h"
 #include "RmlKit/UI/Backend/FrameStats.h"
 #include "RmlKit/UI/Backend/Hotkeys.h"
+#include "RmlKit/UI/Backend/Pinch.h"
 #include "RmlKit/UI/Backend/TextMenu.h"
 #include "RmlKit/UI/Backend/TextSelection.h"
 #include "RmlKit/UI/Backend/Tooltip.h"
@@ -64,6 +65,7 @@ private:
     Tooltip tooltip;
     DragClone dragClone;
     Hotkeys hotkeys;
+    Pinch pinch;
     std::optional<TextSelection> textSelection;
     TextMenu textMenu;
     std::move_only_function<void()> close;
