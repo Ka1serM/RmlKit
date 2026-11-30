@@ -1,5 +1,7 @@
 #include "RenderShaders.h"
 
+ParameterBlock<RenderShaders::Textures> textures;
+
 struct GeometryVaryings {
     float4 position : SV_Position;
     float4 color : COLOR0;
@@ -45,7 +47,7 @@ float4 colorMain(GeometryVaryings input) : SV_Target0 {
 [shader("fragment")]
 float4 textureMain(GeometryVaryings input) : SV_Target0 {
     const RenderShaders::GeometryArguments arguments = rootArguments<RenderShaders::GeometryArguments>();
-    const float4 texel = arguments.texture.Sample(arguments.sampler, input.texCoord);
+    const float4 texel = textures.texture.Sample(textures.sampler, input.texCoord);
     if (arguments.textureMode == RenderShaders::straightTexture)
         return input.color * float4(texel.rgb * texel.a, texel.a);
     if (arguments.textureMode >= RenderShaders::maskTexture)
@@ -96,21 +98,21 @@ float4 clearMain(PassVaryings input) : SV_Target0 {
 [shader("fragment")]
 float4 copyMain(PassVaryings input) : SV_Target0 {
     const RenderShaders::PassArguments arguments = rootArguments<RenderShaders::PassArguments>();
-    return arguments.texture.SampleLevel(arguments.sampler, input.texCoord, 0.0) * arguments.opacity;
+    return textures.texture.SampleLevel(textures.sampler, input.texCoord, 0.0) * arguments.opacity;
 }
 
 [shader("fragment")]
 float4 colorMatrixMain(PassVaryings input) : SV_Target0 {
     const RenderShaders::PassArguments arguments = rootArguments<RenderShaders::PassArguments>();
-    const float4 color = arguments.texture.SampleLevel(arguments.sampler, input.texCoord, 0.0);
+    const float4 color = textures.texture.SampleLevel(textures.sampler, input.texCoord, 0.0);
     return float4(dot(arguments.colorMatrix[0], color), dot(arguments.colorMatrix[1], color), dot(arguments.colorMatrix[2], color), color.a);
 }
 
 [shader("fragment")]
 float4 blendMaskMain(PassVaryings input) : SV_Target0 {
     const RenderShaders::PassArguments arguments = rootArguments<RenderShaders::PassArguments>();
-    const float4 color = arguments.texture.SampleLevel(arguments.sampler, input.texCoord, 0.0);
-    return color * arguments.mask.SampleLevel(arguments.sampler, input.texCoord, 0.0).a;
+    const float4 color = textures.texture.SampleLevel(textures.sampler, input.texCoord, 0.0);
+    return color * textures.mask.SampleLevel(textures.sampler, input.texCoord, 0.0).a;
 }
 
 float insideLimits(float4 limits, float2 texCoord) {
@@ -126,7 +128,7 @@ float4 blurMain(PassVaryings input) : SV_Target0 {
     for (int tap = 0; tap < int(RenderShaders::blurTaps); ++tap) {
         const float2 texCoord = input.texCoord - float(tap - center) * arguments.texelOffset;
         const float weight = arguments.weights[abs(tap - center)] * insideLimits(arguments.limits, texCoord);
-        color += arguments.texture.SampleLevel(arguments.sampler, texCoord, 0.0) * weight;
+        color += textures.texture.SampleLevel(textures.sampler, texCoord, 0.0) * weight;
     }
     return color;
 }
@@ -134,6 +136,6 @@ float4 blurMain(PassVaryings input) : SV_Target0 {
 [shader("fragment")]
 float4 dropShadowMain(PassVaryings input) : SV_Target0 {
     const RenderShaders::PassArguments arguments = rootArguments<RenderShaders::PassArguments>();
-    const float alpha = arguments.texture.SampleLevel(arguments.sampler, input.texCoord, 0.0).a;
+    const float alpha = textures.texture.SampleLevel(textures.sampler, input.texCoord, 0.0).a;
     return alpha * insideLimits(arguments.limits, input.texCoord) * arguments.color;
 }

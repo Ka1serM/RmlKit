@@ -77,7 +77,7 @@ SDL_AppResult startApplication(void** state, std::unique_ptr<Application> app) {
 int enterMainCallbacks(int argc, char** argv, const NoorRHI::DeviceNeeds& needs, const SDL_AppInit_func init) {
     Window::setDeviceNeeds(needs);
 #if PLATFORM_WEB
-    NoorRHI::requestWebGpu(needs, [argc, argv, init](const std::expected<void, NoorRHI::Error> ready) {
+    NoorRHI::requestDevice(needs, [argc, argv, init](const std::expected<void, NoorRHI::Error> ready) {
         if (!ready)
             return showError(std::format("{} needs WebGPU, which this browser does not give the page. Open it in a current Chrome, Edge, Safari or Firefox.\n\n{}",
                                          PRODUCT_NAME, ready.error().message));

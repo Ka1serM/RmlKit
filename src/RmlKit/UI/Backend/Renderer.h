@@ -194,6 +194,13 @@ private:
     struct Texture {
         NoorRHI::Image image;
         TextureMode mode = TextureMode::Premultiplied;
+        NoorRHI::BindGroup group;
+    };
+
+    struct PassGroup {
+        NoorRHI::Image texture;
+        NoorRHI::Image mask;
+        NoorRHI::BindGroup group;
     };
 
     struct UploadedTexture {
@@ -205,8 +212,11 @@ private:
     void openTargets(Rml::Vector2i size);
     NoorRHI::Image openImage(Rml::Vector2i size, NoorRHI::ImageFormat format, NoorRHI::ImageUsage usage, std::uint32_t samples) const;
 
-    void draw(const NoorRHI::Image& target, Program program, const RenderShaders::PassArguments& arguments);
-    void drawGeometry(Program program, Rml::CompiledGeometryHandle geometry, RenderShaders::GeometryArguments arguments);
+    void draw(const NoorRHI::Image& target, Program program, const NoorRHI::Image& texture, const RenderShaders::PassArguments& arguments);
+    void draw(const NoorRHI::Image& target, Program program, const NoorRHI::Image& texture, const NoorRHI::Image& mask,
+              const RenderShaders::PassArguments& arguments);
+    const NoorRHI::BindGroup& getPassGroup(const NoorRHI::Image& texture, const NoorRHI::Image& mask);
+    void drawGeometry(Program program, Rml::CompiledGeometryHandle geometry, const NoorRHI::BindGroup& group, RenderShaders::GeometryArguments arguments);
     RenderShaders::GeometryArguments describeGeometry(Rml::Vector2f translation) const;
     void fillStencil(std::uint32_t value);
     void beginPass(const NoorRHI::Image& target);
@@ -224,7 +234,7 @@ private:
     Program clipped(Program unclipped) const;
     Rml::Rectanglei getScissorOrViewport() const;
 
-    RenderShaders::PassArguments fullscreen(const NoorRHI::Image& texture) const;
+    static RenderShaders::PassArguments fullscreen();
     NoorRHI::float4 toClipRect(Rml::Rectanglei region) const;
     NoorRHI::float4 toUvRect(Rml::Rectanglei region) const;
     NoorRHI::float4 toLimits(Rml::Rectanglei region) const;
@@ -249,6 +259,8 @@ private:
     Slots<Geometry> geometries;
     Slots<Filter> filters;
     Slots<Gradient> gradients;
+    //! A pass group keeps its images alive, so the groups go when the targets change.
+    std::vector<PassGroup> passGroups;
 
     Rml::Vector2i viewport;
     Rml::Vector2i origin;

@@ -1,5 +1,7 @@
 #include "VideoShaders.h"
 
+ParameterBlock<VideoShaders::Planes> planes;
+
 struct Varyings {
     float4 position : SV_Position;
 };
@@ -15,8 +17,8 @@ Varyings fullscreenMain(uint index : SV_VertexID) {
 float4 convertMain(Varyings input) : SV_Target0 {
     const VideoShaders::Arguments arguments = rootArguments<VideoShaders::Arguments>();
     const float2 place = input.position.xy / arguments.size;
-    const float4 yuv = float4(arguments.luma.Load(int2(input.position.xy)).r, arguments.blueDifference.SampleLevel(arguments.sampler, place, 0.0).r,
-                              arguments.redDifference.SampleLevel(arguments.sampler, place, 0.0).r, 1.0);
+    const float4 yuv = float4(planes.luma.Load(int3(int2(input.position.xy), 0)).r, planes.blueDifference.SampleLevel(planes.sampler, place, 0.0).r,
+                              planes.redDifference.SampleLevel(planes.sampler, place, 0.0).r, 1.0);
     const float3 rgb = float3(dot(arguments.colorMatrix[0], yuv), dot(arguments.colorMatrix[1], yuv), dot(arguments.colorMatrix[2], yuv));
     return float4(saturate(rgb), 1.0);
 }

@@ -17,6 +17,12 @@ static const uint premultipliedTexture = 0;
 static const uint straightTexture = 1;
 static const uint maskTexture = 2;
 
+struct Textures {
+    Texture texture;
+    Texture mask;
+    TextureSampler sampler;
+};
+
 struct Vertex {
     float x;
     float y;
@@ -29,8 +35,6 @@ struct GeometryArguments {
     float4 transform[4];
     Ptr<Vertex> vertices;
     float2 translation;
-    TextureHandle texture;
-    SamplerHandle sampler;
     Ptr<float4> stopColors;
     Ptr<float> stopPositions;
     float2 gradientStart;
@@ -50,9 +54,6 @@ struct PassArguments {
     float4 color;
     float4 weights;
     float2 texelOffset;
-    TextureHandle texture;
-    TextureHandle mask;
-    SamplerHandle sampler;
     float opacity;
 };
 

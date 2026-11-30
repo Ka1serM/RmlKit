@@ -28,6 +28,7 @@ namespace {
 
 constexpr NoorRHI::ImageFormat stencilFormat = NoorRHI::ImageFormat::S8Uint;
 constexpr std::chrono::seconds idleTargetLifetime{3};
+constexpr std::size_t maxPassGroups = 32;
 constexpr int blurWeightCount = static_cast<int>(RenderShaders::blurTaps / 2 + 1);
 
 //! RmlUi gives texture bytes in RGBA order, and Safari and many Vulkan drivers present in BGRA, so a texture keeps only the sRGB encoding of the target.
@@ -151,6 +152,7 @@ void Renderer::openTargets(const Rml::Vector2i size) {
     endPass();
     ++counts.targetRebuilds;
     viewport = size;
+    passGroups.clear();
     layers.clear();
     layerUses.clear();
     stencil = {};
@@ -178,15 +180,24 @@ const NoorRHI::Image& Renderer::getBlendMask() {
 
 void Renderer::releaseIdleTargets() {
     const std::chrono::steady_clock::time_point oldest = std::chrono::steady_clock::now() - idleTargetLifetime;
+    bool released = false;
     while (layers.size() > 1 && layerUses.back() < oldest) {
         layers.pop_back();
         layerUses.pop_back();
+        released = true;
     }
-    for (std::size_t index = 0; index < postprocess.size(); ++index)
-        if (postprocessUses[index] < oldest)
+    for (std::size_t index = 0; index < postprocess.size(); ++index) {
+        if (postprocess[index] && postprocessUses[index] < oldest) {
             postprocess[index] = {};
-    if (blendMaskUse < oldest)
+            released = true;
+        }
+    }
+    if (blendMask && blendMaskUse < oldest) {
         blendMask = {};
+        released = true;
+    }
+    if (released)
+        passGroups.clear();
 }
 
 double Renderer::nextReleaseDelay() const {
@@ -210,7 +221,10 @@ NoorRHI::CommandList& Renderer::record() {
 
 Rml::TextureHandle Renderer::addTexture(NoorRHI::Image image, const TextureMode mode) {
     ++counts.textureUploads;
-    return textures.add({std::move(image), mode});
+    NoorRHI::BindGroup group;
+    if (auto opened = group.open(device, RenderShaders::Textures{image, image, repeatSampler}); !opened)
+        fatal("The renderer cannot bind a texture", opened.error());
+    return textures.add({std::move(image), mode, std::move(group)});
 }
 
 void Renderer::beginFrame(const NoorRHI::Image& target) {
@@ -261,7 +275,7 @@ NoorRHI::CommandList Renderer::endFrame(const NoorRHI::Image& target) {
         beginPass(layers[0]);
         commands.endRender({.resolve = &target, .keepColor = false, .keepDepth = false});
         passTarget = {};
-    } else if (passTarget.getBackend() == layers[0].getBackend()) {
+    } else if (passTarget == layers[0]) {
         commands.endRender({.keepDepth = false});
         passTarget = {};
     } else {
@@ -278,7 +292,7 @@ NoorRHI::CommandList Renderer::endFrame(const NoorRHI::Image& target) {
 }
 
 void Renderer::beginPass(const NoorRHI::Image& target) {
-    if (passTarget.getBackend() == target.getBackend())
+    if (passTarget == target)
         return;
     endPass();
     const bool layer = isLayer(target);
@@ -292,7 +306,7 @@ void Renderer::beginPass(const NoorRHI::Image& target) {
 }
 
 bool Renderer::isLayer(const NoorRHI::Image& image) const {
-    return std::ranges::any_of(layers, [&](const NoorRHI::Image& layer) { return layer.getBackend() == image.getBackend(); });
+    return std::ranges::any_of(layers, [&](const NoorRHI::Image& layer) { return layer == image; });
 }
 
 void Renderer::endPass() {
@@ -336,7 +350,7 @@ void Renderer::resolve(const Rml::LayerHandle layer, const Rml::Rectanglei area)
     }
     if (layerSamples == 1) {
         const std::optional<Rml::Rectanglei> kept = std::exchange(scissor, area);
-        draw(getPostprocess(0), Program::Copy, fullscreen(layers[layer]));
+        draw(getPostprocess(0), Program::Copy, layers[layer], fullscreen());
         endPass();
         scissor = kept;
         return;
@@ -375,12 +389,8 @@ NoorRHI::float4 Renderer::toLimits(const Rml::Rectanglei region) const {
     return {min.x, min.y, max.x, max.y};
 }
 
-RenderShaders::PassArguments Renderer::fullscreen(const NoorRHI::Image& texture) const {
-    return {.target = {-1.0f, 1.0f, 1.0f, -1.0f},
-            .source = {0.0f, 0.0f, 1.0f, 1.0f},
-            .texture = texture.getSampledHandle(),
-            .sampler = clampSampler.getHandle(),
-            .opacity = 1.0f};
+RenderShaders::PassArguments Renderer::fullscreen() {
+    return {.target = {-1.0f, 1.0f, 1.0f, -1.0f}, .source = {0.0f, 0.0f, 1.0f, 1.0f}, .opacity = 1.0f};
 }
 
 std::array<NoorRHI::float4, 4> Renderer::toRows(const Rml::Matrix4f& matrix) {
@@ -392,25 +402,44 @@ std::array<NoorRHI::float4, 4> Renderer::toRows(const Rml::Matrix4f& matrix) {
     return result;
 }
 
-void Renderer::draw(const NoorRHI::Image& target, const Program program, const RenderShaders::PassArguments& arguments) {
+const NoorRHI::BindGroup& Renderer::getPassGroup(const NoorRHI::Image& texture, const NoorRHI::Image& mask) {
+    for (const PassGroup& cached : passGroups)
+        if (cached.texture == texture && cached.mask == mask)
+            return cached.group;
+    if (passGroups.size() >= maxPassGroups)
+        passGroups.clear();
+    PassGroup& added = passGroups.emplace_back(PassGroup{.texture = texture, .mask = mask});
+    if (auto opened = added.group.open(device, RenderShaders::Textures{texture, mask, clampSampler}); !opened)
+        fatal("The renderer cannot bind the textures of a pass", opened.error());
+    return added.group;
+}
+
+void Renderer::draw(const NoorRHI::Image& target, const Program program, const NoorRHI::Image& texture, const RenderShaders::PassArguments& arguments) {
+    draw(target, program, texture, texture, arguments);
+}
+
+void Renderer::draw(const NoorRHI::Image& target, const Program program, const NoorRHI::Image& texture, const NoorRHI::Image& mask,
+                    const RenderShaders::PassArguments& arguments) {
+    const NoorRHI::BindGroup& group = getPassGroup(texture, mask);
     beginPass(target);
     ++counts.draws;
+    commands.setBindGroup(0, group);
     commands.draw(pipelines[static_cast<std::size_t>(program)], 6, 1, arguments);
 }
 
 RenderShaders::GeometryArguments Renderer::describeGeometry(const Rml::Vector2f translation) const {
-    return {.transform = {transform[0], transform[1], transform[2], transform[3]},
-            .translation = {translation.x + shift.x, translation.y + shift.y},
-            .sampler = repeatSampler.getHandle()};
+    return {.transform = {transform[0], transform[1], transform[2], transform[3]}, .translation = {translation.x + shift.x, translation.y + shift.y}};
 }
 
-void Renderer::drawGeometry(const Program program, const Rml::CompiledGeometryHandle handle, RenderShaders::GeometryArguments arguments) {
+void Renderer::drawGeometry(const Program program, const Rml::CompiledGeometryHandle handle, const NoorRHI::BindGroup& group,
+                            RenderShaders::GeometryArguments arguments) {
     const Geometry& geometry = geometries.get(handle);
     if (geometry.indexCount == 0)
         return;
     beginPass(layers[layerCount - 1]);
     arguments.vertices = geometry.vertices.getPtr().as<RenderShaders::Vertex>();
     ++counts.draws;
+    commands.setBindGroup(0, group);
     commands.draw(pipelines[static_cast<std::size_t>(program)], geometry.indices.getPtr().as<std::uint32_t>(), geometry.indexCount, 1, arguments);
 }
 
@@ -435,12 +464,11 @@ Rml::CompiledGeometryHandle Renderer::CompileGeometry(const Rml::Span<const Rml:
 void Renderer::RenderGeometry(const Rml::CompiledGeometryHandle geometry, const Rml::Vector2f translation, const Rml::TextureHandle texture) {
     RenderShaders::GeometryArguments arguments = describeGeometry(translation);
     if (!texture)
-        return drawGeometry(clipped(Program::Color), geometry, arguments);
+        return drawGeometry(clipped(Program::Color), geometry, textures.get(placeholder).group, arguments);
     const Texture& sampled = textures.get(texture);
-    arguments.texture = sampled.image.getSampledHandle();
     arguments.textureMode = static_cast<std::uint32_t>(sampled.mode);
     arguments.snap = snapped ? 1u : 0u;
-    drawGeometry(clipped(Program::Texture), geometry, arguments);
+    drawGeometry(clipped(Program::Texture), geometry, sampled.group, arguments);
 }
 
 void Renderer::ReleaseGeometry(const Rml::CompiledGeometryHandle geometry) {
@@ -578,7 +606,7 @@ void Renderer::EnableClipMask(const bool enable) {
 
 void Renderer::fillStencil(const std::uint32_t value) {
     setStencilReference(value);
-    draw(layers[layerCount - 1], Program::StencilFill, fullscreen(textures.get(placeholder).image));
+    draw(layers[layerCount - 1], Program::StencilFill, textures.get(placeholder).image, fullscreen());
 }
 
 void Renderer::RenderToClipMask(const Rml::ClipMaskOperation operation, const Rml::CompiledGeometryHandle geometry, const Rml::Vector2f translation) {
@@ -589,17 +617,17 @@ void Renderer::RenderToClipMask(const Rml::ClipMaskOperation operation, const Rm
     case Rml::ClipMaskOperation::Set:
         fillStencil(0);
         setStencilReference(1);
-        drawGeometry(Program::MaskReplace, geometry, describeGeometry(translation));
+        drawGeometry(Program::MaskReplace, geometry, textures.get(placeholder).group, describeGeometry(translation));
         stencilTest = 1;
         break;
     case Rml::ClipMaskOperation::SetInverse:
         fillStencil(1);
         setStencilReference(0);
-        drawGeometry(Program::MaskReplace, geometry, describeGeometry(translation));
+        drawGeometry(Program::MaskReplace, geometry, textures.get(placeholder).group, describeGeometry(translation));
         stencilTest = 1;
         break;
     case Rml::ClipMaskOperation::Intersect:
-        drawGeometry(Program::MaskIncrement, geometry, describeGeometry(translation));
+        drawGeometry(Program::MaskIncrement, geometry, textures.get(placeholder).group, describeGeometry(translation));
         stencilTest += 1;
         break;
     }
@@ -626,7 +654,7 @@ void Renderer::SetTransform(const Rml::Matrix4f* const newTransform) {
 
 Rml::LayerHandle Renderer::PushLayer() {
     ++counts.layers;
-    draw(acquireLayer(), Program::LayerClear, fullscreen(textures.get(placeholder).image));
+    draw(acquireLayer(), Program::LayerClear, textures.get(placeholder).image, fullscreen());
     return layerCount - 1;
 }
 
@@ -646,7 +674,7 @@ void Renderer::CompositeLayers(const Rml::LayerHandle source, const Rml::LayerHa
     resolve(source, getScissorOrViewport());
     renderFilters(filterHandles);
     const Program program = blendMode == Rml::BlendMode::Replace ? Program::CompositeReplace : Program::Composite;
-    draw(layers[destination], clipped(program), fullscreen(getPostprocess(0)));
+    draw(layers[destination], clipped(program), getPostprocess(0), fullscreen());
 }
 
 void Renderer::PopLayer() {
@@ -667,7 +695,7 @@ Rml::TextureHandle Renderer::SaveLayerAsTexture() {
 
 Rml::CompiledFilterHandle Renderer::SaveLayerAsMaskImage() {
     resolve(layerCount - 1, getScissorOrViewport());
-    draw(getBlendMask(), Program::Copy, fullscreen(getPostprocess(0)));
+    draw(getBlendMask(), Program::Copy, getPostprocess(0), fullscreen());
     return filters.add({.type = FilterType::MaskImage});
 }
 
@@ -805,7 +833,7 @@ void Renderer::RenderShader(const Rml::CompiledShaderHandle shader, const Rml::C
     arguments.gradientVector = {gradient.vector.x, gradient.vector.y};
     arguments.gradientFunction = gradient.function;
     arguments.stopCount = gradient.stopCount;
-    drawGeometry(clipped(Program::Gradient), geometry, arguments);
+    drawGeometry(clipped(Program::Gradient), geometry, textures.get(placeholder).group, arguments);
 }
 
 void Renderer::ReleaseShader(const Rml::CompiledShaderHandle shader) {
@@ -815,11 +843,11 @@ void Renderer::ReleaseShader(const Rml::CompiledShaderHandle shader) {
 void Renderer::renderFilters(const Rml::Span<const Rml::CompiledFilterHandle> filterHandles) {
     for (const Rml::CompiledFilterHandle handle : filterHandles) {
         const Filter& filter = filters.get(handle);
-        RenderShaders::PassArguments arguments = fullscreen(getPostprocess(0));
+        RenderShaders::PassArguments arguments = fullscreen();
         switch (filter.type) {
         case FilterType::Opacity:
             arguments.opacity = filter.value;
-            draw(getPostprocess(1), Program::Copy, arguments);
+            draw(getPostprocess(1), Program::Copy, getPostprocess(0), arguments);
             swapPostprocess();
             break;
         case FilterType::Blur:
@@ -831,10 +859,10 @@ void Renderer::renderFilters(const Rml::Span<const Rml::CompiledFilterHandle> fi
             arguments.source = {-offset.x, -offset.y, 1.0f - offset.x, 1.0f - offset.y};
             arguments.limits = toLimits(window);
             arguments.color = filter.color;
-            draw(getPostprocess(1), Program::DropShadow, arguments);
+            draw(getPostprocess(1), Program::DropShadow, getPostprocess(0), arguments);
             if (filter.value >= 0.5f)
                 blur(filter.value, getPostprocess(1), getPostprocess(2), window);
-            draw(getPostprocess(1), Program::CopyBlended, fullscreen(getPostprocess(0)));
+            draw(getPostprocess(1), Program::CopyBlended, getPostprocess(0), fullscreen());
             swapPostprocess();
             break;
         }
@@ -843,12 +871,11 @@ void Renderer::renderFilters(const Rml::Span<const Rml::CompiledFilterHandle> fi
             arguments.colorMatrix[1] = filter.colorMatrix[1];
             arguments.colorMatrix[2] = filter.colorMatrix[2];
             arguments.colorMatrix[3] = filter.colorMatrix[3];
-            draw(getPostprocess(1), Program::ColorMatrix, arguments);
+            draw(getPostprocess(1), Program::ColorMatrix, getPostprocess(0), arguments);
             swapPostprocess();
             break;
         case FilterType::MaskImage:
-            arguments.mask = getBlendMask().getSampledHandle();
-            draw(getPostprocess(1), Program::BlendMask, arguments);
+            draw(getPostprocess(1), Program::BlendMask, getPostprocess(0), getBlendMask(), arguments);
             swapPostprocess();
             break;
         }
@@ -870,37 +897,36 @@ void Renderer::blur(const float desiredSigma, const NoorRHI::Image& sourceDestin
         region.p0 = (region.p0 + Rml::Vector2i(1)) / 2;
         region.p1 = Rml::Math::Max(region.p1 / 2, region.p0);
         const bool fromSource = level % 2 == 0;
-        RenderShaders::PassArguments arguments = fullscreen(fromSource ? sourceDestination : temporary);
+        RenderShaders::PassArguments arguments = fullscreen();
         arguments.target = toClipRect(half);
         arguments.source = {0.0f, 0.0f, uvScaling.x, uvScaling.y};
         setScissor(region);
-        draw(fromSource ? temporary : sourceDestination, Program::Copy, arguments);
+        draw(fromSource ? temporary : sourceDestination, Program::Copy, fromSource ? sourceDestination : temporary, arguments);
     }
     if (passLevel % 2 == 0)
-        draw(temporary, Program::Copy, fullscreen(sourceDestination));
+        draw(temporary, Program::Copy, sourceDestination, fullscreen());
 
-    RenderShaders::PassArguments arguments = fullscreen(temporary);
+    RenderShaders::PassArguments arguments = fullscreen();
     arguments.weights = blurWeights(sigma);
     arguments.limits = toLimits(region);
     arguments.texelOffset = {0.0f, 1.0f / static_cast<float>(viewport.y)};
-    draw(sourceDestination, Program::Blur, arguments);
+    draw(sourceDestination, Program::Blur, temporary, arguments);
 
     setScissor(region.Extend(1));
-    draw(temporary, Program::Clear, arguments);
+    draw(temporary, Program::Clear, sourceDestination, arguments);
     setScissor(region);
-    arguments.texture = sourceDestination.getSampledHandle();
     arguments.texelOffset = {1.0f / static_cast<float>(viewport.x), 0.0f};
-    draw(temporary, Program::Blur, arguments);
+    draw(temporary, Program::Blur, sourceDestination, arguments);
 
     setScissor(window);
-    RenderShaders::PassArguments upscale = fullscreen(temporary);
+    RenderShaders::PassArguments upscale = fullscreen();
     upscale.source = toUvRect(region);
     upscale.target = toClipRect(window);
-    draw(sourceDestination, Program::Copy, upscale);
+    draw(sourceDestination, Program::Copy, temporary, upscale);
     const Rml::Rectanglei aligned = Rml::Rectanglei::FromCorners(region.p0 * (1 << passLevel), region.p1 * (1 << passLevel));
     if (aligned != window) {
         upscale.target = toClipRect(aligned);
-        draw(sourceDestination, Program::Copy, upscale);
+        draw(sourceDestination, Program::Copy, temporary, upscale);
     }
     setScissor(originalScissor);
 }

@@ -70,14 +70,13 @@ void VideoConverter::upload(const Media::VideoImage& frame, const std::size_t pl
 void VideoConverter::convert(const Media::VideoImage& frame, Planes& planes, const NoorRHI::Image& target) {
     for (std::size_t plane = 0; plane < planes.size(); ++plane)
         upload(frame, plane, planes[plane]);
-    VideoShaders::Arguments arguments = describe(frame);
-    arguments.luma = planes[0].getSampledHandle();
-    arguments.blueDifference = planes[1].getSampledHandle();
-    arguments.redDifference = planes[2].getSampledHandle();
-    arguments.sampler = sampler.getHandle();
+    NoorRHI::BindGroup group;
+    if (auto opened = group.open(renderer.getDevice(), VideoShaders::Planes{planes[0], planes[1], planes[2], sampler}); !opened)
+        fatal("The video converter cannot bind its planes", opened.error());
     NoorRHI::CommandList& commands = renderer.record();
     commands.beginRender({.color = &target, .clear = false});
-    commands.draw(pipeline, 3, 1, arguments);
+    commands.setBindGroup(0, group);
+    commands.draw(pipeline, 3, 1, describe(frame));
     commands.endRender();
 }
 
