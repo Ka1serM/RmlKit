@@ -24,7 +24,7 @@ target_link_libraries(RmlKit PUBLIC rmlui_backend plutovg::plutovg TBB::tbb RmlK
 target_compile_options(RmlKit PUBLIC -fno-exceptions -fno-rtti)
 target_compile_definitions(RmlKit
     PUBLIC PLATFORM_WINDOWS=$<BOOL:${PLATFORM_WINDOWS}> PLATFORM_LINUX=$<BOOL:${PLATFORM_LINUX}> PLATFORM_WEB=$<BOOL:${PLATFORM_WEB}>
-        RMLKIT_VIDEO=$<BOOL:${RMLKIT_VIDEO}> RMLKIT_WEB_WORKERS=${RMLKIT_WEB_WORKERS} PRODUCT_NAME="${CMAKE_PROJECT_NAME}"
+        RMLKIT_VIDEO=$<BOOL:${RMLKIT_VIDEO}> PRODUCT_NAME="${CMAKE_PROJECT_NAME}"
     PRIVATE PRODUCT_VERSION="${CMAKE_PROJECT_VERSION}" KIT_UI_DIR="${rmlkit_ui_dir}")
 target_precompile_headers(RmlKit PRIVATE <RmlUi/Core/Types.h> <RmlUi/Core/DataModelHandle.h> <algorithm> <expected> <format>
     <memory> <optional> <string> <string_view> <utility> <vector> "${CMAKE_CURRENT_SOURCE_DIR}/RmlKit/Core/StdGaps.h")

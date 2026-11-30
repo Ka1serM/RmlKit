@@ -95,8 +95,6 @@ foreach(language C CXX)
 endforeach()
 
 set(PLATFORM_WEB ${EMSCRIPTEN})
-#! Each web worker holds a JavaScript heap and a 4 MB stack, so a page starts a few of them and not one for each core.
-set(RMLKIT_WEB_WORKERS 4)
 set(PLATFORM_WINDOWS ${WIN32})
 if(NOT EMSCRIPTEN AND NOT WIN32)
     set(PLATFORM_LINUX ON)
@@ -245,7 +243,7 @@ function(rmlkit_add_app target)
     endforeach()
     set_target_properties(${target} PROPERTIES SUFFIX ".html" OUTPUT_NAME "index" LINK_DEPENDS "${shell};${files}")
     target_link_options(${target} PRIVATE -sWASMFS -sMAXIMUM_MEMORY=4GB -sMALLOC=mimalloc
-        -sPTHREAD_POOL_SIZE=${RMLKIT_WEB_WORKERS} -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=ccall,callMain
+        -sPTHREAD_POOL_SIZE=navigator.hardwareConcurrency -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=ccall,callMain
         "--shell-file=${shell}" ${preloads})
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND "${CMAKE_COMMAND}" "-DOUTPUT_DIR=$<TARGET_FILE_DIR:${target}>" "-DRELEASE=$<CONFIG:Release>" "-DNODE=${CMAKE_CROSSCOMPILING_EMULATOR}"
