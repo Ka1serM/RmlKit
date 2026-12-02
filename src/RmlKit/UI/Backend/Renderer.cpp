@@ -121,7 +121,6 @@ void Renderer::openPipelines() {
     open(Program::MaskReplace, geometry, RenderShaders::colorMain, Target::Layer, BlendMode::Opaque, replace, false);
     open(Program::MaskIncrement, geometry, RenderShaders::colorMain, Target::Layer, BlendMode::Opaque, increment, false);
     open(Program::StencilFill, pass, RenderShaders::clearMain, Target::Layer, BlendMode::Opaque, replace, false);
-    open(Program::LayerClear, pass, RenderShaders::clearMain, Target::Layer, BlendMode::Opaque, none);
     open(Program::Composite, pass, RenderShaders::copyMain, Target::Layer, BlendMode::PremultipliedAlpha, none);
     open(Program::CompositeClipped, pass, RenderShaders::copyMain, Target::Layer, BlendMode::PremultipliedAlpha, test);
     open(Program::CompositeReplace, pass, RenderShaders::copyMain, Target::Layer, BlendMode::Opaque, none);
@@ -291,13 +290,15 @@ NoorRHI::CommandList Renderer::endFrame(const NoorRHI::Image& target) {
     return std::exchange(commands, NoorRHI::CommandList(device));
 }
 
-void Renderer::beginPass(const NoorRHI::Image& target) {
-    if (passTarget == target)
+//! A pass that clears its layer keeps the stencil, which all layers share.
+void Renderer::beginPass(const NoorRHI::Image& target, const bool clear) {
+    if (passTarget == target && !clear)
         return;
     endPass();
     const bool layer = isLayer(target);
     ++counts.passes;
-    commands.beginRender({.color = &target, .depth = layer ? &stencil : nullptr, .clear = false});
+    commands.beginRender(
+        {.color = &target, .depth = layer ? &stencil : nullptr, .clear = clear, .clearColor = {0.0f, 0.0f, 0.0f, 0.0f}, .loadDepth = true});
     passTarget = target;
     passLayer = layer;
     applyScissor();
@@ -654,7 +655,7 @@ void Renderer::SetTransform(const Rml::Matrix4f* const newTransform) {
 
 Rml::LayerHandle Renderer::PushLayer() {
     ++counts.layers;
-    draw(acquireLayer(), Program::LayerClear, textures.get(placeholder).image, fullscreen());
+    beginPass(acquireLayer(), true);
     return layerCount - 1;
 }
 
@@ -671,9 +672,12 @@ const NoorRHI::Image& Renderer::acquireLayer() {
 
 void Renderer::CompositeLayers(const Rml::LayerHandle source, const Rml::LayerHandle destination, const Rml::BlendMode blendMode,
                                const Rml::Span<const Rml::CompiledFilterHandle> filterHandles) {
+    const Program program = blendMode == Rml::BlendMode::Replace ? Program::CompositeReplace : Program::Composite;
+    //! A layer of one sample with no filters is drawn from in place, so it needs no copy.
+    if (layerSamples == 1 && source != 0 && filterHandles.empty())
+        return draw(layers[destination], clipped(program), layers[source], fullscreen());
     resolve(source, getScissorOrViewport());
     renderFilters(filterHandles);
-    const Program program = blendMode == Rml::BlendMode::Replace ? Program::CompositeReplace : Program::Composite;
     draw(layers[destination], clipped(program), getPostprocess(0), fullscreen());
 }
 
@@ -689,7 +693,7 @@ Rml::TextureHandle Renderer::SaveLayerAsTexture() {
     }
     NoorRHI::Image image = openImage(bounds.Size(), colorFormat, NoorRHI::ImageUsage::Sampled, 1);
     resolve(layerCount - 1, bounds);
-    commands.copy(getPostprocess(0), image, toRect(bounds));
+    commands.copy(getPostprocess(0), image, {.region = toRect(bounds)});
     return addTexture(std::move(image), TextureMode::Premultiplied);
 }
 

@@ -151,7 +151,6 @@ private:
         MaskReplace,
         MaskIncrement,
         StencilFill,
-        LayerClear,
         Composite,
         CompositeClipped,
         CompositeReplace,
@@ -219,7 +218,7 @@ private:
     void drawGeometry(Program program, Rml::CompiledGeometryHandle geometry, const NoorRHI::BindGroup& group, RenderShaders::GeometryArguments arguments);
     RenderShaders::GeometryArguments describeGeometry(Rml::Vector2f translation) const;
     void fillStencil(std::uint32_t value);
-    void beginPass(const NoorRHI::Image& target);
+    void beginPass(const NoorRHI::Image& target, bool clear = false);
     bool isLayer(const NoorRHI::Image& image) const;
     void endPass();
     void applyScissor();
