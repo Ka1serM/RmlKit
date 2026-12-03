@@ -17,12 +17,17 @@ public:
     VideoConverter(const VideoConverter&) = delete;
     VideoConverter& operator=(const VideoConverter&) = delete;
 
-    using Planes = std::array<NoorRHI::Image, 3>;
+    struct Planes {
+        std::array<NoorRHI::Image, 3> images;
+        //! Binds the images; it opens again only when an image opens again.
+        NoorRHI::BindGroup group;
+    };
     Renderer& getRenderer() const { return renderer; }
     void convert(const Media::VideoImage& frame, Planes& planes, const NoorRHI::Image& target);
 
 private:
-    void upload(const Media::VideoImage& frame, std::size_t plane, NoorRHI::Image& image);
+    //! Returns true when the plane opens a new image.
+    bool upload(NoorRHI::CommandList& commands, const Media::VideoImage& frame, std::size_t plane, NoorRHI::Image& image);
 
     Renderer& renderer;
     NoorRHI::GraphicsPipeline pipeline;
