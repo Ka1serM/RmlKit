@@ -29,4 +29,7 @@ std::optional<std::string_view> readPlatformFile(std::string_view path);
 //! Parses a GNOME or GTK layout such as "close:minimize,maximize"; unknown names such as appmenu are left out.
 WindowButtonLayout parseGnomeLayout(std::string_view layout);
 
+//! Adds minimize, maximize and close where the desktop leaves them out, such as the GNOME default "appmenu:close": close goes to the window edge of its side, and the others inside it in the order minimize, maximize.
+void completeWindowButtons(WindowButtonLayout& layout);
+
 }

@@ -125,6 +125,7 @@ WindowButtonLayout readDesktopLayout() {
 //! The GNOME look comes from GTK itself, so the buttons follow the theme; KDE keeps the drawn buttons.
 WindowButtonLayout readLinuxLayout() {
     WindowButtonLayout layout = readDesktopLayout();
+    completeWindowButtons(layout);
     if (layout.style != "gnome")
         return layout;
     if (std::optional<GtkWindowButtons> buttons = renderGtkWindowButtons()) {
