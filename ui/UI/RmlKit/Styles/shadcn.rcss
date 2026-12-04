@@ -630,7 +630,7 @@ input[type=range] sliderarrowdec, input[type=range] sliderarrowinc { width: 0; h
 
 input.input, textarea.input { display: block; }
 
-input.input { line-height: 34dp; padding: 0 12dp; }
+input.input { line-height: 20dp; padding: 7dp 12dp; }
 
 textarea.input { height: 80dp; padding: 8dp 12dp; caret-color: #fafafa; line-height: 20dp; }
 

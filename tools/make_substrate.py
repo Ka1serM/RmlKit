@@ -229,7 +229,7 @@ scrollbarhorizontal sliderbar { height: 8dp; margin-top: 1dp; border-radius: 4dp
 .icon-button.on { background-color: $primary; border-color: $primary; }
 .icon-button.on svg { image-color: $primary_fg; }
 
-.badge { border-radius: 4dp; background-color: $secondary; color: $fg; height: 20dp; padding: 2dp 8dp; font-size: 12dp; font-weight: 500; line-height: 16dp; border-width: 1dp; border-color: transparent; box-sizing: border-box; }
+.badge { border-radius: 4dp; background-color: $secondary; color: $fg; height: 20dp; padding: 2dp 8dp; font-size: 12dp; font-weight: 500; line-height: 14dp; border-width: 1dp; border-color: transparent; box-sizing: border-box; }
 .badge.success { background-color: $success_bg; color: $success_fg; }
 .badge.warning { background-color: $warning_bg; color: $warning_fg; }
 .badge.danger { background-color: $danger_badge; color: $danger_fg; }
@@ -283,7 +283,7 @@ input[type=range]:hover sliderbar, input[type=range]:focus-visible sliderbar { b
 .input:focus, .input.focus { border-color: $ring; box-shadow: $focus; }
 .input.error { border-color: $danger_border; box-shadow: $error_ring; }
 .input.disabled { background-color: $input_bg; color: $muted_fg; }
-input.input { padding: 0 10dp; }
+input.input { padding: 7dp 10dp; }
 textarea.input { height: 72dp; padding: 8dp 10dp; }
 .input-trailing { border-radius: 2dp; background-color: $muted; color: $muted_fg; }
 .input-trailing:hover { background-color: $accent; }

@@ -131,7 +131,7 @@ spinner { image-color: #a1a1a1; }
 
 .icon-button.secondary.disabled:hover { background-color: #ffffff09; }
 
-.badge { border-radius: 4dp; background-color: #181818; font-weight: 500; color: #fafafa; padding: 2dp 8dp; font-size: 12dp; border-width: 1dp; border-color: transparent; line-height: 16dp; height: 20dp; box-sizing: border-box; }
+.badge { border-radius: 4dp; background-color: #181818; font-weight: 500; color: #fafafa; padding: 2dp 8dp; font-size: 12dp; border-width: 1dp; border-color: transparent; line-height: 14dp; height: 20dp; box-sizing: border-box; }
 
 .badge.success { background-color: #59d48333; color: #5ee9b5; }
 
@@ -629,7 +629,7 @@ input[type=range] sliderarrowdec, input[type=range] sliderarrowinc { width: 0; h
 
 input.input, textarea.input { display: block; }
 
-input.input { line-height: 34dp; padding: 0 10dp; }
+input.input { line-height: 20dp; padding: 7dp 10dp; }
 
 textarea.input { height: 72dp; padding: 8dp 10dp; caret-color: #fafafa; line-height: 20dp; }
 

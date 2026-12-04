@@ -3,9 +3,9 @@
             <demo-block title="Collapsible">
                 <div class="collapsible">
                     <div class="flex items-center justify-between gap-4"><span class="body-strong">The user starred 3 repositories</span><icon-btn icon="chevrons-up-down" data-event-click="widgets.collapsed = !widgets.collapsed"/></div>
-                    <div class="collapsible-row">@radix-ui/primitives</div>
-                    <div class="collapsible-row" data-if="!widgets.collapsed">@radix-ui/colors</div>
-                    <div class="collapsible-row" data-if="!widgets.collapsed">@stitches/react</div>
+                    <div class="collapsible-row"><span>@radix-ui/primitives</span></div>
+                    <div class="collapsible-row" data-if="!widgets.collapsed"><span>@radix-ui/colors</span></div>
+                    <div class="collapsible-row" data-if="!widgets.collapsed"><span>@stitches/react</span></div>
                 </div>
             </demo-block>
         </demo-page>

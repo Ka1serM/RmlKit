@@ -141,9 +141,13 @@ body { border-radius: 10dp; overflow: hidden; }
 
 .pg-pages { display: block; flex: 1 1 0; min-height: 0; padding: 0 12dp; overflow-x: hidden; overflow-y: auto; }
 
+.narrow .pg-pages { padding-right: 4dp; }
+
 .pg-group { margin-top: 8dp; overflow: hidden; }
 
 .pg-page-link { display: flex; align-items: center; height: 32dp; margin-bottom: 2dp; padding: 0 8dp; text-decoration: none; overflow: hidden; }
+
+.narrow .pg-page-link { width: 32dp; box-sizing: border-box; }
 
 .pg-page-link .pg-label { margin-left: 8dp; }
 
