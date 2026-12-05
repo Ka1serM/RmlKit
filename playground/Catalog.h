@@ -3,10 +3,8 @@
 #include <functional>
 #include <vector>
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 
@@ -34,12 +32,11 @@ public:
     std::vector<Page> matching(const Rml::String& text) const;
 
 private:
-    void onSearch(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onToggleSidebar(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onToggleDrawer(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onPickPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onOpenLink(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onSearch(Rml::Event& event);
+    void toggleDrawer();
+    void pick(const Rml::String& page);
+    void openLink(const Rml::String& address);
+    void step(int offset);
 
     RmlKit::UI::Model& model;
     Show show;

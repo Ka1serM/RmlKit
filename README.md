@@ -44,36 +44,26 @@ The app binds its data and events to the model `app`:
 
 ```cpp
 #include "RmlKit/UI/Main.h"
+#include "RmlKit/UI/Models/State.h"
 
 class App : public RmlKit::UI::Application {
 public:
     App() : Application({.id = "dev.example.app"}) {
-        getModel().bindData([this](Rml::DataModelConstructor& model) { model.Bind("count", &count); });
-        getModel().bindEvent("add", &App::add, this);
+        on("add", [this] {
+            count = count() + 1;
+        });
     }
-
-    std::expected<void, RmlKit::Core::Error> startup() override {
-        // RmlKit::UI::Styles::use(RmlKit::UI::shadcnStyles);
-        getRouter().open();
-        getRouter().show("home");
-        return {};
-    }
-
-    std::expected<void, RmlKit::Core::Error> shutdown() override { return {}; }
 
 private:
-    int count = 0;
-
-    void add(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-        ++count;
-        getModel().dirty("count");
-    }
+    RmlKit::UI::State<int> count{this, "count"};
 };
 
 int main(int argc, char** argv) {
     return RmlKit::UI::run<App>(argc, argv);
 }
 ```
+
+[`docs/Guide.md`](docs/Guide.md) shows the server, the shared types, reactive state and server queries.
 
 ## Playground
 

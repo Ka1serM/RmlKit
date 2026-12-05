@@ -2,8 +2,7 @@
 
 #include <functional>
 
-#include <RmlUi/Core/DataModelHandle.h>
-#include <RmlUi/Core/Event.h>
+#include <RmlUi/Core/Types.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
 
@@ -35,10 +34,7 @@ private:
     enum class Region { None, Background, TitleBar };
     Region regionAt(float x, float y) const;
 
-    void closeWindow(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
-    void minimizeWindow(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
-    void toggleMaximized(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&);
-    void pressWindowButton(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void pressWindowButton(const Rml::String& button);
     void toggleMaximized();
     void showMaximized();
     void showFocused(bool focused);

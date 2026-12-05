@@ -4,29 +4,46 @@
 <meta charset="utf-8">
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
 <title>@RMLKIT_TITLE@</title>
 @RMLKIT_ICON_LINKS@
 <style>
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #141414; }
+:root { --page-background: #000000; --page-text: #fafafa; }
+@media (prefers-color-scheme: light) { :root { --page-background: #ffffff; --page-text: #0a0a0a; } }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--page-background); }
 #canvas { display: block; width: 100%; height: 100%; }
 #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 18px; background: #141414; color: #ffffff; font: 14px system-ui, sans-serif; transition: opacity 0.3s; }
+    gap: 18px; background: var(--page-background); color: var(--page-text); font: 14px system-ui, sans-serif; transition: opacity 0.3s; }
 #loader.done { opacity: 0; pointer-events: none; }
 #loader h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 0.02em; }
-#track { position: relative; width: min(320px, 70vw); height: 4px; overflow: hidden; border-radius: 2px; background: #2b2b2b; }
-#bar { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px; background: #f2f2f2; transition: width 0.2s; }
+#track { position: relative; width: min(320px, 70vw); height: 4px; overflow: hidden; border-radius: 2px;
+    background: color-mix(in srgb, var(--page-text) 15%, transparent); }
+#bar { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px; background: var(--page-text); transition: width 0.2s; }
 #loader.busy #bar { width: 30%; transition: none; animation: busy 1.2s ease-in-out infinite; }
 @keyframes busy { from { left: -30%; } to { left: 100%; } }
-#status { min-height: 1.4em; max-width: min(480px, 85vw); color: #b3b3b3; text-align: center; white-space: pre-wrap;
-    font-variant-numeric: tabular-nums; }
-#status button { margin: 4px; padding: 8px 14px; border: 1px solid #4a4a4a; border-radius: 6px; background: #2b2b2b;
-    color: #ffffff; font: inherit; cursor: pointer; }
-#status button:first-child { border-color: #f2f2f2; background: #f2f2f2; color: #111111; }
+#status { min-height: 1.4em; max-width: min(480px, 85vw); color: color-mix(in srgb, var(--page-text) 65%, transparent);
+    text-align: center; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+#status button { margin: 4px; padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--page-text) 25%, transparent); border-radius: 6px;
+    background: color-mix(in srgb, var(--page-text) 10%, transparent); color: var(--page-text); font: inherit; cursor: pointer; }
+#status button:first-child { border-color: var(--page-text); background: var(--page-text); color: var(--page-background); }
 #loader.error #track { display: none; }
 #loader.error #status { color: #ff4655; }
 html.cached #loader:not(.error) > * { visibility: hidden; }
 #link-drag { position: fixed; cursor: grab; }
 </style>
+<script>
+//! Asking for an adapter starts the browser's GPU process while the build downloads, so the app's own request later returns at once.
+if (navigator.gpu) navigator.gpu.requestAdapter().catch(() => null);
+function setPageColours(background, text) {
+    document.documentElement.style.setProperty('--page-background', background);
+    document.documentElement.style.setProperty('--page-text', text);
+    document.querySelector('meta[name="theme-color"]').content = background;
+}
+let pageColours = null;
+try { pageColours = JSON.parse(localStorage.getItem('rmlkit-colours')); } catch { pageColours = null; }
+if (pageColours) setPageColours(pageColours.background, pageColours.text);
+</script>
 </head>
 <body>
 <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
@@ -80,9 +97,8 @@ async function fetchBuildFile(resource, options) {
     if (response.ok) files.put(address, response.clone()).catch(error => console.warn('The build file is not stored:', error));
     return response;
 }
-window.fetch = async (resource, options) => {
-    const response = await fetchBuildFile(resource, options);
-    if (!response.ok || !new URL(response.url).pathname.endsWith('.wasm')) return response;
+async function countDownload(response) {
+    if (!response.ok) return response;
     const reader = response.clone().body.getReader();
     (async () => {
         for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
@@ -91,12 +107,28 @@ window.fetch = async (resource, options) => {
         }
     })().catch(showBrowserError);
     return response;
+}
+function buildFileAddress(name) {
+    return new URL(`${name}?v=${buildVersion}`, document.baseURI).href;
+}
+//! The page starts every download itself, so they run at once; index.js then takes the responses of the others.
+const mainScript = fetchBuildFile(buildFileAddress('index.js'), {credentials: 'same-origin'});
+const startedFiles = new Map([
+    [buildFileAddress('index.wasm'), fetchBuildFile(buildFileAddress('index.wasm'), {credentials: 'same-origin'}).then(countDownload)],
+    [buildFileAddress('index.data'), fetchBuildFile(buildFileAddress('index.data'), {credentials: 'same-origin'})],
+]);
+window.fetch = (resource, options) => {
+    const address = new URL(resource instanceof Request ? resource.url : resource, location.href).href;
+    const started = startedFiles.get(address);
+    if (!started) return fetchBuildFile(resource, options);
+    startedFiles.delete(address);
+    return started;
 };
 var Module = {
     canvas: document.getElementById('canvas'),
     printErr: text => console.error(text),
     noInitialRun: true,
-    locateFile: (path, directory) => `${directory}${path}?v=${buildVersion}`,
+    locateFile: path => buildFileAddress(path),
     setStatus: text => {
         const progress = /\((\d+)\/\d+\)/.exec(text);
         if (!progress) return;
@@ -120,6 +152,10 @@ var Module = {
             .catch(error => console.warn('The old build files are not removed:', error));
     },
     rmlkitShowError: showBrowserError,
+    rmlkitSetPageColours: (background, text) => {
+        setPageColours(background, text);
+        try { localStorage.setItem('rmlkit-colours', JSON.stringify({background, text})); } catch { return; }
+    },
 };
 <!--! SDL cancels the browser's action of every key that the canvas gets, and cannot read the clipboard. -->
 function isBrowserKey(event) {
@@ -203,6 +239,12 @@ Module.rmlkitHideLinkDrag = () => { linkDrag.hidden = true; };
 linkDrag.addEventListener('mouseleave', () => { linkDrag.hidden = true; });
 linkDrag.addEventListener('dragend', () => { linkDrag.hidden = true; });
 linkDrag.addEventListener('click', event => event.preventDefault());
+//! index.js runs from a Blob, so each pthread worker starts from that copy instead of downloading index.js again.
+mainScript.then(response => response.ok ? response.blob() : Promise.reject(new Error(`index.js gave HTTP ${response.status}`))).then(code => {
+    const script = document.createElement('script');
+    script.src = URL.createObjectURL(code);
+    document.body.appendChild(script);
+}).catch(showBrowserError);
 </script>
 {{{ SCRIPT }}}
 </body>

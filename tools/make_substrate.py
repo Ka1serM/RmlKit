@@ -57,7 +57,8 @@ def tokens(mode: str) -> dict[str, str]:
         "primary_fg": oklch(0.17) if dark else oklch(0.985),
         "secondary": oklch(0.21) if dark else oklch(0.97),
         "muted": oklch(0.21) if dark else oklch(0.97),
-        "muted_fg": oklch(0.708) if dark else oklch(0.556),
+        #! Light muted text is darker than shadcn's, so it has the contrast of the dark theme's muted text on black.
+        "muted_fg": oklch(0.708) if dark else oklch(0.439),
         "accent": oklch(0.371) if dark else oklch(0.97),
         "destructive": oklch(*DESTRUCTIVE[mode]),
         "border": "#ffffff14" if dark else oklch(0.922),

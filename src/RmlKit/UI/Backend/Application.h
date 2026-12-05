@@ -1,5 +1,6 @@
 #pragma once
 
+#include <concepts>
 #include <expected>
 #include <memory>
 #include <vector>
@@ -11,6 +12,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include "RmlKit/Core/Error.h"
+#include "RmlKit/Rpc/Client.h"
 #include "RmlKit/UI/Backend/DevTools.h"
 #include "RmlKit/UI/Backend/Dispatcher.h"
 #include "RmlKit/UI/Backend/FileDrop.h"
@@ -24,6 +26,8 @@
 #include "RmlKit/UI/Backend/WindowView.h"
 #include "RmlKit/UI/Controllers/LogsController.h"
 #include "RmlKit/UI/Models/Model.h"
+#include "RmlKit/UI/Models/Scope.h"
+#include "RmlKit/UI/Models/State.h"
 
 namespace RmlKit::UI {
 
@@ -32,6 +36,16 @@ struct AppIdentity {
     Rml::String id;
     Rml::String comment;
     Rml::String categories;
+    //! The WebSocket URL of the app's server, for example "ws://127.0.0.1:9080". The queries and actions of the app call it.
+    Rml::String server;
+};
+
+//! The user of the app's server, as the views read it: session.loggedIn and session.user.
+struct SessionView {
+    bool loggedIn = false;
+    Rml::String user;
+
+    bool operator==(const SessionView&) const = default;
 };
 
 class Application {
@@ -44,8 +58,13 @@ public:
     //! An app that needs more of the GPU than the WebGPU defaults hides this with its own needs; run<App> asks the browser for them before the app starts.
     static constexpr NoorRHI::DeviceNeeds deviceNeeds{};
 
-    virtual std::expected<void, Core::Error> startup() = 0;
-    virtual std::expected<void, Core::Error> shutdown() = 0;
+    //! Opens UI/Documents/main.rml and shows the view in the URL, or the view home.
+    virtual std::expected<void, Core::Error> startup() {
+        router.open();
+        router.showUrlView();
+        return {};
+    }
+    virtual std::expected<void, Core::Error> shutdown() { return {}; }
 
     void handle(const SDL_Event& event);
     bool iterate();
@@ -53,6 +72,20 @@ public:
 
 protected:
     Model& getModel() { return view.getModel(); }
+    //! The user that logged in on the server; an Effect or a Derived that reads it runs again at login and logout.
+    const SessionView& session() const { return sessionState(); }
+    //! Binds a data event of the views, for example data-event-click="add()".
+    template <typename Handler>
+    void on(const Rml::String& name, Handler handler) {
+        getModel().on(name, std::move(handler));
+    }
+    //! Binds a data event to a member function of the app: on("add", &App::add).
+    template <std::derived_from<Application> Owner, typename... Parameters>
+    void on(const Rml::String& name, void (Owner::*method)(Parameters...)) {
+        getModel().on(name, [owner = static_cast<Owner*>(this), method](Parameters... arguments) {
+            (owner->*method)(std::forward<Parameters>(arguments)...);
+        });
+    }
     Router& getRouter() { return router; }
     Hotkeys& getHotkeys() { return view.getHotkeys(); }
     Rml::Context& getContext() { return view.getContext(); }
@@ -79,6 +112,8 @@ protected:
     virtual bool handleEvent(const SDL_Event&) { return false; }
 
 private:
+    friend class Scope;
+
     class Sdl {
     public:
         explicit Sdl(const Rml::String& id);
@@ -106,6 +141,7 @@ private:
     void scheduleWake(double seconds);
     void draw();
     void removeClosedWindows();
+    void showSession();
 #if !PLATFORM_WEB
     bool zoom(const SDL_Event& event);
 #endif
@@ -142,6 +178,7 @@ private:
 #ifndef NDEBUG
     std::optional<DevTools> devTools;
 #endif
+    State<SessionView> sessionState{view.getModel(), "session"};
     bool running = true;
     bool framePending = true;
     bool statsShown = false;
@@ -150,6 +187,7 @@ private:
     std::optional<SDL_Event> pendingMotion;
     Uint32 wakeEvent = 0;
     SDL_TimerID wakeTimer = 0;
+    std::unique_ptr<Rpc::Client> server;
 };
 
 }

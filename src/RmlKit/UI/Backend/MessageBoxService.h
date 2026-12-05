@@ -2,7 +2,6 @@
 
 #include <deque>
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/EventListener.h>
 #include <RmlUi/Core/Types.h>
@@ -42,8 +41,7 @@ private:
     void present();
     void close();
     static void requestClose();
-    void onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
+    static void onKey(Rml::Event& event);
 
     static inline MessageBoxService* instance = nullptr;
 

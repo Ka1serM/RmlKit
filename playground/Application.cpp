@@ -7,12 +7,14 @@
 namespace Playground {
 
 Application::Application()
-    : RmlKit::UI::Application({.id = "dev.marcelk.rmlkitplayground", .comment = "Try the controls, styles and windows of RmlKit", .categories = "Development;"}),
-      look(getModel(), [this](const float scale) { setScale(scale); }), catalog(getModel(), [this](const Rml::String& view) { getRouter().show(view); }), commands(getModel(), getContext(), catalog),
-      toaster(getModel(), getContext()), pages(getModel(), toaster), payments(getModel()), calendar(getModel()), samples(getModel(), getWindow()),
-      fileTree(getModel()), board(getModel()), widgets(getModel(), getContext()),
-      training(getModel(), getContext()),
+    : RmlKit::UI::Application(
+          {.id = "dev.marcelk.rmlkitplayground", .comment = "Try the controls, styles and windows of RmlKit", .categories = "Development;", .server = "ws://127.0.0.1:9080"}),
+      look(getModel(), [this](const float scale) { setScale(scale); }), catalog(getModel(), [this](const Rml::String& view) { getRouter().show(view); }),
+      commands(getModel(), getContext(), catalog), toaster(getModel(), getContext()), pages(getModel(), toaster), payments(getModel()),
+      todos(this), calendar(getModel()), samples(getModel(), getWindow()), fileTree(getModel()), board(getModel()),
+      widgets(getModel(), getContext()), training(getModel(), getContext()),
       windows(getModel(), getWindow(), [this](const RmlKit::UI::WindowOptions& options) -> RmlKit::UI::SecondaryWindow& { return openWindow(options); }) {
+    count.follow<countChanged>();
     getHotkeys().bind("Mod+B", [this] { catalog.toggleSidebar(); });
     getHotkeys().bind("Mod+K", [this] { commands.open(); });
     getHotkeys().bind("F3", [this] { setStatsShown(!areStatsShown()); });

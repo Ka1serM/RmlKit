@@ -3,7 +3,6 @@
 #include <random>
 
 #include <RmlUi/Core/Context.h>
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/EventListener.h>
 
 #include "RmlKit/UI/Controls/LineChartElement.h"
@@ -28,8 +27,6 @@ private:
     static constexpr int validationEvery = 50;
 
     void ProcessEvent(Rml::Event& event) override;
-    void onRun(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onReset(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
     void restart();
     void run(int steps);
 

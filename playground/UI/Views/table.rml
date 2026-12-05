@@ -3,17 +3,17 @@
             <demo-block title="Payments">
                 <div class="pg-stretch w-full">
                     <div class="flex items-center justify-between gap-4 pg-table-bar">
-                        <input class="input pg-wide" type="text" placeholder="Filter emails" data-value="payments.filter" data-event-change="paymentFilter()"/>
-                        <span class="text-muted">{{ payments.matches }} payments</span>
+                        <input class="input pg-wide" type="text" placeholder="Filter emails" data-value="paymentFilter"/>
+                        <span class="text-muted">{{ paymentMatches }} payments</span>
                     </div>
                     <div class="table">
                         <div class="table-head">
-                            <div class="pg-cell check" data-event-click="paymentSelectAll()"><input class="pg-check" type="checkbox" data-attrif-checked="payments.all"/></div>
+                            <div class="pg-cell check" data-event-click="paymentSelectAll()"><input class="pg-check" type="checkbox" data-attrif-checked="paymentAll"/></div>
                             <span class="pg-cell status">Status</span>
                             <span class="pg-cell flex-1"><button class="button ghost small" data-event-click="paymentSort('person')"><span>Email</span><icon name="arrow-up-down"/></button></span>
                             <span class="pg-cell amount"><button class="button ghost small" data-event-click="paymentSort('amount')"><span>Amount</span><icon name="arrow-up-down"/></button></span>
                         </div>
-                        <div data-for="row : payments.rows">
+                        <div data-for="row : paymentRows">
                             <div class="table-row" data-class-selected="row.selected" data-event-click="paymentSelect(row.index)">
                                 <div class="pg-cell check"><input class="pg-check" type="checkbox" data-attrif-checked="row.selected"/></div>
                                 <span class="pg-cell status">{{ row.status }}</span>
@@ -21,13 +21,13 @@
                                 <span class="pg-cell amount">{{ row.amount }}</span>
                             </div>
                         </div>
-                        <div class="empty-state" data-if="payments.matches == 0"><p class="empty-message">No results.</p></div>
+                        <div class="empty-state" data-if="paymentMatches == 0"><p class="empty-message">No results.</p></div>
                     </div>
                     <div class="flex items-center justify-between gap-4 pg-table-bar">
-                        <span class="text-muted">{{ payments.selected }} of {{ payments.matches }} selected. Page {{ payments.page + 1 }} of {{ payments.pages }}.</span>
+                        <span class="text-muted">{{ paymentSelected }} of {{ paymentMatches }} selected. Page {{ paymentPage + 1 }} of {{ paymentPages }}.</span>
                         <div class="pg-row">
-                            <btn size="small" data-attrif-disabled="payments.page == 0" data-event-click="paymentPage(-1)">Previous</btn>
-                            <btn size="small" data-attrif-disabled="payments.page + 1 == payments.pages" data-event-click="paymentPage(1)">Next</btn>
+                            <btn size="small" data-attrif-disabled="paymentPage == 0" data-event-click="paymentStep(-1)">Previous</btn>
+                            <btn size="small" data-attrif-disabled="paymentPage + 1 == paymentPages" data-event-click="paymentStep(1)">Next</btn>
                         </div>
                     </div>
                 </div>

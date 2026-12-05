@@ -1,9 +1,7 @@
 #pragma once
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 #include "Toaster.h"
@@ -18,8 +16,8 @@ public:
     Pages& operator=(const Pages&) = delete;
 
 private:
-    void onShow(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onCopy(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
+    void onShow(Rml::Event& event, bool code);
+    void onCopy(Rml::Event& event);
 
     Toaster& toaster;
 };

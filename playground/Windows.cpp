@@ -32,15 +32,15 @@ Windows::Windows(Model& model, SDL_Window* main, Open open) : model(model), main
         constructor.Bind("windowForm", &form);
         constructor.Bind("openWindows", &rows);
     });
-    model.bindEvent("windowOpen", &Windows::onOpen, this);
-    model.bindEvent("windowPop", &Windows::onPop, this);
-    model.bindEvent("windowRaise", &Windows::onRaise, this);
-    model.bindEvent("windowClose", &Windows::onClose, this);
-    model.bindEvent("windowMinimize", &Windows::onMinimize, this);
-    model.bindEvent("windowMaximize", &Windows::onMaximize, this);
-    model.bindEvent("windowFullscreen", &Windows::onFullscreen, this);
-    model.bindEvent("buttonStyle", &Windows::onButtonStyle, this);
-    model.bindEvent("buttonSide", &Windows::onButtonSide, this);
+    model.on("windowOpen", [this] { onOpen(); });
+    model.on("windowPop", [this](const Rml::String& view, const Rml::String& title) { onPop(view, title); });
+    model.on("windowRaise", [this](const int index) { onRaise(index); });
+    model.on("windowClose", [this](const int index) { onClose(index); });
+    model.on("windowMinimize", [this] { onMinimize(); });
+    model.on("windowMaximize", [this] { onMaximize(); });
+    model.on("windowFullscreen", [this] { onFullscreen(); });
+    model.on("buttonStyle", [this](const Rml::String& style) { onButtonStyle(style); });
+    model.on("buttonSide", [this] { onButtonSide(); });
 }
 
 void Windows::show(const WindowOptions& options, const Rml::String& content) {
@@ -67,8 +67,7 @@ void Windows::closed(const SecondaryWindow& window) {
     model.dirty("openWindows");
 }
 
-void Windows::onOpen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "windowOpen");
+void Windows::onOpen() {
     show({.title = form.title,
           .width = std::max(form.width, 360),
           .height = std::max(form.height, 240),
@@ -77,50 +76,48 @@ void Windows::onOpen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& 
          "UI/Windows/shared.rml");
 }
 
-void Windows::onPop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 2)
-        fatal("windowPop takes two arguments: the view and its title");
-    show({.title = arguments[1].Get<Rml::String>(), .width = 900, .height = 680}, std::format("UI/Views/{}.rml", arguments[0].Get<Rml::String>()));
+void Windows::onPop(const Rml::String& view, const Rml::String& title) {
+    show({.title = title, .width = 900, .height = 680}, std::format("UI/Views/{}.rml", view));
 }
 
-void Windows::onRaise(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    SDL_RaiseWindow(windows[Model::indexArgument(arguments, "windowRaise", windows.size())]->getNative());
+SecondaryWindow& Windows::windowAt(const char* event, const int index) const {
+    if (index < 0 || index >= static_cast<int>(windows.size()))
+        fatal(std::format("{}: the list has {} windows, not a window {}", event, windows.size(), index));
+    return *windows[static_cast<std::size_t>(index)];
 }
 
-void Windows::onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    windows[Model::indexArgument(arguments, "windowClose", windows.size())]->close();
+void Windows::onRaise(const int index) {
+    SDL_RaiseWindow(windowAt("windowRaise", index).getNative());
 }
 
-void Windows::onMinimize(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "windowMinimize");
+void Windows::onClose(const int index) {
+    windowAt("windowClose", index).close();
+}
+
+void Windows::onMinimize() {
     SDL_MinimizeWindow(main);
 }
 
-void Windows::onMaximize(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "windowMaximize");
+void Windows::onMaximize() {
     if (SDL_GetWindowFlags(main) & SDL_WINDOW_MAXIMIZED)
         SDL_RestoreWindow(main);
     else
         SDL_MaximizeWindow(main);
 }
 
-void Windows::onFullscreen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "windowFullscreen");
+void Windows::onFullscreen() {
     //! The page is the window on the web: as with minimize and maximize, the browser keeps the size of the canvas.
     if (PLATFORM_WEB)
         return;
     SDL_SetWindowFullscreen(main, !(SDL_GetWindowFlags(main) & SDL_WINDOW_FULLSCREEN));
 }
 
-void Windows::onButtonStyle(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("buttonStyle takes one argument: the style");
-    model.windowButtonStyle = arguments[0].Get<Rml::String>();
+void Windows::onButtonStyle(const Rml::String& style) {
+    model.windowButtonStyle = style;
     model.dirty("windowButtonStyle");
 }
 
-void Windows::onButtonSide(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "buttonSide");
+void Windows::onButtonSide() {
     std::swap(model.windowButtonsStart, model.windowButtonsEnd);
     std::ranges::reverse(model.windowButtonsStart);
     std::ranges::reverse(model.windowButtonsEnd);

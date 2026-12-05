@@ -65,18 +65,14 @@ Rml::String sourceOf(Rml::Element& block) {
     return dedent(std::string_view(rml).substr(start + 1, end - start - 1));
 }
 
-
 }
 
 Pages::Pages(Model& model, Toaster& toaster) : toaster(toaster) {
-    model.bindEvent("showExample", &Pages::onShow, this);
-    model.bindEvent("copyExample", &Pages::onCopy, this);
+    model.on("showExample", [this](Rml::Event& event, const bool code) { onShow(event, code); });
+    model.on("copyExample", [this](Rml::Event& event) { onCopy(event); });
 }
 
-void Pages::onShow(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("showExample takes one argument: true for the code");
-    const bool code = arguments[0].Get<bool>();
+void Pages::onShow(Rml::Event& event, const bool code) {
     Rml::Element& block = *blockOf(event);
     Rml::Element& editor = childOf(block, ".pg-code-box > code-editor");
     if (code && !editor.HasAttribute("value")) {
@@ -89,8 +85,7 @@ void Pages::onShow(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantLi
     childOf(block, ".pg-show-preview").SetClass("on", !code);
 }
 
-void Pages::onCopy(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "copyExample");
+void Pages::onCopy(Rml::Event& event) {
     SDL_SetClipboardText(sourceOf(*blockOf(event)).c_str());
     toaster.show("success", "Copied", "The code is on the clipboard.");
 }

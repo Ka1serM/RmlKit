@@ -1,16 +1,15 @@
 #pragma once
 
-#include <cstddef>
 #include <format>
 #include <functional>
-#include <vector>
 #include <utility>
+#include <vector>
 
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Models/Events.h"
 #include "RmlKit/UI/Models/LogsModel.h"
 #include "RmlKit/UI/Models/MessageBoxModel.h"
 #include "RmlKit/UI/Models/NavigationModel.h"
@@ -33,18 +32,18 @@ public:
     using Binder = std::function<void(Rml::DataModelConstructor&)>;
 
     void bindData(Binder binder);
-    //! RmlUi cannot unbind an event, so the owner must outlive the model.
-    template <typename Owner>
-    void bindEvent(const Rml::String& name, Rml::DataModelConstructor::DataEventMemberFunc<Owner> callback, Owner* owner) {
-        bindData([name, callback, owner](Rml::DataModelConstructor& constructor) {
-            if (!constructor.BindEventCallback(name, callback, owner))
+    //! RmlUi cannot unbind an event, so what the handler captures must outlive the model.
+    template <typename Handler>
+    void on(const Rml::String& name, Handler handler) {
+        bindData([name, handler](Rml::DataModelConstructor& constructor) {
+            if (!constructor.BindEventCallback(name, eventFunction(name, handler)))
                 fatal(std::format("RmlUi cannot bind the data event {}", name));
         });
     }
     //! An event of one window stays in that window's model, out of the bindings a shared model passes on.
-    template <typename Owner>
-    void bindWindowEvent(const Rml::String& name, Rml::DataModelConstructor::DataEventMemberFunc<Owner> callback, Owner* owner) {
-        if (!constructor.BindEventCallback(name, callback, owner))
+    template <typename Handler>
+    void onWindow(const Rml::String& name, Handler handler) {
+        if (!constructor.BindEventCallback(name, eventFunction(name, std::move(handler))))
             fatal(std::format("RmlUi cannot bind the data event {}", name));
     }
     void share(Model& window);
@@ -53,12 +52,6 @@ public:
     void dirty(const Rml::String& variable);
     bool takeChanged() { return std::exchange(changed, false); }
     void report(ReportLevel level, const Rml::String& source, Rml::String message);
-
-    static void requireNoArguments(const Rml::VariantList& arguments, const char* event);
-    static std::size_t indexOf(const Rml::Variant& argument, const char* event);
-    static std::size_t indexArgument(const Rml::VariantList& arguments, const char* event);
-    //! The one argument must be an index below count.
-    static std::size_t indexArgument(const Rml::VariantList& arguments, const char* event, std::size_t count);
 
     NavigationModel navigation;
     LogsModel logs;
@@ -72,7 +65,6 @@ public:
     Rml::String windowButtonStyle;
     std::vector<Rml::String> windowButtonsStart;
     std::vector<Rml::String> windowButtonsEnd;
-
 
 private:
     Rml::Context& context;

@@ -48,11 +48,12 @@ bool isEmptyLayoutBox(const Rml::Element& element) {
 }
 
 WindowChrome::WindowChrome(Rml::Context& context, Model& model, SDL_Window* window, const bool textSelection, std::move_only_function<void()> close)
-    : context(context), model(model), window(window), textSelection(textSelection), close(std::move(close)), wayland(std::string_view(SDL_GetCurrentVideoDriver()) == "wayland") {
-    model.bindWindowEvent("closeWindow", &WindowChrome::closeWindow, this);
-    model.bindWindowEvent("minimizeWindow", &WindowChrome::minimizeWindow, this);
-    model.bindWindowEvent("toggleMaximized", &WindowChrome::toggleMaximized, this);
-    model.bindWindowEvent("windowButton", &WindowChrome::pressWindowButton, this);
+    : context(context), model(model), window(window), textSelection(textSelection), close(std::move(close)),
+      wayland(std::string_view(SDL_GetCurrentVideoDriver()) == "wayland") {
+    model.onWindow("closeWindow", [this] { this->close(); });
+    model.onWindow("minimizeWindow", [this] { SDL_MinimizeWindow(this->window); });
+    model.onWindow("toggleMaximized", [this] { toggleMaximized(); });
+    model.onWindow("windowButton", [this](const Rml::String& button) { pressWindowButton(button); });
     attach();
     showMaximized();
 }
@@ -61,24 +62,15 @@ WindowChrome::~WindowChrome() {
     detach();
 }
 
-void WindowChrome::closeWindow(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    close();
-}
-
-void WindowChrome::pressWindowButton(Rml::DataModelHandle handle, Rml::Event& event, const Rml::VariantList& arguments) {
-    const Rml::String button = arguments.size() == 1 ? arguments[0].Get<Rml::String>() : Rml::String();
+void WindowChrome::pressWindowButton(const Rml::String& button) {
     if (button == "close")
-        closeWindow(handle, event, {});
+        close();
     else if (button == "minimize")
-        minimizeWindow(handle, event, {});
+        SDL_MinimizeWindow(window);
     else if (button == "maximize")
-        toggleMaximized(handle, event, {});
+        toggleMaximized();
     else
         fatal("windowButton takes minimize, maximize or close");
-}
-
-void WindowChrome::minimizeWindow(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    SDL_MinimizeWindow(window);
 }
 
 void WindowChrome::showMaximized() {
@@ -150,10 +142,6 @@ void WindowChrome::handle(const SDL_Event& event) {
     maximizeAfterMove = true;
 }
 
-void WindowChrome::toggleMaximized(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-    toggleMaximized();
-}
-
 void WindowChrome::toggleMaximized() {
     //! Wayland sets SDL_WINDOW_MAXIMIZED asynchronously and ignores a second command during the change.
     const Uint64 now = SDL_GetTicks();
@@ -169,7 +157,8 @@ void WindowChrome::toggleMaximized() {
 SDL_HitTestResult SDLCALL WindowChrome::hitTest(SDL_Window*, const SDL_Point* area, void* chrome) {
     WindowChrome& self = *static_cast<WindowChrome*>(chrome);
     self.lastHitTest = self.hitTestAt(*area);
-    self.lastHitTitleBar = self.lastHitTest == SDL_HITTEST_DRAGGABLE && self.regionAt(static_cast<float>(area->x), static_cast<float>(area->y)) == Region::TitleBar;
+    self.lastHitTitleBar =
+        self.lastHitTest == SDL_HITTEST_DRAGGABLE && self.regionAt(static_cast<float>(area->x), static_cast<float>(area->y)) == Region::TitleBar;
     return self.lastHitTest;
 }
 
@@ -208,7 +197,7 @@ SDL_HitTestResult WindowChrome::hitTestAt(const SDL_Point area) const {
     return regionAt(static_cast<float>(area.x), static_cast<float>(area.y)) != Region::None ? SDL_HITTEST_DRAGGABLE : SDL_HITTEST_NORMAL;
 }
 
-//! The hit test looks through transparent layout boxes and overlay documents, so a press on the window background drags the window and a press on selectable text selects it; only a .window-drag-region is the title bar, where a double click maximizes.
+//! The hit test skips transparent boxes and overlays: the background drags, selectable text selects, and only .window-drag-region maximizes on a double click.
 WindowChrome::Region WindowChrome::regionAt(const float x, const float y) const {
     const float density = SDL_GetWindowPixelDensity(window);
     const Rml::Vector2f point{x * density, y * density};

@@ -8,6 +8,12 @@ function(add_external_subdirectory source)
 endfunction()
 
 set(submodules freetype harfbuzz lunasvg oneTBB RmlUi SDL)
+if(NOT PLATFORM_WEB)
+    list(APPEND submodules IXWebSocket)
+endif()
+if(NOT PLATFORM_WEB)
+    list(APPEND submodules libhv Monocypher)
+endif()
 if(NOT TARGET NoorRHI::NoorRHI)
     list(APPEND submodules NoorRHI)
 endif()
@@ -35,6 +41,8 @@ if(PLATFORM_LINUX)
     pkg_check_modules(libpulse REQUIRED libpulse)
 endif()
 add_external_subdirectory(SDL)
+#! RmlKit draws with the GPU and blits no SDL surface, so SDL leaves out its fast software blitters, its software renderer and YUV.
+target_compile_definitions(SDL3-static PRIVATE SDL_LEAN_AND_MEAN)
 
 #! A parent project that already has NoorRHI shares it with RmlKit.
 if(NOT TARGET NoorRHI::NoorRHI)
@@ -48,6 +56,17 @@ function(add_freetype)
         set(${codec}_FOUND OFF)
     endforeach()
     add_external_subdirectory(freetype)
+    #! FreeType registers only the modules of TrueType and OpenType fonts, so the drivers of the older formats stay out of the binary.
+    set(modules "")
+    foreach(module FT_Module_Class:autofit_module_class FT_Driver_ClassRec:tt_driver_class FT_Driver_ClassRec:cff_driver_class
+            FT_Module_Class:psaux_module_class FT_Module_Class:psnames_module_class FT_Module_Class:pshinter_module_class
+            FT_Module_Class:sfnt_module_class FT_Renderer_Class:ft_smooth_renderer_class)
+        string(REPLACE ":" ", " module "${module}")
+        string(APPEND modules "FT_USE_MODULE(${module})\n")
+    endforeach()
+    file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/freetype-config/rmlkit-ftmodule.h" CONTENT "${modules}")
+    target_include_directories(freetype PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/freetype-config")
+    target_compile_definitions(freetype PRIVATE "FT_CONFIG_MODULES_H=<rmlkit-ftmodule.h>")
 endfunction()
 add_freetype()
 add_library(Freetype::Freetype ALIAS freetype)
@@ -60,6 +79,9 @@ target_include_directories(harfbuzz SYSTEM PUBLIC harfbuzz/src)
 #! RmlUi asks HarfBuzz to shape every text again as a self-test in builds without NDEBUG, which makes a layout several times slower.
 target_compile_definitions(harfbuzz PRIVATE HAVE_FREETYPE HAVE_FT_GET_VAR_BLEND_COORDINATES HAVE_FT_SET_VAR_BLEND_COORDINATES
     HAVE_FT_DONE_MM_VAR HAVE_FT_GET_TRANSFORM HB_NO_BUFFER_VERIFY)
+#! RmlUi only shapes text with HarfBuzz and draws the glyphs with FreeType, but the font functions would keep HarfBuzz's drawing, painting, glyph names and vertical layout.
+target_compile_definitions(harfbuzz PRIVATE HB_NO_DRAW HB_NO_PAINT HB_NO_COLOR HB_NO_OT_FONT_GLYPH_NAMES HB_NO_VERTICAL HB_NO_BUFFER_SERIALIZE
+    HB_NO_BUFFER_MESSAGE HB_NO_MATH HB_NO_META HB_NO_STYLE HB_NO_LAYOUT_COLLECT_GLYPHS HB_NO_SETLOCALE HB_NO_GETENV HB_NO_MMAP HB_NO_OPEN)
 target_link_libraries(harfbuzz PUBLIC freetype)
 target_compile_options(harfbuzz PRIVATE ${no_warnings})
 
@@ -96,6 +118,39 @@ if(NOT TARGET TBB::tbb)
     set(TBB_DISABLE_HWLOC_AUTOMATIC_SEARCH ON CACHE BOOL "" FORCE)
     set(BUILD_SHARED_LIBS OFF)
     add_external_subdirectory(oneTBB)
+endif()
+
+#! The desktop client and the server talk WebSocket through IXWebSocket; the web client uses the browser's WebSocket.
+if(NOT PLATFORM_WEB)
+    set(USE_TLS OFF CACHE BOOL "" FORCE)
+    set(USE_ZLIB OFF CACHE BOOL "" FORCE)
+    set(IXWEBSOCKET_INSTALL OFF CACHE BOOL "" FORCE)
+    add_external_subdirectory(IXWebSocket)
+endif()
+
+#! The server runs on libhv: one event loop for each thread, epoll on Linux and IOCP on Windows. The function scope keeps its option names out of the cache.
+function(add_libhv)
+    foreach(option BUILD_SHARED BUILD_EXAMPLES WITH_HTTP_CLIENT)
+        set(${option} OFF)
+    endforeach()
+    foreach(option BUILD_STATIC WITH_EVPP WITH_HTTP WITH_HTTP_SERVER)
+        set(${option} ON)
+    endforeach()
+    #! libhv writes hconfig.h and include/hv into its source folder, so each build compiles its own copy of the source.
+    set(source "${CMAKE_BINARY_DIR}/rmlkit/libhv-source")
+    file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/libhv/" DESTINATION "${source}"
+        PATTERN ".git" EXCLUDE PATTERN "include" EXCLUDE PATTERN "hconfig.h" EXCLUDE PATTERN "*.log" EXCLUDE)
+    add_external_subdirectory("${source}" "${CMAKE_CURRENT_BINARY_DIR}/libhv")
+endfunction()
+if(NOT PLATFORM_WEB)
+    add_libhv()
+endif()
+
+#! The server hashes passwords with the Argon2id of Monocypher: two files with no build system of their own.
+if(NOT PLATFORM_WEB)
+    add_library(monocypher STATIC "${CMAKE_CURRENT_SOURCE_DIR}/Monocypher/src/monocypher.c")
+    target_include_directories(monocypher SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Monocypher/src")
+    target_compile_options(monocypher PRIVATE ${no_warnings})
 endif()
 
 if(RMLKIT_VIDEO)

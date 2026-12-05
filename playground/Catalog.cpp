@@ -7,7 +7,6 @@
 
 #include <RmlUi/Core/StringUtilities.h>
 
-#include "RmlKit/UI/Backend/Fatal.h"
 #include "RmlKit/UI/Backend/OpenLink.h"
 
 namespace Playground {
@@ -84,6 +83,7 @@ constexpr Entry entries[] = {
     {"Data", "kanban", "Kanban", "square-kanban"},
     {"Data", "lists", "List selection", "list-checks"},
     {"Data", "grid", "Virtual grid", "grid-3x3"},
+    {"Data", "todos", "Server", "list"},
     {"Behaviors", "drop", "Drag and drop", "hand-grab"},
     {"Behaviors", "hotkeys", "Hotkeys", "keyboard"},
     {"Behaviors", "splitter", "Splitter", "columns-2"},
@@ -106,12 +106,12 @@ Catalog::Catalog(RmlKit::UI::Model& model, Show show) : model(model), show(std::
         constructor.Bind("sidebar", &sidebar);
         constructor.Bind("drawer", &drawer);
     });
-    model.bindEvent("searchPages", &Catalog::onSearch, this);
-    model.bindEvent("toggleSidebar", &Catalog::onToggleSidebar, this);
-    model.bindEvent("toggleDrawer", &Catalog::onToggleDrawer, this);
-    model.bindEvent("pickPage", &Catalog::onPickPage, this);
-    model.bindEvent("openLink", &Catalog::onOpenLink, this);
-    model.bindEvent("pageStep", &Catalog::onStep, this);
+    model.on("searchPages", [this](Rml::Event& event) { onSearch(event); });
+    model.on("toggleSidebar", [this] { toggleSidebar(); });
+    model.on("toggleDrawer", [this] { toggleDrawer(); });
+    model.on("pickPage", [this](const Rml::String& page) { pick(page); });
+    model.on("openLink", [this](const Rml::String& address) { openLink(address); });
+    model.on("pageStep", [this](const int offset) { step(offset); });
 }
 
 std::vector<Page> Catalog::matching(const Rml::String& text) const {
@@ -134,46 +134,33 @@ void Catalog::toggleSidebar() {
     model.dirty("sidebar");
 }
 
-void Catalog::onSearch(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    RmlKit::UI::Model::requireNoArguments(arguments, "searchPages");
+void Catalog::onSearch(Rml::Event& event) {
     //! data-value stores the text after this event runs, so the event carries the newer text.
     search = event.GetParameter<Rml::String>("value", search);
     pages = matching(search);
     model.dirty("pages");
 }
 
-void Catalog::onToggleSidebar(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    RmlKit::UI::Model::requireNoArguments(arguments, "toggleSidebar");
-    toggleSidebar();
-}
-
-void Catalog::onToggleDrawer(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    RmlKit::UI::Model::requireNoArguments(arguments, "toggleDrawer");
+void Catalog::toggleDrawer() {
     drawer = !drawer;
     model.dirty("drawer");
 }
 
-void Catalog::onPickPage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("pickPage takes one argument: the page");
+void Catalog::pick(const Rml::String& page) {
     drawer = false;
     model.dirty("drawer");
-    show(arguments[0].Get<Rml::String>());
+    show(page);
 }
 
-void Catalog::onOpenLink(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("openLink takes one argument: the address");
-    if (const auto opened = RmlKit::UI::openLink(arguments[0].Get<Rml::String>()); !opened)
+void Catalog::openLink(const Rml::String& address) {
+    if (const auto opened = RmlKit::UI::openLink(address); !opened)
         model.report(RmlKit::UI::ReportLevel::Warning, "playground", opened.error().message);
 }
 
-void Catalog::onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("pageStep takes one argument: the step");
+void Catalog::step(const int offset) {
     const std::ptrdiff_t count = std::ssize(entries);
     const std::ptrdiff_t at = std::ranges::find(entries, model.navigation.view, &Entry::id) - std::begin(entries);
-    show(Rml::String(entries[(at + arguments[0].Get<int>() + count) % count].id));
+    show(Rml::String(entries[(at + offset + count) % count].id));
 }
 
 }

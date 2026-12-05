@@ -73,10 +73,24 @@ def run_tidy(binary: Path, directory: Path, unit: Path) -> subprocess.CompletedP
     return subprocess.run([str(binary), "-p", str(directory), "--quiet", str(unit)], cwd=ROOT, capture_output=True, text=True)
 
 
-def web_entry_arguments(entry: dict) -> list[str]:
+def emscripten_flags(compiler: str) -> list[str]:
+    #! The target and the sysroot that em++ adds by itself, without its LLVM options, which the clang-tidy build does not know.
+    flags = shlex.split(subprocess.run([compiler, "--cflags"], capture_output=True, text=True).stdout)
+    kept = []
+    index = 0
+    while index < len(flags):
+        if flags[index] == "-mllvm":
+            index += 2
+        else:
+            kept.append(flags[index])
+            index += 1
+    return kept
+
+
+def web_entry_arguments(entry: dict, flags: list[str]) -> list[str]:
     arguments = shlex.split(entry["command"])
     parsed = []
-    index = 0
+    index = 1
     while index < len(arguments):
         argument = arguments[index]
         if argument == "-Xclang" and index + 3 < len(arguments) and arguments[index + 1] in ("-include-pch", "-include"):
@@ -88,7 +102,8 @@ def web_entry_arguments(entry: dict) -> list[str]:
         else:
             parsed.append(argument)
             index += 1
-    return parsed[1:]
+    #! The first argument names the compiler, and em++ adds its sysroot only when it runs, so clang-tidy gets both here.
+    return ["clang++", *flags, *parsed]
 
 
 def check_tidy(files: list[str]) -> bool:
@@ -114,9 +129,10 @@ def check_tidy(files: list[str]) -> bool:
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         results = list(pool.map(lambda unit: run_tidy(binary, BUILD_DIRECTORY, unit), units))
         if web_units:
+            flags = emscripten_flags(shlex.split(web_database[web_units[0]]["command"])[0])
             commands = [{"directory": web_database[unit]["directory"],
                          "file": web_database[unit]["file"],
-                         "arguments": web_entry_arguments(web_database[unit])} for unit in web_units]
+                         "arguments": web_entry_arguments(web_database[unit], flags)} for unit in web_units]
             with tempfile.TemporaryDirectory(prefix=f"{ROOT.name.lower()}-clang-tidy-") as directory:
                 Path(directory, "compile_commands.json").write_text(json.dumps(commands), encoding="utf-8")
                 results += list(pool.map(lambda unit: run_tidy(binary, Path(directory), unit), web_units))

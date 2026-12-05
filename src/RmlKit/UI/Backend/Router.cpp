@@ -50,7 +50,7 @@ void setHidden(Rml::Element& view, const bool hidden) {
 }
 
 Router::Router(Rml::Context& context, Model& model) : context(context), model(model), url(*this) {
-    model.bindEvent("showView", &Router::onShowView, this);
+    model.on("showView", [this](const Rml::String& name) { show(name); });
 }
 
 Rml::Element& Router::loadView(const Rml::String& name) {
@@ -85,7 +85,10 @@ void Router::open() {
     document->Show();
 }
 
-void Router::show(const Rml::String& name) {
+void Router::show(const Rml::String& requested) {
+    if (!document)
+        return;
+    const Rml::String name = guardView ? guardView(requested) : requested;
     auto loaded = views.find(name);
     if (loaded == views.end())
         loaded = views.emplace(name, &loadView(name)).first;
@@ -144,6 +147,11 @@ void Router::showUrlView() {
     showFromUrl(view);
 }
 
+void Router::recheck() {
+    if (shown)
+        show(shown->GetId());
+}
+
 void Router::close() {
     if (shown)
         shown->DispatchEvent(Rml::EventId::Hide, {});
@@ -162,12 +170,6 @@ void Router::reload() {
     open();
     if (!view.empty())
         show(view);
-}
-
-void Router::onShowView(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("showView takes one argument: the view name");
-    show(arguments[0].Get<Rml::String>());
 }
 
 }

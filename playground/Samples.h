@@ -6,7 +6,6 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 #include <SDL3/SDL_video.h>
 
 #include "RmlKit/UI/Controls/VirtualGrid.h"
@@ -81,21 +80,21 @@ private:
 
     void bind(Rml::DataModelConstructor& constructor);
     void showSelection();
-    void onAdd(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onGreet(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onMessage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onStartJob(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onStopJob(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onAction(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onSave(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onOpenFile(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onDropFile(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onMoveChip(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onPickItem(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onSelectAll(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onRemoveItems(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onResetItems(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onPickCard(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onAdd(int step);
+    void onGreet();
+    void onMessage(const Rml::String& level);
+    void onStartJob();
+    void onStopJob();
+    void onAction(const Rml::String& action);
+    void onSave();
+    void onOpenFile();
+    void onDropFile(Rml::Event& event);
+    void onMoveChip(Rml::Event& event, bool right);
+    void onPickItem(Rml::Event& event, int index);
+    void onSelectAll();
+    void onRemoveItems();
+    void onResetItems();
+    void onPickCard(int index);
 
     void fillItems();
 

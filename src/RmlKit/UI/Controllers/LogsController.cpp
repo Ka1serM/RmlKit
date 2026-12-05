@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <format>
-#include <utility>
 
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/SystemInterface.h>
@@ -20,57 +19,51 @@ constexpr std::array<const char*, 5> levels = {"", "INFO", "DONE", "WARN", "ERR"
 }
 
 LogsController::LogsController(Model& model) : model(model) {
-    model.bindEvent("logsLevel", &LogsController::onLevel, this);
-    model.bindEvent("logsSearch", &LogsController::onSearch, this);
-    model.bindEvent("logsSource", &LogsController::onSource, this);
-    model.bindEvent("logsViewport", &LogsController::onViewport, this);
-    model.bindEvent("logsPick", &LogsController::onPick, this);
-    model.bindEvent("logsCopy", &LogsController::onCopy, this);
-    model.bindEvent("logsCopyPicked", &LogsController::onCopyPicked, this);
+    model.on("logsLevel", [this](const Rml::String& level) { showLevel(level); });
+    model.on("logsSearch", [this](Rml::Event& event) { search(event); });
+    model.on("logsSource", [this](Rml::Event& event) { showSource(event); });
+    model.on("logsViewport", [this](Rml::Event& event) { scroll(event); });
+    model.on("logsPick", [this](const int row) { pick(row); });
+    model.on("logsCopy", [this](const int row) { copy(requireRow("logsCopy", row)); });
+    model.on("logsCopyPicked", [this] { copyPicked(); });
 }
 
-void LogsController::onLevel(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("logsLevel takes one argument: the level");
-    Rml::String level = arguments[0].Get<Rml::String>();
+void LogsController::showLevel(const Rml::String& level) {
     if (!std::ranges::contains(levels, level))
         fatal(std::format("logsLevel: {} is not a level", level));
-    model.logs.levelFilter = std::move(level);
+    model.logs.levelFilter = level;
     filter();
 }
 
-void LogsController::onSearch(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "logsSearch");
+void LogsController::search(Rml::Event& event) {
     model.logs.search = event.GetParameter<Rml::String>("value", "");
     filter();
 }
 
-void LogsController::onSource(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "logsSource");
+void LogsController::showSource(Rml::Event& event) {
     model.logs.sourceFilter = event.GetParameter<Rml::String>("value", "");
     filter();
 }
 
-void LogsController::onViewport(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "logsViewport");
+void LogsController::scroll(Rml::Event& event) {
     const bool changed = model.logs.setViewport(event.GetParameter("scroll_top", 0.0f), event.GetParameter("height", 0.0f), event.GetParameter("at_end", true));
     if (changed)
         model.dirty("logRows");
 }
 
-void LogsController::onPick(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    const int row = static_cast<int>(Model::indexArgument(arguments, "logsPick", model.logs.lines.size()));
-    model.logs.pickedRow = row;
+int LogsController::requireRow(const char* event, const int row) const {
+    if (row < 0 || row >= static_cast<int>(model.logs.lines.size()))
+        fatal(std::format("{}: the list has {} rows, not a row {}", event, model.logs.lines.size(), row));
+    return row;
+}
+
+void LogsController::pick(const int row) {
+    model.logs.pickedRow = requireRow("logsPick", row);
     model.logs.picked = model.logs.lines[static_cast<std::size_t>(row)];
     model.dirty("logs");
 }
 
-void LogsController::onCopy(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    copy(static_cast<int>(Model::indexArgument(arguments, "logsCopy", model.logs.lines.size())));
-}
-
-void LogsController::onCopyPicked(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "logsCopyPicked");
+void LogsController::copyPicked() {
     if (model.logs.pickedRow < 0)
         fatal("logsCopyPicked: no line is picked");
     copy(model.logs.pickedRow);

@@ -30,21 +30,21 @@ Samples::Samples(Model& model, SDL_Window* window)
     fillItems();
     model.bindData([this](Rml::DataModelConstructor& constructor) { bind(constructor); });
 
-    model.bindEvent("demoAdd", &Samples::onAdd, this);
-    model.bindEvent("demoGreet", &Samples::onGreet, this);
-    model.bindEvent("demoMessage", &Samples::onMessage, this);
-    model.bindEvent("demoStartJob", &Samples::onStartJob, this);
-    model.bindEvent("demoStopJob", &Samples::onStopJob, this);
-    model.bindEvent("demoAction", &Samples::onAction, this);
-    model.bindEvent("demoSave", &Samples::onSave, this);
-    model.bindEvent("demoOpenFile", &Samples::onOpenFile, this);
-    model.bindEvent("demoDropFile", &Samples::onDropFile, this);
-    model.bindEvent("demoMoveChip", &Samples::onMoveChip, this);
-    model.bindEvent("demoPickItem", &Samples::onPickItem, this);
-    model.bindEvent("demoSelectAll", &Samples::onSelectAll, this);
-    model.bindEvent("demoRemoveItems", &Samples::onRemoveItems, this);
-    model.bindEvent("demoResetItems", &Samples::onResetItems, this);
-    model.bindEvent("demoPickCard", &Samples::onPickCard, this);
+    model.on("demoAdd", [this](const int step) { onAdd(step); });
+    model.on("demoGreet", [this] { onGreet(); });
+    model.on("demoMessage", [this](const Rml::String& level) { onMessage(level); });
+    model.on("demoStartJob", [this] { onStartJob(); });
+    model.on("demoStopJob", [this] { onStopJob(); });
+    model.on("demoAction", [this](const Rml::String& action) { onAction(action); });
+    model.on("demoSave", [this] { onSave(); });
+    model.on("demoOpenFile", [this] { onOpenFile(); });
+    model.on("demoDropFile", [this](Rml::Event& event) { onDropFile(event); });
+    model.on("demoMoveChip", [this](Rml::Event& event, const bool right) { onMoveChip(event, right); });
+    model.on("demoPickItem", [this](Rml::Event& event, const int index) { onPickItem(event, index); });
+    model.on("demoSelectAll", [this] { onSelectAll(); });
+    model.on("demoRemoveItems", [this] { onRemoveItems(); });
+    model.on("demoResetItems", [this] { onResetItems(); });
+    model.on("demoPickCard", [this](const int index) { onPickCard(index); });
 
     std::vector<Card> all;
     all.reserve(cardCount);
@@ -114,23 +114,17 @@ void Samples::bind(Rml::DataModelConstructor& constructor) {
     constructor.Bind("cards", &cards);
 }
 
-void Samples::onAdd(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("demoAdd takes one argument: the step");
-    demo.count += arguments[0].Get<int>();
+void Samples::onAdd(const int step) {
+    demo.count += step;
     model.dirty("demo");
 }
 
-void Samples::onGreet(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoGreet");
+void Samples::onGreet() {
     const Rml::String name = demo.name.empty() ? Rml::String("stranger") : demo.name;
     MessageBoxService::show({.title = "Hello", .text = std::format("Hello, {}. The counter is at {}.", name, demo.count)});
 }
 
-void Samples::onMessage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("demoMessage takes one argument: the level");
-    const Rml::String level = arguments[0].Get<Rml::String>();
+void Samples::onMessage(const Rml::String& level) {
     if (level == "error")
         return MessageBoxService::show({MessageLevel::Error, "The file is not saved", "The disk is full. Free some space, then try again."});
     if (level == "warning")
@@ -139,8 +133,7 @@ void Samples::onMessage(Rml::DataModelHandle, Rml::Event&, const Rml::VariantLis
 }
 
 //! The job runs on a worker thread. It hands each update to the UI thread with Dispatcher::postUi, which owns the model.
-void Samples::onStartJob(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoStartJob");
+void Samples::onStartJob() {
     if (demo.working)
         return;
     demo.working = true;
@@ -166,8 +159,7 @@ void Samples::onStartJob(Rml::DataModelHandle, Rml::Event&, const Rml::VariantLi
     });
 }
 
-void Samples::onStopJob(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoStopJob");
+void Samples::onStopJob() {
     if (!demo.working)
         return;
     demo.working = false;
@@ -176,22 +168,18 @@ void Samples::onStopJob(Rml::DataModelHandle, Rml::Event&, const Rml::VariantLis
     model.dirty("demo");
 }
 
-void Samples::onAction(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("demoAction takes one argument: the action");
+void Samples::onAction(const Rml::String& action) {
     demo.open.clear();
-    demo.action = arguments[0].Get<Rml::String>();
+    demo.action = action;
     model.dirty("demo");
 }
 
-void Samples::onSave(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoSave");
+void Samples::onSave() {
     ++demo.saves;
     model.dirty("demo");
 }
 
-void Samples::onOpenFile(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoOpenFile");
+void Samples::onOpenFile() {
     static constexpr RmlKit::UI::FileFilter filters[] = {{"Images", "png;jpg;svg"}, {"Text", "txt;md"}};
     RmlKit::UI::FileDialog::openFile(window, filters, {}, [this](const std::filesystem::path& path) {
         demo.file = path.string();
@@ -199,19 +187,19 @@ void Samples::onOpenFile(Rml::DataModelHandle, Rml::Event&, const Rml::VariantLi
     });
 }
 
-void Samples::onDropFile(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoDropFile");
+void Samples::onDropFile(Rml::Event& event) {
     demo.dropped = event.GetParameter<Rml::String>("path", "");
     model.dirty("demo");
 }
 
-void Samples::onMoveChip(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("demoMoveChip takes one argument: true for the right box");
+void Samples::onMoveChip(Rml::Event& event, const bool right) {
     const Rml::Element* dragged = static_cast<Rml::Element*>(event.GetParameter<void*>("drag_element", nullptr));
     if (!dragged || !dragged->HasAttribute("chip"))
         return;
-    chips[Model::indexOf(Rml::Variant(dragged->GetAttribute<int>("chip", -1)), "demoMoveChip")].right = arguments[0].Get<bool>();
+    const int chip = dragged->GetAttribute<int>("chip", -1);
+    if (chip < 0 || chip >= static_cast<int>(chips.size()))
+        fatal(std::format("demoMoveChip: the box has {} chips, not a chip {}", chips.size(), chip));
+    chips[static_cast<std::size_t>(chip)].right = right;
     model.dirty("chips");
 }
 
@@ -244,33 +232,33 @@ std::vector<Rml::String> titlesOf(const std::vector<ListItem>& items) {
 
 }
 
-void Samples::onPickItem(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    const std::size_t index = Model::indexArgument(arguments, "demoPickItem", items.size());
-    selection.click(titlesOf(items), index, RmlKit::UI::listClickOf(event));
+void Samples::onPickItem(Rml::Event& event, const int index) {
+    if (index < 0 || index >= static_cast<int>(items.size()))
+        fatal(std::format("demoPickItem: the list has {} rows, not a row {}", items.size(), index));
+    selection.click(titlesOf(items), static_cast<std::size_t>(index), RmlKit::UI::listClickOf(event));
     showSelection();
 }
 
-void Samples::onSelectAll(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoSelectAll");
+void Samples::onSelectAll() {
     selection.selectAll(titlesOf(items));
     showSelection();
 }
 
-void Samples::onRemoveItems(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoRemoveItems");
+void Samples::onRemoveItems() {
     std::erase_if(items, [this](const ListItem& item) { return selection.contains(item.title); });
     selection.clear();
     showSelection();
 }
 
-void Samples::onResetItems(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "demoResetItems");
+void Samples::onResetItems() {
     fillItems();
     showSelection();
 }
 
-void Samples::onPickCard(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    demo.pickedCard = static_cast<int>(Model::indexArgument(arguments, "demoPickCard", cardCount));
+void Samples::onPickCard(const int index) {
+    if (index < 0 || index >= cardCount)
+        fatal(std::format("demoPickCard: the grid has {} cards, not a card {}", cardCount, index));
+    demo.pickedCard = index;
     model.dirty("demo");
 }
 

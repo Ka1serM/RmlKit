@@ -26,8 +26,8 @@ MessageBoxService::MessageBoxService(Rml::Context& context, Model& model) : cont
     if (instance)
         fatal("A message box service already exists");
     instance = this;
-    model.bindEvent("closeMessageBox", &MessageBoxService::onClose, this);
-    model.bindEvent("messageBoxKey", &MessageBoxService::onKey, this);
+    model.on("closeMessageBox", [] { requestClose(); });
+    model.on("messageBoxKey", [](Rml::Event& event) { onKey(event); });
 }
 
 MessageBoxService::~MessageBoxService() {
@@ -112,13 +112,7 @@ void MessageBoxService::requestClose() {
     Dispatcher::postUi([] { getInstance().close(); });
 }
 
-void MessageBoxService::onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "closeMessageBox");
-    requestClose();
-}
-
-void MessageBoxService::onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "messageBoxKey");
+void MessageBoxService::onKey(Rml::Event& event) {
     const int key = event.GetParameter<int>("key_identifier", Rml::Input::KI_UNKNOWN);
     if (key != Rml::Input::KI_RETURN && key != Rml::Input::KI_NUMPADENTER && key != Rml::Input::KI_ESCAPE)
         return;

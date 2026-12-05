@@ -14,7 +14,7 @@ AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Never
 AllowShortCaseLabelsOnASingleLine: false
 AllowShortEnumsOnASingleLine: true
-AllowShortLambdasOnASingleLine: All
+AllowShortLambdasOnASingleLine: Empty
 RemoveBracesLLVM: true
 RemoveSemicolon: true
 InsertNewlineAtEOF: true

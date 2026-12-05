@@ -8,7 +8,12 @@
 
 namespace RmlKit::UI {
 
-DevTools::DevTools(Rml::Context& context, Router& router) : context(context), router(router) {}
+DevTools::DevTools(Rml::Context& context, Router& router) : context(context), router(router) {
+#if !PLATFORM_WEB
+    sources.emplace(std::vector<std::filesystem::path>{std::filesystem::path(APP_SOURCE_DIR) / "UI", std::filesystem::path(KIT_UI_DIR) / "UI"},
+                    [this] { reload(); });
+#endif
+}
 
 DevTools::~DevTools() {
     if (initialised)
@@ -20,9 +25,7 @@ bool DevTools::handle(const SDL_Event& event) {
         return false;
     switch (event.key.key) {
     case SDLK_F5:
-        Rml::Factory::ClearStyleSheetCache();
-        Rml::Factory::ClearTemplateCache();
-        router.reload();
+        reload();
         return true;
     case SDLK_F8:
         //! The debugger starts on first use, so its log beacon does not sit over the title bar of every debug build.
@@ -34,6 +37,12 @@ bool DevTools::handle(const SDL_Event& event) {
     default:
         return false;
     }
+}
+
+void DevTools::reload() {
+    Rml::Factory::ClearStyleSheetCache();
+    Rml::Factory::ClearTemplateCache();
+    router.reload();
 }
 
 }

@@ -4,9 +4,7 @@
 #include <vector>
 
 #include <RmlUi/Core/DataModelHandle.h>
-#include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Backend/SecondaryWindow.h"
 #include "RmlKit/UI/Models/Model.h"
@@ -37,15 +35,16 @@ public:
 
 private:
     void show(const RmlKit::UI::WindowOptions& options, const Rml::String& content);
-    void onOpen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onPop(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onRaise(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onMinimize(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onMaximize(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onFullscreen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onButtonStyle(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onButtonSide(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onOpen();
+    void onPop(const Rml::String& view, const Rml::String& title);
+    RmlKit::UI::SecondaryWindow& windowAt(const char* event, int index) const;
+    void onRaise(int index);
+    void onClose(int index);
+    void onMinimize();
+    void onMaximize();
+    void onFullscreen();
+    void onButtonStyle(const Rml::String& style);
+    void onButtonSide();
 
     RmlKit::UI::Model& model;
     SDL_Window* main;

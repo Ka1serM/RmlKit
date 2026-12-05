@@ -1,0 +1,197 @@
+#pragma once
+
+#include <chrono>
+#include <concepts>
+#include <condition_variable>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <expected>
+#include <format>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <span>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+#include "RmlKit/Core/Error.h"
+#include "RmlKit/Core/StdGaps.h"
+#include "RmlKit/Rpc/Protocol.h"
+#include "RmlKit/Rpc/Session.h"
+
+namespace hv {
+class EventLoop;
+struct HttpService;
+class WebSocketChannel;
+class WebSocketServer;
+struct WebSocketService;
+}
+
+namespace RmlKit::Rpc {
+
+struct ServerOptions {
+    std::string host = "127.0.0.1";
+    int port = 9080;
+    //! A browser page connects only from these origins, for example "http://127.0.0.1:8080". An app that is not a browser connects from any origin.
+    std::vector<std::string> origins;
+    //! Each thread runs an event loop for its connections; 0 starts one thread for each core.
+    int threads = 0;
+    //! The threads of the worker handlers, which run next to the other handlers.
+    int workers = 4;
+    std::uint32_t maxConnections = 100000;
+    std::size_t maxMessageSize = 1024 * 1024;
+    //! The server closes a connection when this many bytes of replies and events wait for it; make it larger than the largest reply.
+    std::size_t maxQueuedBytes = 16 * 1024 * 1024;
+    //! The sessions that are logged in; without a store, the server keeps them in memory until it stops.
+    std::shared_ptr<TokenStore> sessions;
+    std::chrono::seconds sessionLifetime = std::chrono::days(30);
+};
+
+//! The event loops read and write in parallel, but the handlers run one at a time, as in Node.js.
+class Server final {
+public:
+    explicit Server(ServerOptions options = {});
+    ~Server();
+    Server(const Server&) = delete;
+    Server& operator=(const Server&) = delete;
+
+    //! The handler takes the arguments of the method and returns its response, or a Result with a failure. A first parameter Session& gets the connection, and a first parameter const LoggedIn& lets only users that logged in call it.
+    template <const auto& M, typename Handler>
+        requires MethodVariable<M>
+    void on(Handler handler) {
+        addMethod(methodId<M>, nameOf<M>, makeCall<M>(std::move(handler)), false);
+    }
+
+    //! As on, but the handler runs on a worker thread, at the same time as other handlers: for slow work such as hashing a password. It locks what it shares.
+    template <const auto& M, typename Handler>
+        requires MethodVariable<M>
+    void onWorker(Handler handler) {
+        addMethod(methodId<M>, nameOf<M>, makeCall<M>(std::move(handler)), true);
+    }
+
+    //! Sends the event to every app. Any thread can broadcast.
+    template <const auto& E>
+        requires EventVariable<E>
+    void broadcast(const PayloadOf<E>& payload) {
+        sendWhere(encodeMessage({.kind = Kind::Event, .id = eventId<E>}, payload), {});
+    }
+
+    //! Sends the event to each connection where the user logged in.
+    template <const auto& E>
+        requires EventVariable<E>
+    void sendTo(const std::string& user, const PayloadOf<E>& payload) {
+        sendWhere(encodeMessage({.kind = Kind::Event, .id = eventId<E>}, payload), [user](const Session& session) {
+            return session.user() == user;
+        });
+    }
+
+    //! Logs the user out on every connection and erases the user's tokens, for example after a new password.
+    void logout(const std::string& user);
+
+    //! Serves until stop(), and returns the exit code of the program: 1 when the server cannot listen.
+    int run();
+    //! Any thread, also a handler, can stop the server.
+    void stop();
+
+private:
+    friend class Session;
+
+    using Call = std::move_only_function<std::vector<std::byte>(Session&, std::uint32_t, std::span<const std::byte>)>;
+    using Channel = std::shared_ptr<hv::WebSocketChannel>;
+    using Filter = std::function<bool(const Session&)>;
+    struct Route {
+        Call call;
+        bool worker = false;
+    };
+    //! Only the thread of the loop changes its channels, so a broadcast runs on every loop at the same time without a lock.
+    struct Group {
+        hv::EventLoop* loop = nullptr;
+        std::unordered_set<Channel> channels;
+    };
+
+    template <const auto& M, typename Handler, typename... Values>
+    static Result<ResponseOf<M>> invoke(Handler& handler, Session& session, Values&... values) {
+        if constexpr (std::invocable<Handler&, Session&, Values&&...>)
+            return respond<M>(handler, session, std::move(values)...);
+        else if constexpr (std::invocable<Handler&, const LoggedIn&, Values&&...>) {
+            const LoggedIn caller{session.user(), session};
+            if (caller.user.empty())
+                return fail("unauthorized", "Log in first.");
+            return respond<M>(handler, caller, std::move(values)...);
+        } else {
+            static_assert(std::invocable<Handler&, Values&&...>, "The handler takes the arguments of the method, after a Session& or a const LoggedIn& if it needs one");
+            return respond<M>(handler, std::move(values)...);
+        }
+    }
+
+    //! A handler of a void method returns nothing, or a Result<void> with a failure.
+    template <const auto& M, typename Handler, typename... Values>
+    static Result<ResponseOf<M>> respond(Handler& handler, Values&&... values) {
+        using Returned = std::invoke_result_t<Handler&, Values&&...>;
+        if constexpr (std::is_void_v<Returned>) {
+            handler(std::forward<Values>(values)...);
+            return Done{};
+        } else if constexpr (std::same_as<Returned, Result<void>>) {
+            const Result<void> result = handler(std::forward<Values>(values)...);
+            if (!result)
+                return std::unexpected(result.error());
+            return Done{};
+        } else
+            return handler(std::forward<Values>(values)...);
+    }
+
+    template <const auto& M, typename Handler>
+    static Call makeCall(Handler handler) {
+        return [handler = std::move(handler)](Session& session, const std::uint32_t call, const std::span<const std::byte> payload) mutable {
+            std::optional<ArgumentsOf<M>> arguments = decode<ArgumentsOf<M>>(payload);
+            if (!arguments)
+                return encodeFailure(call, {"bad-request", std::format("The server cannot read the arguments of {}.", nameOf<M>)});
+            const Result<ResponseOf<M>> result = std::apply(
+                [&](auto&... values) {
+                    return invoke<M>(handler, session, values...);
+                },
+                *arguments);
+            if (!result)
+                return encodeFailure(call, result.error());
+            return encodeMessage({.kind = Kind::Response, .call = call}, *result);
+        };
+    }
+
+    void addMethod(std::uint64_t id, std::string_view name, Call call, bool worker);
+    bool allows(const std::string& origin) const;
+    void receive(const Channel& channel, const std::string& message);
+    void sendWhere(std::vector<std::byte> bytes, Filter filter);
+    //! Runs the action on each session, on the thread of its loop.
+    void forEachSession(std::function<void(Session&)> action);
+    void startWorkers();
+    void stopWorkers();
+    void postWork(std::move_only_function<void()> work);
+    Group& currentGroup();
+
+    ServerOptions options;
+    std::unordered_map<std::uint64_t, Route> methods;
+    //! Session::login calls the token store from inside a handler, which already holds the lock.
+    std::recursive_mutex handlerMutex;
+    std::mutex groupMutex;
+    std::unordered_map<hv::EventLoop*, std::unique_ptr<Group>> groups;
+    std::mutex stopMutex;
+    std::condition_variable stopped;
+    bool stopping = false;
+    std::mutex workMutex;
+    std::condition_variable workReady;
+    std::deque<std::move_only_function<void()>> work;
+    std::vector<std::thread> workerThreads;
+    bool workersStopping = false;
+    std::unique_ptr<hv::HttpService> handshake;
+    std::unique_ptr<hv::WebSocketService> service;
+    std::unique_ptr<hv::WebSocketServer> socket;
+};
+
+}

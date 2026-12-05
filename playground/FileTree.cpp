@@ -1,6 +1,7 @@
 #include "FileTree.h"
 
 #include <algorithm>
+#include <format>
 
 #include <RmlUi/Core/Input.h>
 
@@ -8,6 +9,7 @@
 
 namespace Playground {
 
+using RmlKit::UI::fatal;
 using RmlKit::UI::Model;
 
 namespace {
@@ -66,9 +68,9 @@ FileTree::FileTree(Model& model)
         constructor.Bind("files", &tree);
     });
     update();
-    model.bindEvent("filePick", &FileTree::onPick, this);
-    model.bindEvent("fileOpenAll", &FileTree::onOpenAll, this);
-    model.bindEvent("fileKey", &FileTree::onKey, this);
+    model.on("filePick", [this](const int node) { pick(node); });
+    model.on("fileOpenAll", [this](const bool open) { openAll(open); });
+    model.on("fileKey", [this](Rml::Event& event) { onKey(event); });
 }
 
 int FileTree::parentOf(const int node) const {
@@ -103,21 +105,16 @@ void FileTree::openAll(const bool open) {
     update();
 }
 
-void FileTree::onPick(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    selected = static_cast<int>(Model::indexArgument(arguments, "filePick", nodes.size()));
-    FileNode& node = nodes[selected];
-    node.open = node.folder && !node.open;
+void FileTree::pick(const int node) {
+    if (node < 0 || node >= static_cast<int>(nodes.size()))
+        fatal(std::format("filePick: the tree has {} nodes, not a node {}", nodes.size(), node));
+    selected = node;
+    FileNode& picked = nodes[selected];
+    picked.open = picked.folder && !picked.open;
     update();
 }
 
-void FileTree::onOpenAll(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("fileOpenAll takes one argument: true to open the folders");
-    openAll(arguments[0].Get<bool>());
-}
-
-void FileTree::onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "fileKey");
+void FileTree::onKey(Rml::Event& event) {
     const int row = static_cast<int>(std::ranges::find(tree.rows, selected, &FileRow::node) - tree.rows.begin());
     const int last = static_cast<int>(tree.rows.size()) - 1;
     FileNode& node = nodes[selected];

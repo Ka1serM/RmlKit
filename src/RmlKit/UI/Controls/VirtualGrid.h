@@ -9,7 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
 
@@ -34,7 +33,7 @@ class VirtualGrid {
 public:
     VirtualGrid(Model& model, const Rml::String& viewportEvent, Rml::String dirtyVariable, GridModel<Item>& view, const GridLayout& layout)
         : model(model), dirtyVariable(std::move(dirtyVariable)), view(view), rows(layout) {
-        model.bindEvent(viewportEvent, &VirtualGrid::onViewport, this);
+        model.on(viewportEvent, [this](Rml::Event& event) { onViewport(event); });
     }
     VirtualGrid(const VirtualGrid&) = delete;
     VirtualGrid& operator=(const VirtualGrid&) = delete;
@@ -132,8 +131,7 @@ private:
         model.dirty(dirtyVariable);
     }
 
-    void onViewport(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-        Model::requireNoArguments(arguments, "a viewport event");
+    void onViewport(Rml::Event& event) {
         scrollTop = event.GetParameter("scroll_top", 0.0f);
         viewportHeight = event.GetParameter("height", 0.0f);
         width = event.GetParameter("width", 0.0f);

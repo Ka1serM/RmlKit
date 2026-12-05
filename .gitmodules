@@ -26,3 +26,12 @@
 [submodule "external/NoorRHI"]
 	path = external/NoorRHI
 	url = https://github.com/Ka1serM/NoorRHI.git
+[submodule "external/IXWebSocket"]
+	path = external/IXWebSocket
+	url = https://github.com/machinezone/IXWebSocket.git
+[submodule "external/libhv"]
+	path = external/libhv
+	url = https://github.com/ithewei/libhv.git
+[submodule "external/Monocypher"]
+	path = external/Monocypher
+	url = https://github.com/LoupVaillant/Monocypher.git

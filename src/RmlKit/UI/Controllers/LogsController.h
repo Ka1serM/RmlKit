@@ -1,6 +1,5 @@
 #pragma once
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
 
@@ -15,13 +14,13 @@ public:
     LogsController& operator=(const LogsController&) = delete;
 
 private:
-    void onLevel(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onSearch(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onSource(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onViewport(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
-    void onPick(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onCopy(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onCopyPicked(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void showLevel(const Rml::String& level);
+    void search(Rml::Event& event);
+    void showSource(Rml::Event& event);
+    void scroll(Rml::Event& event);
+    int requireRow(const char* event, int row) const;
+    void pick(int row);
+    void copyPicked();
 
     void filter();
     void copy(int row);

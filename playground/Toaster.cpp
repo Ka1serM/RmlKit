@@ -7,7 +7,6 @@
 #include <RmlUi/Core/StringUtilities.h>
 
 #include "RmlKit/UI/Backend/Dispatcher.h"
-#include "RmlKit/UI/Backend/Fatal.h"
 
 namespace Playground {
 
@@ -28,7 +27,7 @@ Rml::String iconOf(const Rml::String& level) {
 }
 
 Toaster::Toaster(RmlKit::UI::Model& model, Rml::Context& context) : context(context) {
-    model.bindEvent("toast", &Toaster::onToast, this);
+    model.on("toast", [this](const Rml::String& level, const Rml::String& title, const Rml::String& message) { show(level, title, message); });
 }
 
 void Toaster::show(const Rml::String& level, const Rml::String& title, const Rml::String& message) {
@@ -86,12 +85,6 @@ void Toaster::remove(Rml::Element& slot) {
     Rml::Element& list = *slot.GetParentNode();
     list.RemoveChild(&slot);
     arrange(list);
-}
-
-void Toaster::onToast(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 3)
-        RmlKit::UI::fatal("toast takes three arguments: the level, the title and the message");
-    show(arguments[0].Get<Rml::String>(), arguments[1].Get<Rml::String>(), arguments[2].Get<Rml::String>());
 }
 
 }

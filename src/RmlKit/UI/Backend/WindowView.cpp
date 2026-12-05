@@ -16,6 +16,28 @@ namespace RmlKit::UI {
 
 namespace {
 
+//! The modifiers when the key went down; SDL_GetModState gives them at the end of the frame, after a quick Ctrl+A is already up.
+int modifiersOf(const SDL_KeyboardEvent& key) {
+    int modifiers = 0;
+    if (key.mod & SDL_KMOD_CTRL)
+        modifiers |= Rml::Input::KM_CTRL;
+    if (key.mod & SDL_KMOD_SHIFT)
+        modifiers |= Rml::Input::KM_SHIFT;
+    if (key.mod & SDL_KMOD_ALT)
+        modifiers |= Rml::Input::KM_ALT;
+    if (key.mod & SDL_KMOD_NUM)
+        modifiers |= Rml::Input::KM_NUMLOCK;
+    if (key.mod & SDL_KMOD_CAPS)
+        modifiers |= Rml::Input::KM_CAPSLOCK;
+    return modifiers;
+}
+
+//! SDL gives the shifted key, "A" with Caps Lock or Shift, but RmlUi knows only the lowercase letters.
+Rml::Input::KeyIdentifier keyOf(const SDL_KeyboardEvent& key) {
+    const SDL_Keycode code = key.key >= 'A' && key.key <= 'Z' ? key.key + ('a' - 'A') : key.key;
+    return RmlSDL::ConvertKey(static_cast<int>(code));
+}
+
 bool changesValues(const SDL_Event& event) {
     switch (event.type) {
     case SDL_EVENT_KEY_DOWN:
@@ -74,6 +96,14 @@ void WindowView::handle(SDL_Event& event) {
         return close();
     case SDL_EVENT_TEXT_EDITING:
         return textInput.HandleEdit(event.edit);
+    case SDL_EVENT_KEY_DOWN:
+        context->ProcessKeyDown(keyOf(event.key), modifiersOf(event.key));
+        if (event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER)
+            context->ProcessTextInput('\n');
+        break;
+    case SDL_EVENT_KEY_UP:
+        context->ProcessKeyUp(keyOf(event.key), modifiersOf(event.key));
+        break;
     default:
         RmlSDL::InputEventHandler(context.get(), window.getNative(), event);
     }

@@ -426,23 +426,40 @@ body[nav="home"] .pg-sidebar, body[nav="home"] .pg-menu-button { display: none; 
 
 .pg-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12dp; margin-top: 32dp; }
 
-.pg-code-card { display: block; width: 100%; max-width: 720dp; box-sizing: border-box; margin: 56dp auto 0 auto; border-width: 1dp; border-color: #ffffff1a; border-radius: 14dp; background-color: #8080800f; overflow: hidden; box-shadow: #00000059 0 24dp 48dp -12dp; }
+.pg-example { display: flex; gap: 16dp; width: 100%; max-width: 1080dp; box-sizing: border-box; margin: 56dp auto 0 auto; text-align: left; }
 
-.pg-code-head { display: flex; align-items: center; gap: 6dp; height: 38dp; padding: 0 14dp; border-bottom-width: 1dp; border-bottom-color: #ffffff1a; }
+.pg-example-app { display: flex; flex: 0 0 320dp; flex-direction: column; box-sizing: border-box; border-width: 1dp; border-color: #ffffff14; border-radius: 12dp; overflow: hidden; }
 
-.pg-dot { width: 10dp; height: 10dp; border-radius: 5dp; background-color: #80808059; }
+.pg-example-bar { display: flex; align-items: center; justify-content: space-between; height: 40dp; padding: 0 16dp; border-bottom-width: 1dp; border-bottom-color: #ffffff0f; font-size: 12dp; }
 
-.pg-code-name { margin-left: 10dp; font-size: 12dp; opacity: 0.6; }
+.pg-example-name { font-weight: 600; }
 
-.pg-code-lines { display: block; padding: 16dp 20dp; overflow-x: auto; font-family: "JetBrains Mono"; font-size: 13dp; line-height: 21dp; }
+.pg-example-view { flex: 1 1 auto; justify-content: center; min-height: 200dp; }
+
+.pg-example-note { margin: 0; padding: 12dp 16dp; border-top-width: 1dp; border-top-color: #ffffff0f; font-size: 12dp; opacity: 0.6; }
+
+.pg-code-card { display: block; flex: 1 1 0; min-width: 0; box-sizing: border-box; border-width: 1dp; border-color: #ffffff14; border-radius: 12dp; background-color: #0d0d0f; overflow: hidden; box-shadow: #00000040 0 16dp 40dp -16dp; }
+
+.pg-code-tabs tabs { display: flex; gap: 4dp; height: 40dp; padding: 0 12dp; border-bottom-width: 1dp; border-bottom-color: #ffffff0f; }
+
+.pg-code-tabs tab { display: block; padding: 12dp 8dp 0 8dp; border-width: 0 0 1dp 0; border-color: transparent; background-color: transparent; color: #e4e4e7; font-size: 12dp; opacity: 0.45; cursor: pointer; }
+
+.pg-code-tabs tab:hover { opacity: 0.75; }
+
+.pg-code-tabs tab:selected { border-color: #e4e4e7; background-color: transparent; opacity: 1; }
+
+/*! Each tab has the height of the longest one, 21 lines, so the card keeps its height when the tab changes. */
+.pg-code-lines { display: block; height: 456dp; box-sizing: border-box; padding: 18dp 24dp; overflow: auto; color: #e4e4e7; font-family: "JetBrains Mono"; font-size: 13dp; line-height: 20dp; }
 
 .pg-code-lines p { margin: 0; white-space: pre; }
 
-.pg-k { color: #c678dd; }
+.pg-k { color: #c4b5fd; }
 
-.pg-s { color: #98c379; }
+.pg-s { color: #fdba74; }
 
-.pg-c { color: #7f848e; }
+.pg-t { color: #7dd3fc; }
+
+.pg-c { color: #71717a; }
 
 .pg-numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 16dp; margin-top: 56dp; }
 
@@ -487,15 +504,27 @@ body[nav="home"] .pg-sidebar, body[nav="home"] .pg-menu-button { display: none; 
 .pg-footer { margin: 48dp 0 0 0; text-align: center; font-size: 12dp; opacity: 0.5; }
 
 @media (theme: light) {
-    .pg-code-card, .pg-code-head, .pg-feature, .pg-show, .pg-cta { border-color: #e5e5e5; }
+    .pg-code-card, .pg-code-tabs tabs, .pg-feature, .pg-show, .pg-cta, .pg-example-app, .pg-example-bar, .pg-example-note { border-color: #e5e5e5; }
 
-    .pg-code-card { box-shadow: #0000001f 0 24dp 48dp -12dp; }
+    .pg-code-card { box-shadow: #00000014 0 16dp 40dp -16dp; }
 
-    .pg-k { color: #a626a4; }
+    .pg-code-card { background-color: #fafafa; }
 
-    .pg-s { color: #50a14f; }
+    .pg-code-tabs tabs { border-bottom-color: #0000000f; }
 
-    .pg-c { color: #a0a1a7; }
+    .pg-code-tabs tab { color: #18181b; }
+
+    .pg-code-tabs tab:selected { border-color: #18181b; }
+
+    .pg-code-lines { color: #27272a; }
+
+    .pg-k { color: #7c3aed; }
+
+    .pg-s { color: #b45309; }
+
+    .pg-t { color: #0e7490; }
+
+    .pg-c { color: #a1a1aa; }
 }
 
 /*! A phone or a narrow window: the pages are a drawer over the page, and each page stacks its parts. */
@@ -554,9 +583,13 @@ body[nav="home"] .pg-sidebar, body[nav="home"] .pg-menu-button { display: none; 
 
     .pg-hero-text { font-size: 16dp; }
 
-    .pg-code-card { margin: 40dp 0 0 0; box-shadow: none; }
+    .pg-example { flex-direction: column; margin: 40dp 0 0 0; }
 
-    .pg-code-lines { font-size: 11dp; line-height: 18dp; padding: 12dp 14dp; overflow-x: hidden; }
+    .pg-example-app { flex: 0 0 auto; }
+
+    .pg-code-card { flex: 0 0 auto; box-shadow: none; }
+
+    .pg-code-lines { height: 440dp; font-size: 11dp; line-height: 18dp; padding: 12dp 14dp; overflow-x: hidden; overflow-y: auto; }
 
     .pg-code-lines p { white-space: pre-wrap; }
 

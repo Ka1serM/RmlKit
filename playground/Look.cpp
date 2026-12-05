@@ -17,16 +17,14 @@ Look::Look(RmlKit::UI::Model& model, std::function<void(float)> scaleChanged) : 
         constructor.Bind("lookScheme", &scheme);
         constructor.Bind("lookScale", &scale);
     });
-    model.bindEvent("useScale", &Look::onScale, this);
-    model.bindEvent("useStyle", &Look::onStyle, this);
-    model.bindEvent("useScheme", &Look::onScheme, this);
-    model.bindEvent("nextScheme", &Look::onNext, this);
+    model.on("useScale", [this](const float value) { this->scaleChanged(value); });
+    model.on("useStyle", [this](const Rml::String& name) { useStyle(name); });
+    model.on("useScheme", [this](const Rml::String& name) { useScheme(name); });
+    model.on("nextScheme", [this] { useScheme(scheme == "system" ? "light" : scheme == "light" ? "dark" : "system"); });
 }
 
-void Look::onStyle(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("useStyle takes one argument: the style");
-    style = arguments[0].Get<Rml::String>();
+void Look::useStyle(const Rml::String& name) {
+    style = name;
     if (style == "html")
         Styles::use(RmlKit::UI::htmlStyles);
     else if (style == "substrate")
@@ -38,31 +36,13 @@ void Look::onStyle(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& ar
     model.dirty("lookStyle");
 }
 
-void Look::onScale(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("useScale takes one argument: the scale");
-    scaleChanged(arguments[0].Get<float>());
-}
-
 void Look::showScale(const float value) {
     scale = value;
     model.dirty("lookScale");
 }
 
-void Look::onScheme(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        RmlKit::UI::fatal("useScheme takes one argument: the scheme");
-    scheme = arguments[0].Get<Rml::String>();
-    apply();
-}
-
-void Look::onNext(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    RmlKit::UI::Model::requireNoArguments(arguments, "nextScheme");
-    scheme = scheme == "system" ? "light" : scheme == "light" ? "dark" : "system";
-    apply();
-}
-
-void Look::apply() {
+void Look::useScheme(const Rml::String& name) {
+    scheme = name;
     if (scheme == "light")
         Styles::setColorScheme(ColorScheme::Light);
     else if (scheme == "dark")

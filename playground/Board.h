@@ -5,7 +5,6 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 
@@ -31,7 +30,7 @@ public:
     Board& operator=(const Board&) = delete;
 
 private:
-    void onDrop(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
+    void onDrop(Rml::Event& event, int column);
 
     RmlKit::UI::Model& model;
     std::vector<BoardColumn> columns;

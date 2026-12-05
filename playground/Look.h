@@ -2,10 +2,7 @@
 
 #include <functional>
 
-#include <RmlUi/Core/DataModelHandle.h>
-#include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 
@@ -21,11 +18,8 @@ public:
     Look& operator=(const Look&) = delete;
 
 private:
-    void onStyle(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onScheme(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onScale(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onNext(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void apply();
+    void useStyle(const Rml::String& name);
+    void useScheme(const Rml::String& name);
 
     RmlKit::UI::Model& model;
     Rml::String style = "substrate";

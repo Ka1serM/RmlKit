@@ -1,0 +1,37 @@
+    <div class="view pg-view" id="todos" nav="todos" crumb="Server">
+        <demo-page title="Server" text="Asks RmlKitPlaygroundServer for the todos and keeps them in sync over a WebSocket.">
+            <demo-block title="Shared counter" layout="stack">
+                <p class="text-muted">The server keeps this number. Open the page in a second tab or window, and click in one of them.</p>
+                <div class="flex items-center gap-2" data-if="counter.loading"><spinner></spinner><span class="text-muted">Loading...</span></div>
+                <p class="text-danger" data-if="counter.error != ''">{{ counter.error }}</p>
+                <div class="flex flex-col gap-2" data-if="counter.ready">
+                    <span class="text-2xl font-semibold">{{ counter.data.value }}</span>
+                    <div class="flex items-center gap-2">
+                        <btn data-event-click="counterChange(-10)">-10</btn>
+                        <btn data-event-click="counterChange(-1)">-1</btn>
+                        <btn variant="primary" data-event-click="counterChange(1)">+1</btn>
+                        <btn data-event-click="counterChange(10)">+10</btn>
+                        <btn variant="ghost" data-event-click="counterReset()">Reset</btn>
+                    </div>
+                    <span class="text-muted">{{ counter.data.clicks }} clicks from all windows</span>
+                    <p class="text-danger" data-if="counterChanging.error != ''">{{ counterChanging.error }}</p>
+                </div>
+            </demo-block>
+            <demo-block title="Todos" layout="stack">
+                <div class="flex items-center gap-2" data-if="todos.loading"><spinner></spinner><span class="text-muted">Loading...</span></div>
+                <div class="alert danger" data-if="todos.error != ''"><icon name="triangle-alert"/><div><p class="alert-title">{{ todos.error }}</p><p>Start build-linux-debug/RmlKitPlaygroundServer, then try again.</p></div></div>
+                <btn data-if="todos.error != ''" data-event-click="todoRefetch()">Try again</btn>
+                <div class="flex flex-col gap-2" data-if="todos.ready">
+                    <div class="flex items-center gap-2">
+                        <input class="input pg-wide" type="text" placeholder="What needs to be done?" data-value="todoDraft"/>
+                        <btn variant="primary" icon="plus" data-attrif-disabled="todoAdding.pending" data-event-click="todoAdd()">Add</btn>
+                    </div>
+                    <p class="text-danger" data-if="todoAdding.error != ''">{{ todoAdding.error }}</p>
+                    <div data-for="todo : todos.data">
+                        <label class="flex items-center gap-2" data-event-click="todoToggle(todo.id)"><input type="checkbox" data-attrif-checked="todo.done"/><span data-class-text-muted="todo.done">{{ todo.title }}</span></label>
+                    </div>
+                    <span class="text-muted">{{ todosOpen }} open</span>
+                </div>
+            </demo-block>
+        </demo-page>
+    </div>

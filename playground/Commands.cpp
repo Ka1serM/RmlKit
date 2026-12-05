@@ -1,12 +1,16 @@
 #include "Commands.h"
 
 #include <algorithm>
+#include <format>
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Input.h>
 
+#include "RmlKit/UI/Backend/Fatal.h"
+
 namespace Playground {
 
+using RmlKit::UI::fatal;
 using RmlKit::UI::Model;
 
 Commands::Commands(Model& model, Rml::Context& context, Catalog& catalog) : model(model), context(context), catalog(catalog) {
@@ -19,10 +23,10 @@ Commands::Commands(Model& model, Rml::Context& context, Catalog& catalog) : mode
         constructor.Bind("command", &command);
     });
     search();
-    model.bindEvent("commandOpen", &Commands::onOpen, this);
-    model.bindEvent("commandClose", &Commands::onClose, this);
-    model.bindEvent("commandSearch", &Commands::onSearch, this);
-    model.bindEvent("commandRun", &Commands::onRun, this);
+    model.on("commandOpen", [this] { open(); });
+    model.on("commandClose", [this] { close(); });
+    model.on("commandSearch", [this](Rml::Event& event) { onSearch(event); });
+    model.on("commandRun", [this](const int row) { onRun(row); });
     context.AddEventListener("keydown", this, true);
 }
 
@@ -57,25 +61,16 @@ void Commands::search() {
     model.dirty("command");
 }
 
-void Commands::onOpen(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "commandOpen");
-    open();
-}
-
-void Commands::onClose(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "commandClose");
-    close();
-}
-
-void Commands::onSearch(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "commandSearch");
+void Commands::onSearch(Rml::Event& event) {
     //! data-value stores the text after this event runs, so the event carries the newer text.
     command.query = event.GetParameter<Rml::String>("value", command.query);
     search();
 }
 
-void Commands::onRun(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    run(Model::indexArgument(arguments, "commandRun", command.rows.size()));
+void Commands::onRun(const int row) {
+    if (row < 0 || row >= static_cast<int>(command.rows.size()))
+        fatal(std::format("commandRun: the list has {} rows, not a row {}", command.rows.size(), row));
+    run(static_cast<std::size_t>(row));
 }
 
 void Commands::ProcessEvent(Rml::Event& event) {

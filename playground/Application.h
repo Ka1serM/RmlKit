@@ -11,6 +11,7 @@
 #include "RmlKit/UI/Backend/Application.h"
 #include "Samples.h"
 #include "Toaster.h"
+#include "Todos.h"
 #include "Training.h"
 #include "Widgets.h"
 #include "Windows.h"
@@ -35,6 +36,9 @@ private:
     Toaster toaster;
     Pages pages;
     Payments payments;
+    Todos todos;
+    RmlKit::UI::Query<getCount> count{this, "count"};
+    RmlKit::UI::Action<changeCount> change{this, "change"};
     Calendar calendar;
     Samples samples;
     FileTree fileTree;

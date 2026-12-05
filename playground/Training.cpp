@@ -29,8 +29,8 @@ Training::Training(RmlKit::UI::Model& model, Rml::Context& context) : context(co
         fields.RegisterMember("smoothing", &TrainingModel::smoothing);
         constructor.Bind("training", &training);
     });
-    model.bindEvent("trainingRun", &Training::onRun, this);
-    model.bindEvent("trainingReset", &Training::onReset, this);
+    model.on("trainingRun", [this] { run(runSteps); });
+    model.on("trainingReset", [this] { restart(); });
 }
 
 Training::~Training() {
@@ -44,16 +44,6 @@ void Training::ProcessEvent(Rml::Event& event) {
     if (!found || found->GetTagName() != "line-chart")
         RmlKit::UI::fatal("The charts view has no line-chart with the id training-chart");
     chart = static_cast<RmlKit::UI::LineChartElement*>(found);
-    restart();
-}
-
-void Training::onRun(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    RmlKit::UI::Model::requireNoArguments(arguments, "trainingRun");
-    run(runSteps);
-}
-
-void Training::onReset(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    RmlKit::UI::Model::requireNoArguments(arguments, "trainingReset");
     restart();
 }
 

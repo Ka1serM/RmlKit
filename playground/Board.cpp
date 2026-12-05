@@ -1,12 +1,16 @@
 #include "Board.h"
 
 #include <algorithm>
+#include <format>
 #include <utility>
 
 #include <RmlUi/Core/Element.h>
 
+#include "RmlKit/UI/Backend/Fatal.h"
+
 namespace Playground {
 
+using RmlKit::UI::fatal;
 using RmlKit::UI::Model;
 
 namespace {
@@ -39,21 +43,23 @@ Board::Board(Model& model)
         constructor.RegisterArray<std::vector<BoardColumn>>();
         constructor.Bind("board", &columns);
     });
-    model.bindEvent("boardDrop", &Board::onDrop, this);
+    model.on("boardDrop", [this](Rml::Event& event, const int column) { onDrop(event, column); });
 }
 
-void Board::onDrop(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    BoardColumn& target = columns[Model::indexArgument(arguments, "boardDrop", columns.size())];
+void Board::onDrop(Rml::Event& event, const int column) {
+    if (column < 0 || column >= static_cast<int>(columns.size()))
+        fatal(std::format("boardDrop: the board has {} columns, not a column {}", columns.size(), column));
+    BoardColumn& target = columns[static_cast<std::size_t>(column)];
     const int id = cardOf(static_cast<Rml::Element*>(event.GetParameter<void*>("drag_element", nullptr)));
     const int before = cardOf(event.GetTargetElement());
     if (id < 0 || id == before)
         return;
-    for (BoardColumn& column : columns) {
-        const auto found = std::ranges::find(column.cards, id, &BoardCard::id);
-        if (found == column.cards.end())
+    for (BoardColumn& source : columns) {
+        const auto found = std::ranges::find(source.cards, id, &BoardCard::id);
+        if (found == source.cards.end())
             continue;
         BoardCard card = std::move(*found);
-        column.cards.erase(found);
+        source.cards.erase(found);
         target.cards.insert(std::ranges::find(target.cards, before, &BoardCard::id), std::move(card));
         break;
     }

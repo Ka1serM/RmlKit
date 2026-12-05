@@ -4,11 +4,8 @@
 #include <format>
 #include <string_view>
 
-#include "RmlKit/UI/Backend/Fatal.h"
-
 namespace Playground {
 
-using RmlKit::UI::fatal;
 using RmlKit::UI::Model;
 
 namespace {
@@ -43,8 +40,14 @@ Calendar::Calendar(Model& model)
         constructor.Bind("calendar", &month);
     });
     update();
-    model.bindEvent("calendarStep", &Calendar::onStep, this);
-    model.bindEvent("calendarPick", &Calendar::onPick, this);
+    model.on("calendarStep", [this](const int months) {
+        shown += std::chrono::months(months);
+        update();
+    });
+    model.on("calendarPick", [this](const int day) {
+        picked = std::chrono::sys_days(std::chrono::days(day));
+        update();
+    });
 }
 
 void Calendar::update() {
@@ -61,20 +64,6 @@ void Calendar::update() {
                                  date.month() != shown.month(), day == today, day == picked});
         }
     model.dirty("calendar");
-}
-
-void Calendar::onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("calendarStep takes one argument: the count of months");
-    shown += std::chrono::months(arguments[0].Get<int>());
-    update();
-}
-
-void Calendar::onPick(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    if (arguments.size() != 1)
-        fatal("calendarPick takes one argument: the day");
-    picked = std::chrono::sys_days(std::chrono::days(arguments[0].Get<int>()));
-    update();
 }
 
 }

@@ -23,6 +23,33 @@ addToLibrary({
         Module.rmlkitShowLinkDrag(x, y, width, height, UTF8ToString(link));
     },
 
+    //! Writes the stored value into the buffer and returns its size in bytes, or -1 when there is none. Private browsing or blocked site data can refuse localStorage.
+    rmlkit_read_storage__proxy: 'sync',
+    rmlkit_read_storage__deps: ['$UTF8ToString', '$stringToUTF8', '$lengthBytesUTF8'],
+    rmlkit_read_storage__sig: 'ippi',
+    rmlkit_read_storage: (key, buffer, size) => {
+        try {
+            const value = localStorage.getItem(UTF8ToString(key));
+            if (value === null) return -1;
+            if (size > 0) stringToUTF8(value, buffer, size);
+            return lengthBytesUTF8(value);
+        } catch (error) {
+            return -1;
+        }
+    },
+
+    //! An empty value removes the key.
+    rmlkit_write_storage__proxy: 'sync',
+    rmlkit_write_storage__deps: ['$UTF8ToString'],
+    rmlkit_write_storage__sig: 'vpp',
+    rmlkit_write_storage: (key, value) => {
+        try {
+            const text = UTF8ToString(value);
+            if (text === '') localStorage.removeItem(UTF8ToString(key));
+            else localStorage.setItem(UTF8ToString(key), text);
+        } catch (error) {}
+    },
+
     rmlkit_copy_text__proxy: 'sync',
     rmlkit_copy_text__deps: ['$UTF8ToString'],
     rmlkit_copy_text__sig: 'vp',

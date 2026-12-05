@@ -41,8 +41,22 @@ Application::Application(const AppIdentity& identity, const WindowOptions& optio
     if (wakeEvent == 0)
         fatal(std::format("SDL_RegisterEvents failed: {}", SDL_GetError()));
     watchResize();
+    if (!identity.server.empty()) {
+        server = std::make_unique<Rpc::Client>(identity.server, identity.id);
+        showSession();
+        server->onSession([this] {
+            showSession();
+        });
+    }
     if (auto installed = installDesktopEntry(identity); !installed)
         getModel().report(ReportLevel::Warning, "desktop", std::format("The launcher is not installed: {}", installed.error().message));
+}
+
+Scope::Scope(Application* application) : Scope(application->getModel(), application->server.get()) {}
+
+void Application::showSession() {
+    sessionState = SessionView{.loggedIn = server->isLoggedIn(), .user = server->getUser()};
+    router.recheck();
 }
 
 Application::~Application() {

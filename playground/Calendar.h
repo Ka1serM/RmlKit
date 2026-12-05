@@ -3,10 +3,7 @@
 #include <chrono>
 #include <vector>
 
-#include <RmlUi/Core/DataModelHandle.h>
-#include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 
@@ -39,8 +36,6 @@ public:
 
 private:
     void update();
-    void onStep(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onPick(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
 
     RmlKit::UI::Model& model;
     std::chrono::sys_days today;

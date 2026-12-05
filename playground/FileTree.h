@@ -3,10 +3,8 @@
 #include <string_view>
 #include <vector>
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 
@@ -48,9 +46,8 @@ private:
     void update();
     void openAll(bool open);
     int parentOf(int node) const;
-    void onPick(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onOpenAll(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onKey(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments);
+    void pick(int node);
+    void onKey(Rml::Event& event);
 
     RmlKit::UI::Model& model;
     std::vector<FileNode> nodes;

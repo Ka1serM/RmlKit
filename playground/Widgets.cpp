@@ -1,21 +1,25 @@
 #include "Widgets.h"
 
 #include <algorithm>
+#include <format>
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Input.h>
 
+#include "RmlKit/UI/Backend/Fatal.h"
+
 namespace Playground {
 
+using RmlKit::UI::fatal;
 using RmlKit::UI::Model;
 
 Widgets::Widgets(Model& model, Rml::Context& context) : model(model), context(context) {
     context.AddEventListener("keydown", this, true);
     fillCode();
     model.bindData([this](Rml::DataModelConstructor& constructor) { bind(constructor); });
-    model.bindEvent("widgetCode", &Widgets::onCode, this);
-    model.bindEvent("widgetTagRemove", &Widgets::onTagRemove, this);
-    model.bindEvent("widgetSend", &Widgets::onSend, this);
+    model.on("widgetCode", [this](Rml::Event& event) { onCode(event); });
+    model.on("widgetTagRemove", [this](const int index) { removeTag(index); });
+    model.on("widgetSend", [this] { send(); });
 }
 
 Widgets::~Widgets() {
@@ -67,8 +71,7 @@ void Widgets::fillCode() {
     model.dirty("widgets");
 }
 
-void Widgets::onCode(Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "widgetCode");
+void Widgets::onCode(Rml::Event& event) {
     //! data-value stores the text after this event runs, so the event carries the newer text.
     widgets.code = event.GetParameter<Rml::String>("value", widgets.code);
     fillCode();
@@ -92,13 +95,14 @@ void Widgets::ProcessEvent(Rml::Event& event) {
     model.dirty("widgets");
 }
 
-void Widgets::onTagRemove(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    widgets.tags.erase(widgets.tags.begin() + static_cast<std::ptrdiff_t>(Model::indexArgument(arguments, "widgetTagRemove", widgets.tags.size())));
+void Widgets::removeTag(const int index) {
+    if (index < 0 || index >= static_cast<int>(widgets.tags.size()))
+        fatal(std::format("widgetTagRemove: the list has {} tags, not a tag {}", widgets.tags.size(), index));
+    widgets.tags.erase(widgets.tags.begin() + index);
     model.dirty("widgets");
 }
 
-void Widgets::onSend(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments) {
-    Model::requireNoArguments(arguments, "widgetSend");
+void Widgets::send() {
     if (widgets.draft.empty())
         return;
     widgets.messages.push_back({true, widgets.draft});

@@ -2,12 +2,11 @@
 
 #include <vector>
 
-#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/EventListener.h>
 #include <RmlUi/Core/Types.h>
-#include <RmlUi/Core/Variant.h>
 
 #include "RmlKit/UI/Models/Model.h"
 
@@ -63,11 +62,11 @@ private:
 
     void bind(Rml::DataModelConstructor& constructor);
     void fillCode();
-    void onCode(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void onCode(Rml::Event& event);
     //! A text field keeps Enter and Backspace from its parents, so the tags field takes them in the capture phase of the whole context.
     void ProcessEvent(Rml::Event& event) override;
-    void onTagRemove(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
-    void onSend(Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments);
+    void removeTag(int index);
+    void send();
 
     RmlKit::UI::Model& model;
     Rml::Context& context;
