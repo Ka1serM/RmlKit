@@ -196,7 +196,9 @@ on("add", [this] {
 - `follow<event>()` takes the data of each such event from the server. `refetch()` calls again, and `set()` and `update()`
   change the data in the app.
 - An `Action` calls the method on demand and shows `pending` and `error`. `run(arguments..., then)` calls `then` on success.
-- `.server` in the identity is the URL of the server. `{this, name}` gives the query the model and the client of the app.
+- `.server` in the identity is the URL of the server. On the web, a path such as `/rpc` goes to the host of the page, with
+  `wss://` on an https page; put a proxy such as nginx at that path, and `tools/serve_web.py` passes `/rpc` to port 9080.
+- The server allows the origin of the site in `origins`, for example `https://example.com`. `{this, name}` gives the query the model and the client of the app.
 - An `Action` whose arguments are numbers, bools or strings is also a data event: `data-event-click="change(1)"` runs it.
 - The client keeps the requests until the connection opens, and connects again when the server restarts.
 
@@ -218,5 +220,5 @@ on("add", [this] {
 
 ## Not supported
 
-- `wss://`: put a reverse proxy with TLS in front of the server.
+- TLS in the server: put a reverse proxy with TLS in front of it, and give the web app a path such as `/rpc`.
 - State that stays after a restart of the app.

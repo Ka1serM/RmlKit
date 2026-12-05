@@ -23,6 +23,15 @@ addToLibrary({
         Module.rmlkitShowLinkDrag(x, y, width, height, UTF8ToString(link));
     },
 
+    //! Writes the WebSocket origin of the page into the buffer, "wss://host" for an https page, and returns its size in bytes.
+    rmlkit_socket_origin__deps: ['$stringToUTF8', '$lengthBytesUTF8'],
+    rmlkit_socket_origin__sig: 'ipi',
+    rmlkit_socket_origin: (buffer, size) => {
+        const origin = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
+        if (size > 0) stringToUTF8(origin, buffer, size);
+        return lengthBytesUTF8(origin);
+    },
+
     //! Writes the stored value into the buffer and returns its size in bytes, or -1 when there is none. Private browsing or blocked site data can refuse localStorage.
     rmlkit_read_storage__proxy: 'sync',
     rmlkit_read_storage__deps: ['$UTF8ToString', '$stringToUTF8', '$lengthBytesUTF8'],

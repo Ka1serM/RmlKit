@@ -36,7 +36,7 @@ struct AppIdentity {
     Rml::String id;
     Rml::String comment;
     Rml::String categories;
-    //! The WebSocket URL of the app's server, for example "ws://127.0.0.1:9080". The queries and actions of the app call it.
+    //! The WebSocket URL of the app's server, for example "ws://127.0.0.1:9080". On the web, a path such as "/rpc" goes to the host of the page.
     Rml::String server;
 };
 

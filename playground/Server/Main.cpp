@@ -16,16 +16,17 @@ constexpr std::int64_t maxStep = 100;
 constexpr std::int64_t maxValue = 1'000'000'000;
 }
 
-int main(const int, char** argv) {
+//! The first argument is the path of the database; without it, the database is next to the program.
+int main(const int argc, char** argv) {
     CounterStore store;
-    const std::filesystem::path database = std::filesystem::path(argv[0]).parent_path() / "RmlKitPlayground.sqlite";
+    const std::filesystem::path database = argc > 1 ? std::filesystem::path(argv[1]) : std::filesystem::path(argv[0]).parent_path() / "RmlKitPlayground.sqlite";
     if (const auto opened = store.open(database.string()); !opened) {
         std::fprintf(stderr, "%s\n", opened.error().message.c_str());
         return 1;
     }
     std::vector<Todo> todos{{1, "Read the guide", true}, {2, "Write a server handler", false}};
     std::int64_t nextId = 3;
-    Server server({.origins = {"http://127.0.0.1:8080", "http://localhost:8080"}});
+    Server server({.origins = {"http://127.0.0.1:8080", "http://localhost:8080", "https://rmlkit.marcelk.dev"}});
 
     server.on<listTodos>([&] {
         return todos;

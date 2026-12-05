@@ -1,16 +1,31 @@
 #include "RmlKit/Rpc/ClientSocket.h"
 
+#include <string>
 #include <vector>
 
 #include <emscripten/eventloop.h>
+
+//! NOLINTNEXTLINE(readability-identifier-naming) The name is an emscripten JS library import from web/library.js.
+extern "C" int rmlkit_socket_origin(char* buffer, int size);
 
 namespace RmlKit::Rpc {
 
 namespace {
 constexpr double reconnectDelay = 1000.0;
+
+//! A URL that starts with "/" goes to the host of the page, so a site behind TLS connects with wss://.
+std::string resolve(const std::string& url) {
+    if (!url.starts_with('/'))
+        return url;
+    const int size = rmlkit_socket_origin(nullptr, 0);
+    //! The JS side writes a terminating zero after the text.
+    std::string origin(static_cast<std::size_t>(size), '\0');
+    rmlkit_socket_origin(origin.data(), size + 1);
+    return origin + url;
+}
 }
 
-Client::Socket::Socket(Client& client, const std::string& url) : client(client), url(url) {
+Client::Socket::Socket(Client& client, const std::string& url) : client(client), url(resolve(url)) {
     connect();
 }
 
