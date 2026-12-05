@@ -10,7 +10,7 @@
     <link type="text/rcss" href="../Platform/WindowButtons/style.rcss"/>
 </head>
 <body id="window" data-model="app">
-    <header class="title-bar pg-title-bar">
+    <header class="title-bar app-title-bar">
         <div class="window-drag-region"></div>
         <template src="rmlkit-window-buttons-start"/>
         <div class="title-left">

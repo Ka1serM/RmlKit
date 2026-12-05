@@ -12,6 +12,64 @@
 
 .file-row.open .file-chevron { transform: rotate(90deg); }
 
+/*! The app shell of the playground: a title bar without a bottom line, and a sidebar with a header and toggle, an optional search, page links under headings and an account row; .narrow shows the icons alone. */
+
+.title-bar.app-title-bar { height: 44dp; border-bottom-width: 0; }
+
+.app-title-bar .title-left { position: relative; flex: 1 1 auto; gap: 0; }
+
+.app-title-bar .title-right { flex: 0 0 auto; }
+
+.app-sidebar { flex: 0 0 auto; display: flex; flex-direction: column; width: 220dp; box-sizing: border-box; border-right-width: 1dp; border-right-color: #80808040; overflow: hidden; transition: width 0.2s linear-in-out; }
+
+.app-sidebar.narrow { width: 57dp; }
+
+.app-sidebar-label { opacity: 1; white-space: nowrap; transition: opacity visibility 0.2s linear-in-out; }
+
+.narrow .app-sidebar-label { opacity: 0; visibility: hidden; }
+
+.app-sidebar-head { position: relative; flex: 0 0 auto; display: flex; align-items: center; height: 48dp; padding: 0 12dp; }
+
+.app-sidebar-head span { padding-left: 8dp; }
+
+.app-sidebar-toggle { position: absolute; right: 12dp; top: 8dp; display: flex; align-items: center; justify-content: center; width: 32dp; height: 32dp; }
+
+.app-sidebar svg { flex: 0 0 auto; width: 16dp; height: 16dp; }
+
+.app-sidebar-search { flex: 0 0 auto; height: 44dp; padding: 0 12dp; overflow: hidden; opacity: 1; transition: height opacity 0.2s linear-in-out; }
+
+.narrow .app-sidebar-search { height: 0dp; opacity: 0; }
+
+.app-sidebar-search .input { min-width: 0; gap: 8dp; }
+
+.app-sidebar-search .input-field { width: 120dp; }
+
+.app-sidebar-pages { display: block; flex: 1 1 0; min-height: 0; padding: 0 12dp; overflow-x: hidden; overflow-y: auto; }
+
+.narrow .app-sidebar-pages { padding-right: 4dp; }
+
+.app-sidebar-group { margin-top: 8dp; overflow: hidden; }
+
+.app-sidebar-link { display: flex; align-items: center; height: 32dp; margin-bottom: 2dp; padding: 0 8dp; text-decoration: none; overflow: hidden; }
+
+.narrow .app-sidebar-link { width: 32dp; box-sizing: border-box; }
+
+.app-sidebar-link .app-sidebar-label { margin-left: 8dp; }
+
+.app-sidebar-link.category-item { gap: 0; }
+
+.app-sidebar-link.active { font-weight: bold; }
+
+.app-sidebar-account { position: relative; flex: 0 0 auto; padding: 8dp 12dp; border-top-width: 1dp; border-top-color: #80808040; }
+
+.app-sidebar-account-row { display: flex; align-items: center; height: 40dp; border-radius: 8dp; overflow: hidden; cursor: pointer; }
+
+.app-sidebar-account-row:hover { background-color: #80808029; }
+
+.app-sidebar-account-text { flex: 1 1 0; min-width: 0; margin-left: 8dp; line-height: 16dp; overflow: hidden; }
+
+.app-sidebar-account-text p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .file-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .file-status { flex: 0 0 auto; width: 16dp; text-align: right; font-size: 12dp; }
