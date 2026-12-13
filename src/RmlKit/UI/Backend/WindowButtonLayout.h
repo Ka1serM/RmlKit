@@ -20,6 +20,9 @@ struct WindowButtonLayout {
     std::map<std::string, std::string, std::less<>> files;
 };
 
+//! Keeps GTK 4 out of the process: the GNOME buttons are drawn by RmlKit. Call it before the first getWindowButtonLayout.
+void drawWindowButtonsWithoutGtk();
+
 //! Reads the layout once from the platform and the desktop settings: GNOME button-layout, the KWin buttons, or the GTK decoration layout.
 const WindowButtonLayout& getWindowButtonLayout();
 

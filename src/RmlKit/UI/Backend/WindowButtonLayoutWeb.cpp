@@ -2,6 +2,8 @@
 
 namespace RmlKit::UI {
 
+void drawWindowButtonsWithoutGtk() {}
+
 const WindowButtonLayout& getWindowButtonLayout() {
     static const WindowButtonLayout layout{"windows", {}, {}};
     return layout;

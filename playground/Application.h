@@ -10,6 +10,7 @@
 #include "Payments.h"
 #include "RmlKit/UI/Backend/Application.h"
 #include "Samples.h"
+#include "SystemTray.h"
 #include "Toaster.h"
 #include "Todos.h"
 #include "Training.h"
@@ -28,6 +29,7 @@ public:
 
 private:
     void windowClosed(RmlKit::UI::SecondaryWindow& window) override;
+    void closeRequested() override;
     void scaleChanged(float scale) override;
 
     Look look;
@@ -46,6 +48,7 @@ private:
     Widgets widgets;
     Training training;
     Windows windows;
+    SystemTray systemTray;
 };
 
 }

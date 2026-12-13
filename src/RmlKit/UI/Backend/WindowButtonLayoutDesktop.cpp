@@ -20,6 +20,8 @@ namespace RmlKit::UI {
 
 namespace {
 
+bool gtkWindowButtons = true;
+
 #if PLATFORM_LINUX
 
 std::filesystem::path configHome() {
@@ -125,7 +127,7 @@ WindowButtonLayout readDesktopLayout() {
 //! The GNOME look comes from GTK itself, so the buttons follow the theme; KDE keeps the drawn buttons.
 WindowButtonLayout readLinuxLayout() {
     WindowButtonLayout layout = readDesktopLayout();
-    if (layout.style != "gnome")
+    if (layout.style != "gnome" || !gtkWindowButtons)
         return layout;
     if (std::optional<GtkWindowButtons> buttons = renderGtkWindowButtons()) {
         layout.style = "gtk";
@@ -154,6 +156,10 @@ WindowButtonLayout readWindowsLayout() {
 
 #endif
 
+}
+
+void drawWindowButtonsWithoutGtk() {
+    gtkWindowButtons = false;
 }
 
 const WindowButtonLayout& getWindowButtonLayout() {

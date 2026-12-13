@@ -13,14 +13,17 @@
 #include <SDL3/SDL_video.h>
 
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Backend/WindowButtonLayout.h"
 
 namespace RmlKit::UI {
 
-Application::Sdl::Sdl(const Rml::String& id) {
+Application::Sdl::Sdl(const AppIdentity& identity) {
     SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "composition");
     setPlatformHints();
+    if (identity.tray)
+        drawWindowButtonsWithoutGtk();
     //! On Wayland, the app id must match the name of the launcher.
-    if (!SDL_SetAppMetadata(PRODUCT_NAME, PRODUCT_VERSION, id.c_str()))
+    if (!SDL_SetAppMetadata(PRODUCT_NAME, PRODUCT_VERSION, identity.id.c_str()))
         fatal(std::format("SDL_SetAppMetadata failed: {}", SDL_GetError()));
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
         fatal(std::format("SDL_Init failed: {}", SDL_GetError()));
@@ -31,7 +34,7 @@ Application::Sdl::~Sdl() {
 }
 
 Application::Application(const AppIdentity& identity, const WindowOptions& options)
-    : sdl(identity.id), window(device, options), rml(window), view(window, "main", options.textSelection, [this] { running = false; }), logRoute(rml.getSystem(), getModel()),
+    : sdl(identity), window(device, options), rml(window), view(window, "main", options.textSelection, [this] { closeRequested(); }), logRoute(rml.getSystem(), getModel()),
       linkDrag(getContext(), getModel(), window.getNative()), fileDrop(getContext(), window.getNative()), router(getContext(), getModel()),
       messageBoxes(getContext(), getModel()), logs(getModel()) {
 #ifndef NDEBUG

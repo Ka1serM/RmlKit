@@ -38,6 +38,8 @@ struct AppIdentity {
     Rml::String categories;
     //! The WebSocket URL of the app's server, for example "ws://127.0.0.1:9080". On the web, a path such as "/rpc" goes to the host of the page.
     Rml::String server;
+    //! An app that shows a Tray sets this. SDL draws the tray menu with GTK 3, which cannot share a process with GTK 4, so the GNOME window buttons are then drawn by RmlKit.
+    bool tray = false;
 };
 
 //! The user of the app's server, as the views read it: session.loggedIn and session.user.
@@ -110,13 +112,16 @@ protected:
     virtual void windowClosed(SecondaryWindow&) {}
     //! Sees every SDL event before RmlUi does; returning true keeps the event from RmlUi.
     virtual bool handleEvent(const SDL_Event&) { return false; }
+    //! The close button of the title bar and the close request of the desktop for the main window; quits unless an app hides this.
+    virtual void closeRequested() { quit(); }
+    void quit() { running = false; }
 
 private:
     friend class Scope;
 
     class Sdl {
     public:
-        explicit Sdl(const Rml::String& id);
+        explicit Sdl(const AppIdentity& identity);
         ~Sdl();
         Sdl(const Sdl&) = delete;
         Sdl& operator=(const Sdl&) = delete;

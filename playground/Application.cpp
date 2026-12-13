@@ -9,16 +9,18 @@ namespace Playground {
 namespace {
 //! The web page reaches the server through its own host at /rpc: nginx on the site, and tools/serve_web.py on 127.0.0.1.
 constexpr const char* serverUrl = PLATFORM_WEB ? "/rpc" : "ws://127.0.0.1:9080";
+constexpr const char* appId = "dev.marcelk.rmlkitplayground";
 }
 
 Application::Application()
     : RmlKit::UI::Application(
-          {.id = "dev.marcelk.rmlkitplayground", .comment = "Try the controls, styles and windows of RmlKit", .categories = "Development;", .server = serverUrl}),
+          {.id = appId, .comment = "Try the controls, styles and windows of RmlKit", .categories = "Development;", .server = serverUrl, .tray = true}),
       look(getModel(), [this](const float scale) { setScale(scale); }), catalog(getModel(), [this](const Rml::String& view) { getRouter().show(view); }),
       commands(getModel(), getContext(), catalog), toaster(getModel(), getContext()), pages(getModel(), toaster), payments(getModel()),
       todos(this), calendar(getModel()), samples(getModel(), getWindow()), fileTree(getModel()), board(getModel()),
       widgets(getModel(), getContext()), training(getModel(), getContext()),
-      windows(getModel(), getWindow(), [this](const RmlKit::UI::WindowOptions& options) -> RmlKit::UI::SecondaryWindow& { return openWindow(options); }) {
+      windows(getModel(), getWindow(), [this](const RmlKit::UI::WindowOptions& options) -> RmlKit::UI::SecondaryWindow& { return openWindow(options); }),
+      systemTray(getModel(), getWindow(), appId) {
     count.follow<countChanged>();
     getHotkeys().bind("Mod+B", [this] { catalog.toggleSidebar(); });
     getHotkeys().bind("Mod+K", [this] { commands.open(); });
@@ -42,6 +44,11 @@ std::expected<void, RmlKit::Core::Error> Application::shutdown() {
 
 void Application::scaleChanged(const float scale) {
     look.showScale(scale);
+}
+
+void Application::closeRequested() {
+    if (!systemTray.hideOnClose())
+        quit();
 }
 
 void Application::windowClosed(RmlKit::UI::SecondaryWindow& window) {
