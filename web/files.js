@@ -1,4 +1,4 @@
-//! The browser file chooser behind FileDialog: picked files mount read-only under /mnt (BrowserMountWeb.cpp).
+//! The browser file chooser behind FileDialog and the file drop behind FileDrop: picked and dropped files mount read-only under /mnt (BrowserMountWeb.cpp).
 
 const rmlkitReaderSource = `
 onmessage = event => {
@@ -130,3 +130,39 @@ Module.rmlkitChoose ??= async (kind, extension) => {
     const chosen = picked.find(file => rmlkitMatches(file.name, extensions)) ?? picked[0];
     return `${root}/${chosen.name}`;
 };
+
+async function rmlkitCollectEntry(entry, path, entries) {
+    if (entry.isFile) {
+        entries.push({path, file: await new Promise((resolve, reject) => entry.file(resolve, reject))});
+        return;
+    }
+    const reader = entry.createReader();
+    //! readEntries gives a folder in batches and an empty batch at the end.
+    for (;;) {
+        const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+        if (!batch.length) return;
+        for (const child of batch) await rmlkitCollectEntry(child, `${path}/${child.name}`, entries);
+    }
+}
+
+async function rmlkitMountDrop(x, y, dropped) {
+    const entries = [];
+    for (const entry of dropped) await rmlkitCollectEntry(entry, entry.name, entries);
+    const root = `/mnt/drop/${rmlkitMountCount++}`;
+    await rmlkitMount(root, entries);
+    for (const entry of dropped)
+        Module.ccall('rmlkit_file_dropped', null, ['number', 'number', 'string'], [x, y, `${root}/${entry.name}`]);
+}
+
+//! SDL copies each dropped file into memory and cannot read a folder, so a drop of files on the canvas stops in the capture phase before it reaches SDL.
+if (typeof document !== 'undefined') document.addEventListener('drop', event => {
+    if (event.target !== Module.canvas || !event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const canvas = Module.canvas.getBoundingClientRect();
+    //! An item of a DataTransfer gives its entry only during the drop event.
+    const dropped = Array.from(event.dataTransfer.items, item => item.webkitGetAsEntry()).filter(Boolean);
+    rmlkitMountDrop(event.clientX - canvas.left, event.clientY - canvas.top, dropped)
+        .catch(error => console.error('The dropped files cannot mount:', error))
+        .finally(() => Module.ccall('rmlkit_file_drop_complete', null, [], []));
+}, true);

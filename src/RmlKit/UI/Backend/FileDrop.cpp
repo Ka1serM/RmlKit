@@ -4,27 +4,40 @@
 
 namespace RmlKit::UI {
 
-FileDrop::FileDrop(Rml::Context& context, SDL_Window* window) : context(context), window(window) {}
+FileDrop::FileDrop(Rml::Context& context, SDL_Window* window) : context(context), window(window) {
+    registerBrowserDrop(this);
+}
+
+FileDrop::~FileDrop() {
+    registerBrowserDrop(nullptr);
+}
 
 void FileDrop::handle(const SDL_Event& event) {
     switch (event.type) {
     case SDL_EVENT_DROP_POSITION:
         hover(targetAt(event.drop.x, event.drop.y));
         return;
-    case SDL_EVENT_DROP_FILE: {
-        Rml::Element* target = targetAt(event.drop.x, event.drop.y);
-        if (!target)
-            return;
-        const Rml::Dictionary parameters{{"path", Rml::Variant(Rml::String(event.drop.data))}};
-        target->DispatchEvent("filedrop", parameters);
+    case SDL_EVENT_DROP_FILE:
+        drop(event.drop.x, event.drop.y, event.drop.data);
         return;
-    }
     case SDL_EVENT_DROP_COMPLETE:
-        hover(nullptr);
+        complete();
         return;
     default:
         return;
     }
+}
+
+void FileDrop::drop(const float x, const float y, const char* path) {
+    Rml::Element* target = targetAt(x, y);
+    if (!target)
+        return;
+    const Rml::Dictionary parameters{{"path", Rml::Variant(Rml::String(path))}};
+    target->DispatchEvent("filedrop", parameters);
+}
+
+void FileDrop::complete() {
+    hover(nullptr);
 }
 
 Rml::Element* FileDrop::targetAt(const float x, const float y) const {

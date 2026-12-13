@@ -46,7 +46,7 @@ elseif(PLATFORM_WEB)
     set_property(TARGET RmlKit APPEND PROPERTY INTERFACE_LINK_DEPENDS "${RMLKIT_DIR}/web/library.js;${RMLKIT_DIR}/web/files.js")
     #! The JS side (web/files.js, web/library.js) calls these exports only by name, so the linker would otherwise drop their objects from the static library.
     foreach(export IN ITEMS rmlkit_mount_open rmlkit_mount_add rmlkit_mount_remove rmlkit_mount_slot rmlkit_paste rmlkit_url_view
-                            rmlkit_dialog_chosen rmlkit_dialog_cancelled rmlkit_dialog_error)
+                            rmlkit_dialog_chosen rmlkit_dialog_cancelled rmlkit_dialog_error rmlkit_file_dropped rmlkit_file_drop_complete)
         target_link_options(RmlKit INTERFACE "-Wl,--undefined=${export}")
     endforeach()
     #! BrowserMountWeb.cpp is a WasmFS backend, which only the own headers of Emscripten declare.
