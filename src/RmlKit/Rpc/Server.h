@@ -62,7 +62,7 @@ public:
     Server(const Server&) = delete;
     Server& operator=(const Server&) = delete;
 
-    //! The handler takes the arguments of the method and returns its response, or a Result with a failure. A first parameter Session& gets the connection, and a first parameter const LoggedIn& lets only users that logged in call it.
+    //! The handler takes the arguments of the method and returns its response, or a Result with a failure. A first parameter Session& gets the connection, a first parameter const LoggedIn& lets only users that logged in call it, and a first parameter const Authorized<Role::Admin>& only users with that role.
     template <const auto& M, typename Handler>
         requires MethodVariable<M>
     void on(Handler handler) {
@@ -116,17 +116,54 @@ private:
         std::unordered_set<Channel> channels;
     };
 
+    template <typename>
+    struct FirstParameter {
+        using Type = void;
+    };
+    template <typename Class, typename Returned, typename First, typename... Rest>
+    struct FirstParameter<Returned (Class::*)(First, Rest...) const> {
+        using Type = std::remove_cvref_t<First>;
+    };
+    template <typename Class, typename Returned, typename First, typename... Rest>
+    struct FirstParameter<Returned (Class::*)(First, Rest...)> {
+        using Type = std::remove_cvref_t<First>;
+    };
+    template <typename Class, typename Returned, typename First, typename... Rest>
+    struct FirstParameter<Returned (Class::*)(First, Rest...) const noexcept> {
+        using Type = std::remove_cvref_t<First>;
+    };
+    template <typename Class, typename Returned, typename First, typename... Rest>
+    struct FirstParameter<Returned (Class::*)(First, Rest...) noexcept> {
+        using Type = std::remove_cvref_t<First>;
+    };
+    //! The Authorized<...> type that a handler takes first, or void.
+    template <typename Handler>
+    static auto callerOf() {
+        if constexpr (requires { &Handler::operator(); })
+            return std::type_identity<typename FirstParameter<decltype(&Handler::operator())>::Type>{};
+        else
+            return std::type_identity<void>{};
+    }
+    template <typename Handler>
+    using CallerOf = typename decltype(callerOf<Handler>())::type;
+
     template <const auto& M, typename Handler, typename... Values>
     static Result<ResponseOf<M>> invoke(Handler& handler, Session& session, Values&... values) {
         if constexpr (std::invocable<Handler&, Session&, Values&&...>)
             return respond<M>(handler, session, std::move(values)...);
-        else if constexpr (std::invocable<Handler&, const LoggedIn&, Values&&...>) {
-            const LoggedIn caller{session.user(), session};
-            if (caller.user.empty())
-                return fail("unauthorized", "Log in first.");
-            return respond<M>(handler, caller, std::move(values)...);
+        else if constexpr (isAuthorized<CallerOf<Handler>>) {
+            const auto caller = authorize<CallerOf<Handler>>(session);
+            if (!caller)
+                return std::unexpected(caller.error());
+            return respond<M>(handler, *caller, std::move(values)...);
+        } else if constexpr (std::invocable<Handler&, const LoggedIn&, Values&&...>) {
+            const auto caller = authorize<LoggedIn>(session);
+            if (!caller)
+                return std::unexpected(caller.error());
+            return respond<M>(handler, *caller, std::move(values)...);
         } else {
-            static_assert(std::invocable<Handler&, Values&&...>, "The handler takes the arguments of the method, after a Session& or a const LoggedIn& if it needs one");
+            static_assert(std::invocable<Handler&, Values&&...>,
+                          "The handler takes the arguments of the method, after a Session&, a const LoggedIn& or a const Authorized<...>& if it needs one");
             return respond<M>(handler, std::move(values)...);
         }
     }

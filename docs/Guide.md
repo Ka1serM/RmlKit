@@ -103,10 +103,19 @@ server.on<addNote>([&](const LoggedIn& caller, const std::string& text) {
     notes[caller.user].push_back(text);
     server.sendTo<notesChanged>(caller.user, notes[caller.user]);
 });
+
+enum class Role : std::uint8_t { User, Admin };
+
+server.on<removeUser>([&](const Authorized<Role::Admin>& caller, const std::string& name) {
+    users.erase(name);
+});
 ```
 
 - A handler whose first parameter is `Session&` gets the connection. A first parameter `const LoggedIn&` lets only a user
-  that logged in call the method; the others get `unauthorized`.
+  that logged in call the method; the others get `unauthorized`. A first parameter `const Authorized<Role::Admin>&`, or
+  `Authorized<Role::Admin, Role::User>` for several roles, lets only users with one of those roles call it.
+- `session.login(user, role)` logs in with a role of the app's own enum, and `session.role<Role>()` reads it back.
+  `session.login(user)` gives the role with the value 0. The token store keeps the role with the token.
 - `session.login(user)` gives the app a new token. The app saves it, in the preferences folder on the desktop and in
   `localStorage` on the web, and sends it again after each connect. `session.logout()` ends this token, and
   `server.logout(user)` ends every token of the user.

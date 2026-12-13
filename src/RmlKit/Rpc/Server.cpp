@@ -78,32 +78,32 @@ bool isWebSocketHandshake(HttpRequest& request) {
 //! Keeps the sessions until the server stops.
 class MemoryTokenStore final : public TokenStore {
 public:
-    void save(const std::string_view key, const std::string_view user, const std::chrono::system_clock::time_point expires) override {
+    void save(const std::string_view key, const TokenOwner& owner, const std::chrono::system_clock::time_point expires) override {
         const auto now = std::chrono::system_clock::now();
         std::erase_if(entries, [now](const auto& entry) {
             return entry.second.expires <= now;
         });
-        entries[std::string(key)] = {std::string(user), expires};
+        entries[std::string(key)] = {owner, expires};
     }
 
-    std::optional<std::string> find(const std::string_view key) override {
+    std::optional<TokenOwner> find(const std::string_view key) override {
         const auto found = entries.find(std::string(key));
         if (found == entries.end() || found->second.expires <= std::chrono::system_clock::now())
             return std::nullopt;
-        return found->second.user;
+        return found->second.owner;
     }
 
     void erase(const std::string_view key) override { entries.erase(std::string(key)); }
 
     void eraseUser(const std::string_view user) override {
         std::erase_if(entries, [user](const auto& entry) {
-            return entry.second.user == user;
+            return entry.second.owner.user == user;
         });
     }
 
 private:
     struct Entry {
-        std::string user;
+        TokenOwner owner;
         std::chrono::system_clock::time_point expires;
     };
     std::unordered_map<std::string, Entry> entries;
@@ -358,7 +358,12 @@ std::string Session::user() const {
     return userId;
 }
 
-void Session::login(std::string user) {
+TokenOwner Session::owner() const {
+    const std::scoped_lock lock(mutex);
+    return {userId, roleValue};
+}
+
+void Session::loginAs(std::string user, const std::int64_t role) {
     std::string token = newToken();
     std::string newKey = tokenKey(token);
     std::string oldKey;
@@ -366,12 +371,13 @@ void Session::login(std::string user) {
         const std::scoped_lock lock(mutex);
         oldKey = std::exchange(key, newKey);
         userId = user;
+        roleValue = role;
     }
     {
         const std::scoped_lock lock(server.handlerMutex);
         if (!oldKey.empty())
             server.options.sessions->erase(oldKey);
-        server.options.sessions->save(newKey, user, std::chrono::system_clock::now() + server.options.sessionLifetime);
+        server.options.sessions->save(newKey, {user, role}, std::chrono::system_clock::now() + server.options.sessionLifetime);
     }
     sendSession({std::move(token), std::move(user)});
 }
@@ -382,6 +388,7 @@ void Session::logout() {
         const std::scoped_lock lock(mutex);
         oldKey = std::exchange(key, {});
         userId.clear();
+        roleValue = 0;
     }
     if (!oldKey.empty()) {
         const std::scoped_lock lock(server.handlerMutex);
@@ -395,13 +402,14 @@ void Session::forget() {
         const std::scoped_lock lock(mutex);
         key.clear();
         userId.clear();
+        roleValue = 0;
     }
     sendSession({});
 }
 
 void Session::resume(const std::string& token) {
     const std::string resumedKey = tokenKey(token);
-    std::optional<std::string> found;
+    std::optional<TokenOwner> found;
     {
         const std::scoped_lock lock(server.handlerMutex);
         found = server.options.sessions->find(resumedKey);
@@ -409,9 +417,10 @@ void Session::resume(const std::string& token) {
     {
         const std::scoped_lock lock(mutex);
         key = found ? resumedKey : std::string();
-        userId = found ? *found : std::string();
+        userId = found ? found->user : std::string();
+        roleValue = found ? found->role : 0;
     }
-    sendSession(found ? SessionInfo{token, *found} : SessionInfo{});
+    sendSession(found ? SessionInfo{token, found->user} : SessionInfo{});
 }
 
 void Session::sendSession(const SessionInfo& info) {
