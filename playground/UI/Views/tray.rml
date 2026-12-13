@@ -1,0 +1,20 @@
+    <div class="view pg-view" id="tray" nav="tray" crumb="System tray">
+        <demo-page title="System tray" text="The app puts its icon in the system tray with Tray, and starts with the system with setAutostart. On the web, neither exists.">
+            <div class="pg-grid">
+                <card title="Tray icon" description="While the icon shows, closing the window hides it in the tray. The menu of the icon shows it again." class="pg-card">
+                    <div class="pg-row"><btn variant="primary" icon="inbox" id="tray-show" data-event-click="trayShow()">{{ tray.shown ? 'Remove the icon' : 'Show the icon' }}</btn></div>
+                    <checkbox data-checked="tray.closeToTray">Close to the tray</checkbox>
+                </card>
+                <card title="Count" description="The icon shows the count in a red circle." class="pg-card">
+                    <p class="stat-value">{{ tray.badge }}</p>
+                    <div class="pg-row">
+                        <btn icon="minus" data-event-click="trayBadge(-1)">Less</btn>
+                        <btn icon="plus" data-event-click="trayBadge(1)">More</btn>
+                    </div>
+                </card>
+                <card title="Start with the system" description="The app starts when the user logs in." class="pg-card">
+                    <div class="pg-row"><btn icon="bell" id="tray-autostart" data-event-click="trayAutostart()">{{ tray.autostart ? 'Turn off' : 'Turn on' }}</btn></div>
+                </card>
+            </div>
+        </demo-page>
+    </div>

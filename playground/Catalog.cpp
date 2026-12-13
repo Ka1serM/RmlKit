@@ -89,6 +89,7 @@ constexpr Entry entries[] = {
     {"Behaviors", "splitter", "Splitter", "columns-2"},
     {"Windows", "windows", "Multiple windows", "app-window"},
     {"Windows", "titlebar", "Title bar buttons", "restore"},
+    {"Windows", "tray", "System tray", "inbox"},
 };
 
 }
