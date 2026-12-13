@@ -4,11 +4,14 @@
 
 #include <ixwebsocket/IXNetSystem.h>
 
+#include "RmlKit/Rpc/SystemTls.h"
+
 namespace RmlKit::Rpc {
 
 Client::Socket::Socket(Client& client, const std::string& url) : client(client) {
     ix::initNetSystem();
     socket.setUrl(url);
+    socket.setTLSOptions(systemTlsOptions());
     socket.setMaxWaitBetweenReconnectionRetries(2000);
     socket.setOnMessageCallback([this](const ix::WebSocketMessagePtr& message) {
         switch (message->type) {
