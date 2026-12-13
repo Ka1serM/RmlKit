@@ -229,6 +229,37 @@ on("add", [this] {
 - An `Action` whose arguments are numbers, bools or strings is also a data event: `data-event-click="change(1)"` runs it.
 - The client keeps the requests until the connection opens, and connects again when the server restarts.
 
+## Blobs
+
+A blob is a file that goes over the same WebSocket in chunks of 256 KiB. The app picks its key, for example the BLAKE2b hash of the content.
+
+```cpp
+BlobServer blobs(server, {
+    .upload = [&](Session& session, const std::string& key, std::int64_t size) -> Result<std::filesystem::path> {
+        return partsFolder / key;
+    },
+    .commit = [&](Session& session, const std::string& key, const std::filesystem::path& file) -> Result<void> {
+        return checkAndMove(file, blobFolder / key);
+    },
+    .download = [&](Session& session, const std::string& key) -> Result<std::filesystem::path> {
+        return blobFolder / key;
+    },
+});
+```
+
+```cpp
+BlobUpload upload{client, key, "/mnt/files/0/scene.blend", [](Result<void> result) { ... }, [](std::int64_t sent, std::int64_t size) { ... }};
+BlobDownload download{client, key, cacheFolder / key, [](Result<void> result) { ... }};
+```
+
+- `upload` and `download` allow or refuse each transfer with a failure, and give the file. They run as handlers; `commit`
+  runs on a worker thread once the file holds every byte, and checks and moves it.
+- The partial file stays after a lost connection. The transfer then asks the server for the size of the file and goes on
+  from there; a download goes on from the size of its own file. `done` runs once.
+- A transfer keeps 8 chunks in flight, so it queues at most 2 MiB; keep `maxMessageSize` above 256 KiB and `maxQueuedBytes`
+  above 2 MiB for each transfer of a connection. Neither side holds more than these chunks in memory.
+- On the web, upload a file that the user picked: the browser mount reads it in chunks.
+
 ## From React, Svelte and Solid
 
 | React | Svelte | Solid | RmlKit |
