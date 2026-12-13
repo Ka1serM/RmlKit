@@ -51,8 +51,6 @@ public:
         if (!manager)
             fatal("The Wayland compositor has no wl_data_device_manager version 3, so the app cannot drag a link.");
         wl_seat_add_listener(seat, &seatListener, this);
-        device = wl_data_device_manager_get_data_device(manager, seat);
-        wl_data_device_add_listener(device, &deviceListener, this);
         wl_display_roundtrip_queue(display, queue);
         stopEvent = eventfd(0, EFD_CLOEXEC);
         if (stopEvent < 0)
@@ -68,7 +66,8 @@ public:
         close(stopEvent);
         if (source)
             wl_data_source_destroy(source);
-        wl_data_device_release(device);
+        if (device)
+            wl_data_device_release(device);
         if (pointer)
             wl_pointer_release(pointer);
         wl_seat_release(seat);
@@ -89,6 +88,11 @@ public:
         if (source)
             wl_data_source_destroy(source);
         this->link = std::move(link);
+        //! Mutter sends the clipboard only to the newest data device of a client, so this one exists only during a drag.
+        if (!device) {
+            device = wl_data_device_manager_get_data_device(manager, seat);
+            wl_data_device_add_listener(device, &deviceListener, this);
+        }
         source = wl_data_device_manager_create_data_source(manager);
         wl_data_source_add_listener(source, &sourceListener, this);
         wl_data_source_offer(source, "text/plain;charset=utf-8");
@@ -145,6 +149,8 @@ private:
             return;
         wl_data_source_destroy(source);
         source = nullptr;
+        wl_data_device_release(device);
+        device = nullptr;
     }
 
     static WaylandDragSource& self(void* data) { return *static_cast<WaylandDragSource*>(data); }
