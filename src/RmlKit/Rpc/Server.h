@@ -56,6 +56,8 @@ struct ServerOptions {
     //! The sessions that are logged in; without a store, the server keeps them in memory until it stops.
     std::shared_ptr<TokenStore> sessions;
     std::chrono::seconds sessionLifetime = std::chrono::days(30);
+    //! The header in which a proxy in front of the server gives the address of the app, for example "CF-Connecting-IP".
+    std::string addressHeader;
 };
 
 //! The event loops read and write in parallel, but the handlers run one at a time, as in Node.js.
@@ -95,6 +97,19 @@ public:
             return session.user() == user;
         });
     }
+
+    //! Sends the event to each connection where the filter accepts the session.
+    template <const auto& E>
+        requires EventVariable<E>
+    void sendIf(std::function<bool(const Session&)> filter, const PayloadOf<E>& payload) {
+        sendWhere(encodeMessage({.kind = Kind::Event, .id = eventId<E>}, payload), std::move(filter));
+    }
+
+    //! Runs the action at each interval while the server runs, one at a time with the handlers, so it may use what the handlers use.
+    void every(std::chrono::milliseconds interval, std::function<void()> action);
+
+    //! Any thread can post an action, which a worker thread runs soon, one at a time with the handlers, so it may use what the handlers use.
+    void post(std::move_only_function<void()> action);
 
     //! Logs the user out on every connection and erases the user's tokens, for example after a new password.
     void logout(const std::string& user);
@@ -220,7 +235,16 @@ private:
     Group& currentGroup();
 
     ServerOptions options;
+    struct Timer {
+        std::chrono::milliseconds interval;
+        std::function<void()> action;
+        std::chrono::steady_clock::time_point due;
+    };
+
+    void runTimers();
+
     std::unordered_map<std::uint64_t, Route> methods;
+    std::vector<Timer> timers;
     //! Session::login calls the token store from inside a handler, which already holds the lock.
     std::recursive_mutex handlerMutex;
     std::mutex groupMutex;

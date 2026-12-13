@@ -151,14 +151,17 @@ Server::Server(ServerOptions options)
     };
     socket->registerHttpService(handshake.get());
     service->setPingInterval(pingInterval);
-    service->onopen = [this](const Channel& channel, const HttpRequestPtr&) {
+    service->onopen = [this](const Channel& channel, const HttpRequestPtr& request) {
         hio_t* const io = channel->io();
         //! Without TCP_NODELAY, an event waits up to 40 ms for the ACK of the previous one, because a client does not answer events.
         tcp_nodelay(channel->fd(), 1);
         hio_set_max_write_bufsize(io, static_cast<std::uint32_t>(std::min<std::size_t>(this->options.maxQueuedBytes, UINT32_MAX)));
         inboxes[io] = {.read = hio_getcb_read(io), .received = 0, .limit = this->options.maxMessageSize + frameAllowance};
         hio_setcb_read(io, countRead);
-        channel->setContextPtr(std::make_shared<Session>(*this, channel));
+        std::string address = this->options.addressHeader.empty() ? std::string() : request->GetHeader(this->options.addressHeader.c_str());
+        if (address.empty())
+            address = request->client_addr.ip;
+        channel->setContextPtr(std::make_shared<Session>(*this, channel, std::move(address)));
         currentGroup().channels.insert(channel);
     };
     service->onclose = [this](const Channel& channel) {
@@ -187,6 +190,9 @@ int Server::run() {
         return 1;
     }
     startWorkers();
+    std::jthread timerThread([this] {
+        runTimers();
+    });
     std::printf("The server listens on ws://%s:%d with %d threads\n", options.host.c_str(), options.port, threads);
     std::fflush(stdout);
     std::unique_lock lock(stopMutex);
@@ -197,6 +203,37 @@ int Server::run() {
     socket->stop();
     stopWorkers();
     return 0;
+}
+
+void Server::every(const std::chrono::milliseconds interval, std::function<void()> action) {
+    timers.push_back({.interval = interval, .action = std::move(action), .due = std::chrono::steady_clock::now() + interval});
+}
+
+void Server::runTimers() {
+    if (timers.empty())
+        return;
+    std::unique_lock lock(stopMutex);
+    while (true) {
+        const auto next = std::ranges::min_element(timers, {}, &Timer::due);
+        if (stopped.wait_until(lock, next->due, [this] {
+                return stopping;
+            }))
+            return;
+        lock.unlock();
+        {
+            const std::scoped_lock handlers(handlerMutex);
+            next->action();
+        }
+        next->due += next->interval;
+        lock.lock();
+    }
+}
+
+void Server::post(std::move_only_function<void()> action) {
+    postWork([this, action = std::move(action)] mutable {
+        const std::scoped_lock lock(handlerMutex);
+        action();
+    });
 }
 
 void Server::onDownload(std::string prefix, DownloadHandler handler) {
@@ -375,7 +412,12 @@ TokenOwner Session::owner() const {
     return {userId, roleValue};
 }
 
-void Session::loginAs(std::string user, const std::int64_t role) {
+std::optional<std::int64_t> Session::subject() const {
+    const std::scoped_lock lock(mutex);
+    return subjectValue;
+}
+
+void Session::loginAs(std::string user, const std::int64_t role, const std::optional<std::int64_t> subject) {
     std::string token = newToken();
     std::string newKey = tokenKey(token);
     std::string oldKey;
@@ -384,6 +426,7 @@ void Session::loginAs(std::string user, const std::int64_t role) {
         oldKey = std::exchange(key, newKey);
         userId = user;
         roleValue = role;
+        subjectValue = subject;
     }
     {
         const std::scoped_lock lock(server.handlerMutex);
@@ -401,6 +444,7 @@ void Session::logout() {
         oldKey = std::exchange(key, {});
         userId.clear();
         roleValue = 0;
+        subjectValue.reset();
     }
     if (!oldKey.empty()) {
         const std::scoped_lock lock(server.handlerMutex);
@@ -415,6 +459,7 @@ void Session::forget() {
         key.clear();
         userId.clear();
         roleValue = 0;
+        subjectValue.reset();
     }
     sendSession({});
 }
@@ -431,6 +476,7 @@ void Session::resume(const std::string& token) {
         key = found ? resumedKey : std::string();
         userId = found ? found->user : std::string();
         roleValue = found ? found->role : 0;
+        subjectValue.reset();
     }
     sendSession(found ? SessionInfo{token, found->user} : SessionInfo{});
 }

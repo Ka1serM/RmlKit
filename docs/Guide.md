@@ -139,7 +139,14 @@ server.on<removeUser>([&](const Authorized<Role::Admin>& caller, const std::stri
   `server.logout(user)` ends every token of the user.
 - `hashPassword` makes an Argon2id hash, and `checkPassword` checks a password against it. Both take about 50 ms, so call
   them in an `onWorker` handler, which runs on a worker thread next to the other handlers and locks what it shares.
+- `session.address()` gives the address of the app. Behind a proxy, set `ServerOptions::addressHeader` to the header with the
+  address of the app, for example `CF-Connecting-IP`.
 - `server.sendTo<event>(user, payload)` sends to each connection of the user, and `session.send<event>(payload)` to one connection.
+  `server.sendIf<event>(filter, payload)` sends to each connection whose session the filter accepts.
+- `session.login(user, role, subject)` also keeps the id of what logged in, such as a device, for this connection only;
+  `session.subject()` reads it back.
+- `server.every(interval, action)` runs the action at each interval, and `server.post(action)` runs it once soon, from any
+  thread. Both run one at a time with the handlers.
 - The server keeps the tokens in memory. Give `ServerOptions::sessions` a `TokenStore` on a database, so the tokens stay
   after a restart. The store gets a hash of each token, never the token.
 - Passwords and tokens use Monocypher.

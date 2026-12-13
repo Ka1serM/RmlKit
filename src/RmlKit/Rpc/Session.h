@@ -29,7 +29,7 @@ struct TokenOwner {
     std::int64_t role = 0;
 };
 
-//! Keeps the sessions that are logged in. The server calls it one call at a time, as it calls the handlers; give the server a store on a database, so the sessions outlive a restart.
+//! Keeps the logged-in sessions; the server calls it one call at a time. A store on a database keeps the sessions after a restart.
 class TokenStore {
 public:
     virtual ~TokenStore() = default;
@@ -44,21 +44,33 @@ public:
 //! One connection of an app. A handler takes it as its first parameter: [&](Session& session, ...).
 class Session final {
 public:
-    Session(Server& server, std::weak_ptr<hv::WebSocketChannel> channel) : server(server), channel(std::move(channel)) {}
+    Session(Server& server, std::weak_ptr<hv::WebSocketChannel> channel, std::string address = {})
+        : server(server), channel(std::move(channel)), clientAddress(std::move(address)) {}
+
+    //! The address of the app: the ServerOptions::addressHeader of its request, or the address of the peer when the request has no such header.
+    const std::string& address() const { return clientAddress; }
 
     //! The user that logged in on this connection, or an empty string.
     std::string user() const;
     bool loggedIn() const { return !user().empty(); }
     //! Gives the app a new token for the user, which the app saves and sends again after each connect. The role is 0.
-    void login(std::string user) { loginAs(std::move(user), 0); }
+    void login(std::string user) { loginAs(std::move(user), 0, std::nullopt); }
     //! Logs the user in with a role of the app's enum; the token store keeps the role with the token.
     template <typename Role>
         requires std::is_enum_v<Role>
     void login(std::string user, const Role role) {
-        loginAs(std::move(user), static_cast<std::int64_t>(std::to_underlying(role)));
+        loginAs(std::move(user), static_cast<std::int64_t>(std::to_underlying(role)), std::nullopt);
+    }
+    //! As login with a role, and keeps an id such as a device for this connection only: a resumed session has no subject.
+    template <typename Role>
+        requires std::is_enum_v<Role>
+    void login(std::string user, const Role role, const std::int64_t subject) {
+        loginAs(std::move(user), static_cast<std::int64_t>(std::to_underlying(role)), subject);
     }
     //! The user and the role together, so a check never sees one without the other.
     TokenOwner owner() const;
+    //! The subject of the login on this connection, or nothing.
+    std::optional<std::int64_t> subject() const;
     //! The role of the user that logged in, as the app's enum.
     template <typename Role>
         requires std::is_enum_v<Role>
@@ -79,16 +91,18 @@ private:
 
     void sendBytes(const std::vector<std::byte>& bytes);
     void sendSession(const SessionInfo& info);
-    void loginAs(std::string user, std::int64_t role);
+    void loginAs(std::string user, std::int64_t role, std::optional<std::int64_t> subject);
     void resume(const std::string& token);
     //! Logs the connection out without the store, after the server erased the user's tokens.
     void forget();
 
     Server& server;
     std::weak_ptr<hv::WebSocketChannel> channel;
+    const std::string clientAddress;
     mutable std::mutex mutex;
     std::string userId;
     std::int64_t roleValue = 0;
+    std::optional<std::int64_t> subjectValue;
     std::string key;
 };
 
@@ -98,7 +112,7 @@ struct LoggedIn {
     Session& session;
 };
 
-//! A handler that takes it as its first parameter runs only for a user that logged in with one of the roles: [&](const Authorized<Role::Admin>& caller, ...). Others get the failure "unauthorized".
+//! A handler with it as first parameter runs only for one of the roles: [&](const Authorized<Role::Admin>& caller, ...). Others get "unauthorized".
 template <auto First, decltype(First)... Others>
     requires std::is_enum_v<decltype(First)>
 struct Authorized {
