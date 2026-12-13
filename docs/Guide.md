@@ -83,6 +83,24 @@ A browser page connects only when its origin is in `origins`, so other websites 
 The desktop app connects without this list. The server listens on 127.0.0.1; for a server that other computers use, add TLS and
 a login, and check every request in its handler: any program can send any request.
 
+The same port serves HTTP `GET` and `HEAD` next to the WebSocket:
+
+```cpp
+Server server({.webFolder = "/srv/app/web"});
+
+server.onDownload("/files/", [&](std::string_view token) -> Result<Download> {
+    if (!valid(token))
+        return fail("expired", "The link expired.");
+    return Download{.file = pathOf(token), .fileName = "output.zip"};
+});
+```
+
+- `webFolder` serves its files for every path that no download takes, `index.html` for a folder. When the browser accepts
+  Brotli and `app.wasm.br` is next to `app.wasm`, the server sends the `.br` file. Every file has
+  `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, so the page can use threads.
+- `onDownload` gives the handler the rest of the path. It runs one at a time with the other handlers. A failure answers 403
+  with its message. The server streams the file from the disk in chunks, with `Range` and `Content-Disposition: attachment`.
+
 ## Login
 
 ```cpp

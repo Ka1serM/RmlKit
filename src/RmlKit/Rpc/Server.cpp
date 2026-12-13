@@ -1,7 +1,5 @@
 #include "RmlKit/Rpc/Server.h"
 
-#include "RmlKit/Rpc/Password.h"
-
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -16,6 +14,8 @@
 #include <hv/HttpService.h>
 #include <hv/WebSocketServer.h>
 #include <hv/hlog.h>
+
+#include "RmlKit/Rpc/Password.h"
 
 #if defined(__linux__)
 #include <sys/resource.h>
@@ -127,7 +127,7 @@ void raiseOpenFileLimit() {
 
 Server::Server(ServerOptions options)
     : options(std::move(options)), handshake(std::make_unique<hv::HttpService>()), service(std::make_unique<hv::WebSocketService>()),
-      socket(std::make_unique<hv::WebSocketServer>(service.get())) {
+      socket(std::make_unique<hv::WebSocketServer>(service.get())), http(std::make_unique<HttpRoutes>(this->options.webFolder, handlerMutex)) {
     if (!this->options.sessions)
         this->options.sessions = std::make_shared<MemoryTokenStore>();
     //! The default HTTP service serves the files in /var/www/html and writes an access log.
@@ -136,6 +136,8 @@ Server::Server(ServerOptions options)
     handshake->enable_access_log = 0;
     handshake->keepalive_timeout = handshakeTimeout;
     handshake->headerHandler = http_sync_handler([this](HttpRequest* request, HttpResponse*) {
+        if (!request->IsUpgrade())
+            return http->admit(*request);
         if (!isWebSocketHandshake(*request))
             return static_cast<int>(HTTP_STATUS_BAD_REQUEST);
         const std::string origin = request->GetHeader("Origin");
@@ -144,6 +146,9 @@ Server::Server(ServerOptions options)
         std::fprintf(stderr, "The server refuses a page from %s. Add the origin to ServerOptions::origins.\n", origin.c_str());
         return static_cast<int>(HTTP_STATUS_FORBIDDEN);
     });
+    handshake->processor = [this](const HttpContextPtr& context) {
+        return http->handle(context);
+    };
     socket->registerHttpService(handshake.get());
     service->setPingInterval(pingInterval);
     service->onopen = [this](const Channel& channel, const HttpRequestPtr&) {
@@ -185,11 +190,17 @@ int Server::run() {
     std::printf("The server listens on ws://%s:%d with %d threads\n", options.host.c_str(), options.port, threads);
     std::fflush(stdout);
     std::unique_lock lock(stopMutex);
-    stopped.wait(lock, [this] { return stopping; });
+    stopped.wait(lock, [this] {
+        return stopping;
+    });
     lock.unlock();
     socket->stop();
     stopWorkers();
     return 0;
+}
+
+void Server::onDownload(std::string prefix, DownloadHandler handler) {
+    http->addDownload(std::move(prefix), std::move(handler));
 }
 
 void Server::stop() {
@@ -290,8 +301,9 @@ void Server::receive(const Channel& channel, const std::string& message) {
     }
     const auto method = methods.find(decoded->header.id);
     if (method == methods.end()) {
-        sendBytesTo(*channel, encodeFailure(decoded->header.call,
-                                     {"unknown-method", "The server has no handler for this request. The app and the server may use different contracts."}));
+        sendBytesTo(*channel,
+                    encodeFailure(decoded->header.call,
+                                  {"unknown-method", "The server has no handler for this request. The app and the server may use different contracts."}));
         return;
     }
     Route& route = method->second;

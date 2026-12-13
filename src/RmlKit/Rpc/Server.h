@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <deque>
 #include <expected>
+#include <filesystem>
 #include <format>
 #include <functional>
 #include <memory>
@@ -23,6 +24,7 @@
 
 #include "RmlKit/Core/Error.h"
 #include "RmlKit/Core/StdGaps.h"
+#include "RmlKit/Rpc/Http.h"
 #include "RmlKit/Rpc/Protocol.h"
 #include "RmlKit/Rpc/Session.h"
 
@@ -41,6 +43,8 @@ struct ServerOptions {
     int port = 9080;
     //! A browser page connects only from these origins, for example "http://127.0.0.1:8080". An app that is not a browser connects from any origin.
     std::vector<std::string> origins;
+    //! The server serves the files of this folder over HTTP for every path that is not a download, a ".br" file when the browser accepts it. Empty: no files.
+    std::filesystem::path webFolder;
     //! Each thread runs an event loop for its connections; 0 starts one thread for each core.
     int threads = 0;
     //! The threads of the worker handlers, which run next to the other handlers.
@@ -62,7 +66,7 @@ public:
     Server(const Server&) = delete;
     Server& operator=(const Server&) = delete;
 
-    //! The handler takes the arguments of the method and returns its response, or a Result with a failure. A first parameter Session& gets the connection, a first parameter const LoggedIn& lets only users that logged in call it, and a first parameter const Authorized<Role::Admin>& only users with that role.
+    //! The handler returns the response or a failure. A first parameter Session&, const LoggedIn& or const Authorized<Role::Admin>& guards it.
     template <const auto& M, typename Handler>
         requires MethodVariable<M>
     void on(Handler handler) {
@@ -94,6 +98,9 @@ public:
 
     //! Logs the user out on every connection and erases the user's tokens, for example after a new password.
     void logout(const std::string& user);
+
+    //! Serves "GET <prefix><rest>" with the file that the handler gives for rest, with Range support. The handler runs one at a time with the other handlers.
+    void onDownload(std::string prefix, DownloadHandler handler);
 
     //! Serves until stop(), and returns the exit code of the program: 1 when the server cannot listen.
     int run();
@@ -229,6 +236,7 @@ private:
     std::unique_ptr<hv::HttpService> handshake;
     std::unique_ptr<hv::WebSocketService> service;
     std::unique_ptr<hv::WebSocketServer> socket;
+    std::unique_ptr<HttpRoutes> http;
 };
 
 }
