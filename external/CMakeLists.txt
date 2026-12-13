@@ -11,8 +11,9 @@ set(submodules freetype harfbuzz lunasvg oneTBB RmlUi SDL)
 if(NOT PLATFORM_WEB)
     list(APPEND submodules IXWebSocket mbedtls)
 endif()
+list(APPEND submodules Monocypher)
 if(NOT PLATFORM_WEB)
-    list(APPEND submodules libhv Monocypher)
+    list(APPEND submodules libhv)
 endif()
 if(NOT TARGET NoorRHI::NoorRHI)
     list(APPEND submodules NoorRHI)
@@ -155,12 +156,10 @@ if(NOT PLATFORM_WEB)
     add_libhv()
 endif()
 
-#! The server hashes passwords with the Argon2id of Monocypher: two files with no build system of their own.
-if(NOT PLATFORM_WEB)
-    add_library(monocypher STATIC "${CMAKE_CURRENT_SOURCE_DIR}/Monocypher/src/monocypher.c")
-    target_include_directories(monocypher SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Monocypher/src")
-    target_compile_options(monocypher PRIVATE ${no_warnings})
-endif()
+#! Monocypher is two files with no build system of their own.
+add_library(monocypher STATIC "${CMAKE_CURRENT_SOURCE_DIR}/Monocypher/src/monocypher.c")
+target_include_directories(monocypher SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Monocypher/src")
+target_compile_options(monocypher PRIVATE ${no_warnings})
 
 if(RMLKIT_VIDEO)
     #! FFmpeg builds with its own configure and make, as FFmpeg documents it; on a Windows host, MSYS2 runs them.
