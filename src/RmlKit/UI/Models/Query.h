@@ -109,8 +109,13 @@ public:
     }
 
 private:
+    //! New arguments drop the data of the old ones, so a view never shows the answer for another key.
     void rerun() override {
         arguments = tracked(makeArguments);
+        if (view.ready || !view.error.empty()) {
+            view = QueryView<Response>{};
+            changed();
+        }
         send(arguments);
     }
 

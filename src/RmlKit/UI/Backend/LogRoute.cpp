@@ -45,6 +45,17 @@ ReportLevel reportLevel(const int ffmpegLevel) {
 
 }
 
+//! A click into a field can come before the window has the keyboard focus, as on the web; a single window then takes the text input.
+SDL_Window* LogSystemInterface::keyboardWindow() {
+    if (SDL_Window* focused = SDL_GetKeyboardFocus())
+        return focused;
+    int count = 0;
+    SDL_Window** windows = SDL_GetWindows(&count);
+    SDL_Window* only = windows && count == 1 ? windows[0] : nullptr;
+    SDL_free(windows);
+    return only;
+}
+
 void LogSystemInterface::SetMouseCursor(const Rml::String& cursorName) {
     if (cursorName == "ew-resize")
         return static_cast<void>(SDL_SetCursor(horizontalResize.get()));
@@ -54,7 +65,7 @@ void LogSystemInterface::SetMouseCursor(const Rml::String& cursorName) {
 }
 
 void LogSystemInterface::ActivateKeyboard(const Rml::Vector2f caretPosition, const float lineHeight) {
-    SDL_Window* focused = SDL_GetKeyboardFocus();
+    SDL_Window* focused = keyboardWindow();
     if (!focused)
         return;
     const SDL_Rect area{static_cast<int>(caretPosition.x), static_cast<int>(caretPosition.y), 1, static_cast<int>(lineHeight)};
@@ -63,7 +74,7 @@ void LogSystemInterface::ActivateKeyboard(const Rml::Vector2f caretPosition, con
 }
 
 void LogSystemInterface::DeactivateKeyboard() {
-    if (SDL_Window* focused = SDL_GetKeyboardFocus())
+    if (SDL_Window* focused = keyboardWindow())
         SDL_StopTextInput(focused);
 }
 
