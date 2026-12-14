@@ -21,14 +21,14 @@ void Application::Sdl::setPlatformHints() {
 }
 
 //! On Wayland, SDL acks a configure only after its size event, so a draw in a watch commits the new size before the ack.
-void Application::watchResize() {
+void Application::startPlatform() {
 #if PLATFORM_WINDOWS
     if (!SDL_AddEventWatch(watchEvent, this))
         fatal(std::format("SDL_AddEventWatch failed: {}", SDL_GetError()));
 #endif
 }
 
-void Application::unwatchResize() {
+void Application::stopPlatform() {
 #if PLATFORM_WINDOWS
     SDL_RemoveEventWatch(watchEvent, this);
 #endif

@@ -42,7 +42,7 @@ Application::Application(const AppIdentity& identity, const WindowOptions& optio
     wakeEvent = SDL_RegisterEvents(1);
     if (wakeEvent == 0)
         fatal(std::format("SDL_RegisterEvents failed: {}", SDL_GetError()));
-    watchResize();
+    startPlatform();
     if (!identity.server.empty()) {
         server = std::make_unique<Rpc::Client>(identity.server, identity.id);
         showSession();
@@ -64,7 +64,7 @@ void Application::showSession() {
 Application::~Application() {
     if (wakeTimer)
         SDL_RemoveTimer(wakeTimer);
-    unwatchResize();
+    stopPlatform();
 }
 
 void Application::removeClosedWindows() {

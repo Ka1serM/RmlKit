@@ -3,6 +3,9 @@
 #include <atomic>
 #include <string>
 
+#if PLATFORM_WEB
+#include <emscripten/emscripten.h>
+#endif
 #if RMLKIT_VIDEO
 extern "C" {
 #include <libavutil/log.h>
@@ -71,11 +74,17 @@ void LogSystemInterface::ActivateKeyboard(const Rml::Vector2f caretPosition, con
     const SDL_Rect area{static_cast<int>(caretPosition.x), static_cast<int>(caretPosition.y), 1, static_cast<int>(lineHeight)};
     SDL_SetTextInputArea(focused, &area, 0);
     SDL_StartTextInput(focused);
+#if PLATFORM_WEB
+    EM_ASM({ if (Module.rmlkitKeyboardShown) Module.rmlkitKeyboardShown(); });
+#endif
 }
 
 void LogSystemInterface::DeactivateKeyboard() {
     if (SDL_Window* focused = keyboardWindow())
         SDL_StopTextInput(focused);
+#if PLATFORM_WEB
+    EM_ASM({ if (Module.rmlkitKeyboardHidden) Module.rmlkitKeyboardHidden(); });
+#endif
 }
 
 bool LogSystemInterface::LogMessage(const Rml::Log::Type type, const Rml::String& message) {

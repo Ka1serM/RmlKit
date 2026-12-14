@@ -71,6 +71,13 @@ public:
     void handle(const SDL_Event& event);
     bool iterate();
     void stopJobs() { dispatcher.stopJobs(); }
+#if PLATFORM_WEB
+    //! web/shell.html asks this inside a touch, as a phone opens its keyboard only for a focus that the touch itself makes. It returns 0 for no text field at the point in CSS pixels, else 1 for text, 2 for a password, 3 for several lines and 4 for a number.
+    int touchTextField(Rml::Vector2f point);
+    //! The text and the keys of the phone keyboard go to the window of the touched field.
+    void typeText(const char* text);
+    void typeKey(std::string_view hotkey);
+#endif
 
 protected:
     Model& getModel() { return view.getModel(); }
@@ -140,8 +147,8 @@ private:
     double nextFrameDelay() const;
     void flushMotion();
     void dispatch(SDL_Event& event);
-    void watchResize();
-    void unwatchResize();
+    void startPlatform();
+    void stopPlatform();
     void scheduleNextFrame();
     void scheduleWake(double seconds);
     void draw();

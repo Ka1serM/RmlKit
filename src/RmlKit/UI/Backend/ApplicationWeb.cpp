@@ -5,11 +5,38 @@
 #include <memory>
 #include <vector>
 
+#include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/Element.h>
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>
+#include <emscripten/emscripten.h>
+
+#include "RmlKit/UI/Backend/Hotkeys.h"
 
 namespace RmlKit::UI {
 
 namespace {
+
+//! The exports for web/shell.html reach the app through this; a page runs one app.
+Application* webApplication = nullptr;
+
+int textFieldKind(const Rml::Element& field) {
+    if (field.HasAttribute("disabled") || field.HasAttribute("readonly"))
+        return 0;
+    if (field.GetTagName() == "textarea")
+        return 3;
+    const Rml::String type = field.GetAttribute<Rml::String>("type", "text");
+    if (type == "password")
+        return 2;
+    return type == "number" ? 4 : 1;
+}
+
+//! A key or a text from outside SDL needs a frame, and an SDL event wakes the loop for it.
+void wakeLoop() {
+    SDL_Event event{};
+    event.type = SDL_EVENT_USER;
+    SDL_PushEvent(&event);
+}
 
 Rml::Vector2f pointerPosition(const SDL_Event& event) {
     switch (event.type) {
@@ -46,9 +73,46 @@ void Application::Sdl::setPlatformHints() {
     SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas");
 }
 
-void Application::watchResize() {}
+void Application::startPlatform() {
+    webApplication = this;
+}
 
-void Application::unwatchResize() {}
+void Application::stopPlatform() {
+    webApplication = nullptr;
+}
+
+int Application::touchTextField(const Rml::Vector2f point) {
+    Rml::Vector2f pixel = point * SDL_GetWindowPixelDensity(window.getNative());
+    SecondaryWindow* overlay = overlayAt(pixel);
+    Rml::Context& context = overlay ? overlay->getContext() : getContext();
+    if (overlay)
+        pixel -= Rml::Vector2f(overlay->getArea().Position());
+    for (const Rml::Element* element = context.GetElementAtPoint(pixel); element; element = element->GetParentNode())
+        if (isTextField(element)) {
+            keyWindow = overlay;
+            return textFieldKind(*element);
+        }
+    return 0;
+}
+
+void Application::typeText(const char* text) {
+    Rml::Context& context = keyWindow ? keyWindow->getContext() : getContext();
+    context.ProcessTextInput(text);
+    wakeLoop();
+}
+
+void Application::typeKey(const std::string_view hotkey) {
+    const std::optional<Hotkey> pressed = parseHotkey(hotkey);
+    if (!pressed)
+        return;
+    Rml::Context& context = keyWindow ? keyWindow->getContext() : getContext();
+    context.ProcessKeyDown(pressed->key, pressed->modifiers);
+    //! The RmlUi backend for SDL also types Enter as a line break, which ends a single-line field with a change event.
+    if (pressed->key == Rml::Input::KI_RETURN)
+        context.ProcessTextInput('\n');
+    context.ProcessKeyUp(pressed->key, pressed->modifiers);
+    wakeLoop();
+}
 
 void Application::scheduleNextFrame() {}
 
@@ -149,4 +213,18 @@ void Application::draw() {
     view.recordFrame();
 }
 
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE int rmlkit_touch_text_field(const float x, const float y) {
+    return RmlKit::UI::webApplication ? RmlKit::UI::webApplication->touchTextField({x, y}) : 0;
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void rmlkit_keyboard_text(const char* text) {
+    if (RmlKit::UI::webApplication && *text != '\0')
+        RmlKit::UI::webApplication->typeText(text);
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void rmlkit_keyboard_key(const char* hotkey) {
+    if (RmlKit::UI::webApplication)
+        RmlKit::UI::webApplication->typeKey(hotkey);
 }

@@ -30,6 +30,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 #loader.error #status { color: #ff4655; }
 html.cached #loader:not(.error) > * { visibility: hidden; }
 #link-drag { position: fixed; cursor: grab; }
+#keyboard { position: fixed; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; caret-color: transparent; pointer-events: none; }
 </style>
 <script>
 //! Asking for an adapter starts the browser's GPU process while the build downloads, so the app's own request later returns at once.
@@ -47,6 +48,8 @@ if (pageColours) setPageColours(pageColours.background, pageColours.text);
 <body>
 <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
 <a id="link-drag" draggable="true" hidden></a>
+<!--! A phone opens its keyboard only for a page field, so a touch on a text field of the app focuses this one and sends its text to the app. -->
+<input id="keyboard" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 <div id="loader">
     <h1>@RMLKIT_TITLE@</h1>
     <div id="track"><div id="bar"></div></div>
@@ -238,6 +241,84 @@ Module.rmlkitHideLinkDrag = () => { linkDrag.hidden = true; };
 linkDrag.addEventListener('mouseleave', () => { linkDrag.hidden = true; });
 linkDrag.addEventListener('dragend', () => { linkDrag.hidden = true; });
 linkDrag.addEventListener('click', event => event.preventDefault());
+const keyboard = document.getElementById('keyboard');
+const keyboardKeys = {Enter: 'Enter', Tab: 'Tab', Escape: 'Escape', Delete: 'Delete', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown',
+    ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down'};
+let keyboardText = '';
+let keyboardHide = null;
+let touchStart = null;
+function sendKeyboardKey(name, event) {
+    const modifiers = (event && event.ctrlKey ? 'Ctrl+' : '') + (event && event.metaKey ? 'Meta+' : '') + (event && event.altKey ? 'Alt+' : '') + (event && event.shiftKey ? 'Shift+' : '');
+    Module.ccall('rmlkit_keyboard_key', null, ['string'], [modifiers + name]);
+}
+//! The page field holds what the phone typed since the last touch; the app gets the change, so word suggestions and corrections replace their text there too.
+function sendKeyboardChange() {
+    const value = keyboard.value;
+    let same = 0;
+    while (same < value.length && same < keyboardText.length && value[same] === keyboardText[same]) same++;
+    if (same > 0 && value.charCodeAt(same - 1) >= 0xD800 && value.charCodeAt(same - 1) < 0xDC00) same--;
+    for (let removed = [...keyboardText.slice(same)].length; removed > 0; removed--) sendKeyboardKey('Backspace');
+    if (same < value.length) Module.ccall('rmlkit_keyboard_text', null, ['string'], [value.slice(same)]);
+    keyboardText = value;
+}
+function clearKeyboard() {
+    keyboard.value = '';
+    keyboardText = '';
+}
+Module.canvas.addEventListener('touchstart', event => {
+    touchStart = event.touches.length === 1 ? {x: event.touches[0].clientX, y: event.touches[0].clientY} : null;
+}, {passive: true});
+Module.canvas.addEventListener('touchend', event => {
+    const touch = event.changedTouches[0];
+    if (touchStart === null || event.changedTouches.length !== 1) return;
+    if (Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) > 10) return;
+    const box = Module.canvas.getBoundingClientRect();
+    let kind = 0;
+    //! The wasm exports exist only after the download, and the app answers 0 until it runs.
+    try { kind = Module.ccall('rmlkit_touch_text_field', 'number', ['number', 'number'], [touch.clientX - box.left, touch.clientY - box.top]); } catch { return; }
+    if (kind === 0) {
+        if (document.activeElement === keyboard) Module.canvas.focus({preventScroll: true});
+        return;
+    }
+    clearKeyboard();
+    keyboard.type = kind === 2 ? 'password' : 'text';
+    keyboard.inputMode = kind === 4 ? 'decimal' : 'text';
+    keyboard.enterKeyHint = kind === 3 ? 'enter' : 'go';
+    //! The browser moves the page so that the focused field shows above the keyboard, so the field sits where the touch was.
+    Object.assign(keyboard.style, {left: `${touch.clientX}px`, top: `${touch.clientY}px`});
+    keyboard.focus({preventScroll: true});
+    //! The browser's mouse events after a touch would focus the canvas again, and SDL reads the pointer events, which come before.
+    event.preventDefault();
+});
+keyboard.addEventListener('input', sendKeyboardChange);
+keyboard.addEventListener('keydown', event => {
+    if (event.isComposing || event.keyCode === 229) return;
+    const command = event.ctrlKey || event.metaKey;
+    if (event.key === 'Backspace' && keyboard.value === '') {
+        event.preventDefault();
+        sendKeyboardKey('Backspace', event);
+    } else if (event.key in keyboardKeys) {
+        event.preventDefault();
+        if (event.key !== 'Enter') clearKeyboard();
+        sendKeyboardKey(keyboardKeys[event.key], event);
+    } else if (command && /^[a-z0-9]$/i.test(event.key) && event.key.toLowerCase() !== 'v') {
+        event.preventDefault();
+        clearKeyboard();
+        sendKeyboardKey(event.key.toUpperCase(), event);
+    }
+});
+//! The app leaves one field and enters the next in the same frame, so a hide waits a moment and a show cancels it.
+Module.rmlkitKeyboardShown = () => {
+    clearTimeout(keyboardHide);
+    keyboardHide = null;
+};
+Module.rmlkitKeyboardHidden = () => {
+    clearTimeout(keyboardHide);
+    keyboardHide = setTimeout(() => {
+        keyboardHide = null;
+        if (document.activeElement === keyboard) Module.canvas.focus({preventScroll: true});
+    }, 100);
+};
 //! index.js runs from a Blob, so each pthread worker starts from that copy instead of downloading index.js again.
 mainScript.then(response => response.ok ? response.blob() : Promise.reject(new Error(`index.js gave HTTP ${response.status}`))).then(code => {
     const script = document.createElement('script');
