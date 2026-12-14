@@ -30,6 +30,9 @@ Styles::Styles() {
     if (instance)
         fatal("The styles already exist");
     instance = this;
+#ifdef RMLKIT_SCHEME
+    scheme = ColorScheme::RMLKIT_SCHEME;
+#endif
     Rml::RegisterPlugin(this);
 }
 
