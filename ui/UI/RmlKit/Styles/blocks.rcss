@@ -178,6 +178,13 @@
 
 .item-group { display: flex; flex-direction: column; }
 
+/*! On a phone an item puts its buttons on a line below its text when they do not fit. */
+@media (max-width: 560dp) {
+    .item { flex-wrap: wrap; }
+
+    .item-text { flex-basis: 160dp; }
+}
+
 .separator.vertical { width: 0; height: 20dp; border-top-width: 0; border-left-width: 1dp; border-left-color: #80808040; }
 
 .scroll-area { display: block; width: 192dp; height: 288dp; box-sizing: border-box; border-width: 1dp; border-color: #80808040; overflow-x: hidden; overflow-y: auto; }
@@ -488,6 +495,8 @@ code-editor { position: relative; display: block; }
     .side-nav.drawer .side-nav-label { opacity: 1; visibility: visible; }
 
     .side-nav.drawer .side-nav-search { height: 44dp; opacity: 1; }
+
+    .side-nav.drawer .side-nav-toggle { display: none; }
 
     .side-nav-scrim.open { display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 29; background-color: #00000080; }
 }

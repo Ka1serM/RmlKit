@@ -47,7 +47,9 @@ scrollbarvertical sliderbar {
     bottom: 0;
 }
 
+/*! The left side is positioned so it lies over the drag region and its buttons get the clicks. */
 .title-left {
+    position: relative;
     flex: 1 1 0;
     overflow: hidden;
     white-space: nowrap;

@@ -74,7 +74,10 @@ ContextPointer Window::openContext(const Rml::String& name, Rml::TextInputHandle
     return context;
 }
 
+//! A web page fills the browser tab, so it has no window corners to round.
 bool Window::maximized() const {
+    if (PLATFORM_WEB)
+        return true;
     return SDL_GetWindowFlags(window.get()) & (SDL_WINDOW_MAXIMIZED | SDL_WINDOW_FULLSCREEN);
 }
 
