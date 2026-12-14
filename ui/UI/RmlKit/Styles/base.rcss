@@ -6,10 +6,6 @@ body {
     font-size: 13dp;
 }
 
-.title-bar {
-    border-bottom-width: 1dp;
-}
-
 .breadcrumb {
     font-size: 12dp;
 }

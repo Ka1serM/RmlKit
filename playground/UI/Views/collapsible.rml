@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="collapsible" nav="collapsible" crumb="Collapsible">
+    <div class="view page-scroll" id="collapsible" nav="collapsible" crumb="Collapsible">
         <demo-page title="Collapsible" text="Shows and hides a part.">
             <demo-block title="Collapsible">
                 <div class="collapsible">

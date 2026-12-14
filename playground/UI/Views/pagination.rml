@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="pagination" nav="pagination" crumb="Pagination">
+    <div class="view page-scroll" id="pagination" nav="pagination" crumb="Pagination">
         <demo-page title="Pagination" text="Moves through numbered pages.">
             <demo-block title="Pagination">
                 <div class="pagination">

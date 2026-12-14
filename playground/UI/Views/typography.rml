@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="typography" nav="typography" crumb="Typography">
+    <div class="view page-scroll" id="typography" nav="typography" crumb="Typography">
         <demo-page title="Typography" text="The text classes of the style library, and the fonts of the kit.">
             <demo-block title="Prose">
                 <div class="prose pg-narrow">

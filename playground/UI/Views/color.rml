@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="color" nav="color" crumb="Color picker">
+    <div class="view page-scroll" id="color" nav="color" crumb="Color picker">
         <demo-page title="Color picker" text="The color-picker element sends change, so data-value binds it.">
             <demo-block title="Picker" layout="row">
                 <color-picker data-value="demo.color"/>

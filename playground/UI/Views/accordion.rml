@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="accordion" nav="accordion" crumb="Accordion">
+    <div class="view page-scroll" id="accordion" nav="accordion" crumb="Accordion">
         <demo-page title="Accordion" text="A list of headings that each open a section of content.">
             <demo-block title="Accordion">
                 <div class="pg-narrow">

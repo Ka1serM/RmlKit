@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="sheet" nav="sheet" crumb="Sheet">
+    <div class="view page-scroll" id="sheet" nav="sheet" crumb="Sheet">
         <demo-page title="Sheet" text="A panel that slides in from an edge of the window.">
             <demo-block title="Sides">
                 <div class="pg-row">

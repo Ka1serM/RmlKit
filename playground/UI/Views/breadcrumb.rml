@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="breadcrumb" nav="breadcrumb" crumb="Breadcrumb">
+    <div class="view page-scroll" id="breadcrumb" nav="breadcrumb" crumb="Breadcrumb">
         <demo-page title="Breadcrumb" text="The path to the current page.">
             <demo-block title="Breadcrumb">
                 <div class="crumbs"><a class="crumb-link" data-event-click="toast('', 'Home', '')">Home</a><icon name="chevron-right"/><a class="crumb-link" data-event-click="toast('', 'Components', '')">Components</a><icon name="chevron-right"/><span class="crumb-page">Breadcrumb</span></div>

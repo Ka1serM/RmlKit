@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="windows" nav="windows" crumb="Multiple windows">
+    <div class="view page-scroll" id="windows" nav="windows" crumb="Multiple windows">
         <demo-page title="Multiple windows" text="The app opens a window with openWindow. In a browser, a window is an overlay on the page.">
             <div class="pg-grid">
                 <card title="Open a window" class="pg-card">

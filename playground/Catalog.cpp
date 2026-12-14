@@ -90,6 +90,7 @@ constexpr Entry entries[] = {
     {"Windows", "windows", "Multiple windows", "app-window"},
     {"Windows", "titlebar", "Title bar buttons", "restore"},
     {"Windows", "tray", "System tray", "inbox"},
+    {"Windows", "update", "Self update", "download"},
 };
 
 }

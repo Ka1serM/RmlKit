@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="toast" nav="toast" crumb="Toast">
+    <div class="view page-scroll" id="toast" nav="toast" crumb="Toast">
         <demo-page title="Toast" text="A short message in the corner. Newer toasts push the older ones back.">
             <demo-block title="Toast" layout="row">
                 <btn data-event-click="toast('default', 'Event has been created', 'Sunday, December 3 at 9:00')">Default</btn>

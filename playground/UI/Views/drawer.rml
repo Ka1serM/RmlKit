@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="drawer" nav="drawer" crumb="Drawer">
+    <div class="view page-scroll" id="drawer" nav="drawer" crumb="Drawer">
         <demo-page title="Drawer" text="A panel that comes up from the bottom.">
             <demo-block title="Drawer">
                 <btn data-event-click="demo.open = 'drawer'">Open drawer</btn>

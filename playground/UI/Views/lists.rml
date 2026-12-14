@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="lists" nav="lists" crumb="List selection">
+    <div class="view page-scroll" id="lists" nav="lists" crumb="List selection">
         <demo-page title="List selection" text="Click, Ctrl-click and Shift-click, as a file manager does.">
             <demo-block title="People" class="wide">
                 <div class="pg-list">

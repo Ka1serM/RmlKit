@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="date" nav="date" crumb="Date picker">
+    <div class="view page-scroll" id="date" nav="date" crumb="Date picker">
         <demo-page title="Date picker" text="A calendar, in the page or in a popover.">
             <demo-block title="Calendar">
                 <div class="card pg-calendar">

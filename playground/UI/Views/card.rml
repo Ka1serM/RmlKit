@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="card" nav="card" crumb="Card">
+    <div class="view page-scroll" id="card" nav="card" crumb="Card">
         <demo-page title="Card" text="Groups a title, content and actions.">
             <demo-block title="Form card">
                 <card title="Create project" description="Set up a new project in one step." class="flex flex-col w-90 box-border">

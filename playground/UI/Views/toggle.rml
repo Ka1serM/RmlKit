@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="toggle" nav="toggle" crumb="Toggle">
+    <div class="view page-scroll" id="toggle" nav="toggle" crumb="Toggle">
         <demo-page title="Toggle" text="A button that stays pressed.">
             <demo-block title="Toggle" layout="row">
                 <toggle-item tooltip="Bold" icon="bold" data-class-on="demo.bold" data-event-click="demo.bold = !demo.bold"/>

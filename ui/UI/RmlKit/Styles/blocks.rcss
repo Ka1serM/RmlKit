@@ -415,3 +415,113 @@ code-editor { position: relative; display: block; }
 
     .code-data { color: #953800; }
 }
+
+/*! The side navigation of an app: a column of links that narrows to its icons, with the account row at the foot. */
+.side-nav { flex: 0 0 auto; display: flex; flex-direction: column; width: 220dp; box-sizing: border-box; border-right-width: 1dp; border-right-color: #80808040; overflow: hidden; transition: width 0.2s linear-in-out; }
+
+.side-nav.narrow { width: 57dp; }
+
+.side-nav-label { opacity: 1; white-space: nowrap; transition: opacity visibility 0.2s linear-in-out; }
+
+.side-nav.narrow .side-nav-label { opacity: 0; visibility: hidden; }
+
+.side-nav-head { position: relative; flex: 0 0 auto; display: flex; align-items: center; height: 48dp; padding: 0 12dp; }
+
+.side-nav-head span { padding-left: 8dp; }
+
+.side-nav-toggle { position: absolute; right: 12dp; top: 8dp; display: flex; align-items: center; justify-content: center; width: 32dp; height: 32dp; }
+
+.side-nav svg { flex: 0 0 auto; width: 16dp; height: 16dp; }
+
+.side-nav-search { flex: 0 0 auto; height: 44dp; padding: 0 12dp; overflow: hidden; opacity: 1; transition: height opacity 0.2s linear-in-out; }
+
+.side-nav.narrow .side-nav-search { height: 0dp; opacity: 0; }
+
+.side-nav-search .input { min-width: 0; gap: 8dp; }
+
+.side-nav-search .input-field { width: 120dp; }
+
+.side-nav-pages { display: block; flex: 1 1 0; min-height: 0; padding: 0 12dp; overflow-x: hidden; overflow-y: auto; }
+
+.side-nav.narrow .side-nav-pages { padding-right: 4dp; }
+
+.side-nav-group { margin-top: 8dp; overflow: hidden; }
+
+.side-nav-link { display: flex; align-items: center; height: 32dp; margin-bottom: 2dp; padding: 0 8dp; text-decoration: none; overflow: hidden; }
+
+.side-nav-link.active { font-weight: bold; }
+
+.side-nav.narrow .side-nav-link { width: 32dp; box-sizing: border-box; }
+
+.side-nav-link .side-nav-label { margin-left: 8dp; }
+
+.side-nav-link.category-item { gap: 0; }
+
+.side-nav-account { position: relative; flex: 0 0 auto; padding: 8dp 12dp; border-top-width: 1dp; border-top-color: #80808040; }
+
+.side-nav-account-row { display: flex; align-items: center; height: 40dp; border-radius: 8dp; overflow: hidden; cursor: pointer; }
+
+.side-nav-account-row:hover { background-color: #80808029; }
+
+.side-nav-account-text { flex: 1 1 0; min-width: 0; margin-left: 8dp; line-height: 16dp; overflow: hidden; }
+
+.side-nav-account-text p { margin: 0; }
+
+.popover.side-nav-account-menu { position: fixed; left: 12dp; bottom: 64dp; width: 196dp; }
+
+/*! The title bar button that opens the side navigation as a drawer, which only a narrow window shows. */
+.side-nav-menu-button { display: none; align-items: center; justify-content: center; width: 32dp; height: 32dp; margin-right: 4dp; pointer-events: auto; }
+
+.side-nav-menu-button svg { width: 16dp; height: 16dp; }
+
+.side-nav-scrim { display: none; }
+
+@media (max-width: 720dp) {
+    .side-nav-menu-button { display: flex; }
+
+    .side-nav-host { position: relative; }
+
+    .side-nav { display: none; }
+
+    .side-nav.drawer { display: flex; position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; width: 280dp; }
+
+    .side-nav.drawer .side-nav-label { opacity: 1; visibility: visible; }
+
+    .side-nav.drawer .side-nav-search { height: 44dp; opacity: 1; }
+
+    .side-nav-scrim.open { display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 29; background-color: #00000080; }
+}
+
+/*! A page of reading width with a title, a subtitle and sections, which scrolls inside its view. */
+.page-scroll { overflow-y: auto; }
+
+/*! The scrollbar lies over the page, so a page that scrolls is as wide as a page that does not. */
+.page-scroll > scrollbarvertical { width: 8dp; margin-left: -8dp; }
+
+.page-scroll > scrollbarvertical sliderbar { margin: 0; }
+
+.content-page { display: block; max-width: 860dp; margin: 0 auto; padding: 32dp 32dp 64dp 32dp; }
+
+.content-page-head { flex: 0 0 auto; display: flex; align-items: flex-start; margin-bottom: 32dp; }
+
+.content-page-head-text { flex: 1 1 0; min-width: 0; }
+
+.content-page-head-text h1 { margin: 0; }
+
+.content-page-head-text p { margin: 8dp 0 0 0; }
+
+.content-page-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8dp; }
+
+.content-section { display: block; margin-bottom: 40dp; }
+
+.content-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12dp; }
+
+.content-section-title { margin: 0; font-size: 18dp; font-weight: 600; }
+
+@media (max-width: 720dp) {
+    .content-page { padding: 20dp 16dp 48dp 16dp; }
+
+    .content-page-head { flex-direction: column; gap: 12dp; margin-bottom: 20dp; }
+
+    .content-page-head-text { flex: 0 0 auto; width: 100%; }
+}

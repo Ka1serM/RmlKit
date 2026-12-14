@@ -3,6 +3,7 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -16,10 +17,11 @@ struct plutovg_font_face;
 
 namespace RmlKit::UI {
 
-//! An entry without a label is a separator.
+//! An entry without a label is a separator. An entry with checked shows a check box in that state.
 struct TrayEntry {
     Rml::String label;
     std::function<void()> action;
+    std::optional<bool> checked;
 };
 
 //! The icon of the app in the system tray, with a menu and a count on the icon. The menu runs its actions on the UI thread. Linux shows it through AppIndicator, which GNOME shows only with the AppIndicator extension.

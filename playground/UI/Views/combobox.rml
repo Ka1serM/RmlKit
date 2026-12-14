@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="combobox" nav="combobox" crumb="Combobox">
+    <div class="view page-scroll" id="combobox" nav="combobox" crumb="Combobox">
         <demo-page title="Combobox" text="Picks one value from a list.">
             <demo-block title="Combobox">
                 <div class="relative flex">

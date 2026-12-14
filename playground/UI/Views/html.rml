@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="html" nav="html" crumb="HTML elements">
+    <div class="view page-scroll" id="html" nav="html" crumb="HTML elements">
         <demo-page title="HTML elements" text="Plain elements without a class. Select HTML in the title bar to see the browser defaults.">
             <div class="pg-grid">
                 <card title="Text" class="pg-card">

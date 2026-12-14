@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="rating" nav="rating" crumb="Rating">
+    <div class="view page-scroll" id="rating" nav="rating" crumb="Rating">
         <demo-page title="Rating" text="A number of stars.">
             <demo-block title="Rating">
                 <div class="rating" data-event-mouseout="widgets.hovered = 0"><div class="rating-star" data-for="star : widgets.stars" data-class-on="star <= (widgets.hovered > 0 ? widgets.hovered : widgets.rating)" data-event-mouseover="widgets.hovered = star" data-event-click="widgets.rating = star"><icon name="star-filled"/></div></div>

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="tooltip" nav="tooltip" crumb="Tooltip">
+    <div class="view page-scroll" id="tooltip" nav="tooltip" crumb="Tooltip">
         <demo-page title="Tooltip" text="The attribute tooltip names an element that shows no text.">
             <demo-block title="Tooltip" layout="row">
                 <btn size="icon" icon="plus" tooltip="Add to the library"/>

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="codeeditor" nav="codeeditor" crumb="Code editor">
+    <div class="view page-scroll" id="codeeditor" nav="codeeditor" crumb="Code editor">
         <demo-page title="Code editor" text="RML with colours in a text field. The text can be selected and copied, and without readonly it can be edited.">
             <demo-block title="Live RML">
                 <div class="flex gap-4 w-full">

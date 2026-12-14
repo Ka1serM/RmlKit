@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="context" nav="context" crumb="Context menu">
+    <div class="view page-scroll" id="context" nav="context" crumb="Context menu">
         <demo-page title="Context menu" text="A menu that opens at the pointer.">
             <demo-block title="Context menu">
                 <div class="context-area" data-event-mousedown="widgets.contextX = ev.button == 1 ? ev.mouse_x : widgets.contextX; widgets.contextY = ev.button == 1 ? ev.mouse_y : widgets.contextY; demo.open = ev.button == 1 ? 'context' : demo.open"><span>Right click here</span></div>

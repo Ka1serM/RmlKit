@@ -20,8 +20,8 @@ struct WindowButtonLayout {
     std::map<std::string, std::string, std::less<>> files;
 };
 
-//! Keeps GTK 4 out of the process: the GNOME buttons are drawn by RmlKit. Call it before the first getWindowButtonLayout.
-void drawWindowButtonsWithoutGtk();
+//! GTK 3 of a tray and GTK 4 cannot share a process, so a child draws the GNOME buttons; call it before SDL starts and before anything loads GTK 3.
+void keepGtkOutOfProcess();
 
 //! Reads the layout once from the platform and the desktop settings: GNOME button-layout, the KWin buttons, or the GTK decoration layout.
 const WindowButtonLayout& getWindowButtonLayout();

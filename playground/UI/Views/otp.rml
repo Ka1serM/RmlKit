@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="otp" nav="otp" crumb="Input OTP">
+    <div class="view page-scroll" id="otp" nav="otp" crumb="Input OTP">
         <demo-page title="Input OTP" text="A code of one use.">
             <demo-block title="One-time code">
                 <div class="otp">

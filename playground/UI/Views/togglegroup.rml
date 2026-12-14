@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="togglegroup" nav="togglegroup" crumb="Toggle group">
+    <div class="view page-scroll" id="togglegroup" nav="togglegroup" crumb="Toggle group">
         <demo-page title="Toggle group" text="Toggles that belong together.">
             <demo-block title="One of them">
                 <div class="button-group toggles"><toggle-item variant="outline" tooltip="Bold" bind="widgets.alignment" value="left" icon="bold"/><toggle-item variant="outline" tooltip="Italic" bind="widgets.alignment" value="center" icon="italic"/><toggle-item variant="outline" tooltip="Underline" bind="widgets.alignment" value="right" icon="underline"/></div>

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="progress" nav="progress" crumb="Progress">
+    <div class="view page-scroll" id="progress" nav="progress" crumb="Progress">
         <demo-page title="Progress" text="Shows how far a job is. A job runs on a worker thread.">
             <demo-block title="Job">
                 <div class="flex flex-col w-90 box-border pg-stretch">

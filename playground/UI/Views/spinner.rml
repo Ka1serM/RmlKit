@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="spinner" nav="spinner" crumb="Spinner">
+    <div class="view page-scroll" id="spinner" nav="spinner" crumb="Spinner">
         <demo-page title="Spinner" text="Shows that something happens.">
             <demo-block title="Spinner" layout="row">
                 <spinner></spinner><spinner style="width: 24dp; height: 24dp;"></spinner><spinner style="width: 32dp; height: 32dp;"></spinner>

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="inputs" nav="inputs" crumb="Input">
+    <div class="view page-scroll" id="inputs" nav="inputs" crumb="Input">
         <demo-page title="Input" text="Every field has a Cut, Copy, Paste and Select all menu on a right click.">
             <demo-block title="Input">
                 <div class="flex flex-col w-90 box-border pg-stretch">

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="buttons" nav="buttons" crumb="Button">
+    <div class="view page-scroll" id="buttons" nav="buttons" crumb="Button">
         <demo-page title="Button" text="Runs an action.">
             <demo-block title="Variants" layout="row">
                 <btn variant="primary">Default</btn>

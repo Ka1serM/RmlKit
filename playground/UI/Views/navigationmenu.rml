@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="navigationmenu" nav="navigationmenu" crumb="Navigation menu">
+    <div class="view page-scroll" id="navigationmenu" nav="navigationmenu" crumb="Navigation menu">
         <demo-page title="Navigation menu" text="Links of a site, with panels that open on hover.">
             <demo-block title="Navigation menu">
                 <div class="navigation-menu">

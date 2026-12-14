@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="badge" nav="badge" crumb="Badge">
+    <div class="view page-scroll" id="badge" nav="badge" crumb="Badge">
         <demo-page title="Badge" text="A small label for a state or a count.">
             <demo-block title="Variants" layout="row">
                 <badge variant="solid">Default</badge>

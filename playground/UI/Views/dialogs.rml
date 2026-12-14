@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="dialogs" nav="dialogs" crumb="Dialog">
+    <div class="view page-scroll" id="dialogs" nav="dialogs" crumb="Dialog">
         <demo-page title="Dialog" text="A window over the page that needs an answer.">
             <demo-block title="Dialog">
                 <btn data-event-click="demo.open = 'dialog'">Edit profile</btn>

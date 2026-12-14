@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="hotkeys" nav="hotkeys" crumb="Hotkeys">
+    <div class="view page-scroll" id="hotkeys" nav="hotkeys" crumb="Hotkeys">
         <demo-page title="Hotkeys" text="The attribute hotkey clicks its element. Hotkeys::bind runs a function.">
             <demo-block title="Try them" class="wide">
                 <div class="pg-stretch">

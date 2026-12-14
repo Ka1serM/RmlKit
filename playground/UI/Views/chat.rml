@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="chat" nav="chat" crumb="Chat">
+    <div class="view page-scroll" id="chat" nav="chat" crumb="Chat">
         <demo-page title="Chat" text="A conversation and a field for the next message.">
             <demo-block title="Chat">
                 <div class="card chat">

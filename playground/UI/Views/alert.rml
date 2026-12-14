@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="alert" nav="alert" crumb="Alert">
+    <div class="view page-scroll" id="alert" nav="alert" crumb="Alert">
         <demo-page title="Alert" text="A callout for the attention of the user.">
             <demo-block title="Alert">
                 <div class="pg-narrow pg-stretch">

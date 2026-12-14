@@ -10,6 +10,7 @@
 #include "Payments.h"
 #include "RmlKit/UI/Backend/Application.h"
 #include "Samples.h"
+#include "SelfUpdate.h"
 #include "SystemTray.h"
 #include "Toaster.h"
 #include "Todos.h"
@@ -49,6 +50,7 @@ private:
     Training training;
     Windows windows;
     SystemTray systemTray;
+    SelfUpdate selfUpdate;
 };
 
 }

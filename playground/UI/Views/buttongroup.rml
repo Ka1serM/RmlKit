@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="buttongroup" nav="buttongroup" crumb="Button group">
+    <div class="view page-scroll" id="buttongroup" nav="buttongroup" crumb="Button group">
         <demo-page title="Button group" text="Buttons that belong together.">
             <demo-block title="Button group">
                 <div class="button-group"><btn>Archive</btn><btn>Report</btn><btn>Snooze</btn></div>

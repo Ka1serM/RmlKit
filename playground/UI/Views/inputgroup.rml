@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="inputgroup" nav="inputgroup" crumb="Input group">
+    <div class="view page-scroll" id="inputgroup" nav="inputgroup" crumb="Input group">
         <demo-page title="Input group" text="A field with parts before and after it.">
             <demo-block title="Input group">
                 <div class="pg-stretch pg-wide">

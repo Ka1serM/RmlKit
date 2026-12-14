@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="hovercard" nav="hovercard" crumb="Hover card">
+    <div class="view page-scroll" id="hovercard" nav="hovercard" crumb="Hover card">
         <demo-page title="Hover card" text="Shows what is behind a link.">
             <demo-block title="Hover card">
                 <div class="hover-card">

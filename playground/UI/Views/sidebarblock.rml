@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="sidebarblock" nav="sidebarblock" crumb="Sidebar">
+    <div class="view page-scroll" id="sidebarblock" nav="sidebarblock" crumb="Sidebar">
         <demo-page title="Sidebar" text="The navigation of an application.">
             <demo-block title="Sidebar" class="wide">
                 <div class="sidebar-block">

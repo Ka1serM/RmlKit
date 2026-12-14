@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="table" nav="table" crumb="Data table">
+    <div class="view page-scroll" id="table" nav="table" crumb="Data table">
         <demo-page title="Data table" text="Filters, sorts, selects and pages its rows.">
             <demo-block title="Payments">
                 <div class="pg-stretch w-full">

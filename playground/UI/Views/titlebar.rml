@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="titlebar" nav="titlebar" crumb="Title bar buttons">
+    <div class="view page-scroll" id="titlebar" nav="titlebar" crumb="Title bar buttons">
         <demo-page title="Title bar buttons" text="RmlKit places and draws the buttons as the desktop does.">
             <div class="pg-grid">
                 <section class="card pg-card">

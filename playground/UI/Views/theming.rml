@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="theming" nav="theming" crumb="Theming">
+    <div class="view page-scroll" id="theming" nav="theming" crumb="Theming">
         <demo-page title="Theming" text="A style library gives every document its look. It follows the colour scheme of the system.">
             <demo-block title="Style library" layout="row">
                 <btn data-event-click="useStyle('substrate')">Substrate</btn>

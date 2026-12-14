@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="radio" nav="radio" crumb="Radio group">
+    <div class="view page-scroll" id="radio" nav="radio" crumb="Radio group">
         <demo-page title="Radio group" text="Picks one of a few options.">
             <demo-block title="Radio group" layout="stack">
                 <radio name="density" value="compact" data-checked="demo.density">Compact</radio>

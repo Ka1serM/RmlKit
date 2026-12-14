@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="drop" nav="drop" crumb="Drag and drop">
+    <div class="view page-scroll" id="drop" nav="drop" crumb="Drag and drop">
         <demo-page title="Drag and drop" text="Between boxes, and from the desktop.">
             <demo-block title="Between boxes" class="wide">
                 <div class="flex gap-3">

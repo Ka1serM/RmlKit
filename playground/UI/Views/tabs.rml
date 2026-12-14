@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="tabs" nav="tabs" crumb="Tabs">
+    <div class="view page-scroll" id="tabs" nav="tabs" crumb="Tabs">
         <demo-page title="Tabs" text="Shows one panel of content at a time.">
             <demo-block title="Tabs">
                 <div class="flex flex-col w-90 box-border pg-stretch">

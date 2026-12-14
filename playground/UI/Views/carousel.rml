@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="carousel" nav="carousel" crumb="Carousel">
+    <div class="view page-scroll" id="carousel" nav="carousel" crumb="Carousel">
         <demo-page title="Carousel" text="Content that moves from side to side.">
             <demo-block title="Carousel">
                 <div class="carousel">

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="stepper" nav="stepper" crumb="Stepper">
+    <div class="view page-scroll" id="stepper" nav="stepper" crumb="Stepper">
         <demo-page title="Stepper" text="The steps of a task.">
             <demo-block title="Stepper" class="wide">
                 <div class="stepper">

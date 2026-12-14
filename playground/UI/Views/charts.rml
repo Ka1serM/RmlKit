@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="charts" nav="charts" crumb="Charts">
+    <div class="view page-scroll" id="charts" nav="charts" crumb="Charts">
         <demo-page title="Charts" text="Bars, areas, lines and parts of a whole.">
             <demo-block title="Training loss" class="wide">
                 <div class="pg-line pg-chart-tools">

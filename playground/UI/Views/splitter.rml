@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="splitter" nav="splitter" crumb="Splitter">
+    <div class="view page-scroll" id="splitter" nav="splitter" crumb="Splitter">
         <demo-page title="Splitter" text="Drag the line between two panes.">
             <demo-block title="Columns and rows" class="wide">
                 <div class="pg-split">

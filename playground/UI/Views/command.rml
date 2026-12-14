@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="command" nav="command" crumb="Command">
+    <div class="view page-scroll" id="command" nav="command" crumb="Command">
         <demo-page title="Command" text="Finds a page of this gallery and shows it.">
             <demo-block title="Command">
                 <div class="command flex flex-col w-90 box-border">

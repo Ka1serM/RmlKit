@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="home" nav="home" crumb="Home">
+    <div class="view page-scroll" id="home" nav="home" crumb="Home">
         <!--! The landing page of the site: it sells the kit, and the docs are the component pages. -->
         <div class="pg-landing">
             <section class="pg-hero">

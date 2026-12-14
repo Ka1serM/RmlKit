@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="menus" nav="menus" crumb="Menu">
+    <div class="view page-scroll" id="menus" nav="menus" crumb="Menu">
         <demo-page title="Menu" text="A list of actions that opens from a button.">
             <demo-block title="Dropdown menu">
                 <div class="relative flex">

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="avatar" nav="avatar" crumb="Avatar">
+    <div class="view page-scroll" id="avatar" nav="avatar" crumb="Avatar">
         <demo-page title="Avatar" text="A picture or initials that stand for a person.">
             <demo-block title="Avatar" layout="row">
                 <avatar>AL</avatar>

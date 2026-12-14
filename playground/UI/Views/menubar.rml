@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="menubar" nav="menubar" crumb="Menubar">
+    <div class="view page-scroll" id="menubar" nav="menubar" crumb="Menubar">
         <demo-page title="Menubar" text="The menus of an application.">
             <demo-block title="Menubar">
                 <div class="pg-menu-scrim" data-if="demo.open == 'bar-file' || demo.open == 'bar-edit' || demo.open == 'bar-view'" data-event-click="demo.open = ''"></div>

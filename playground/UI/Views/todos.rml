@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="todos" nav="todos" crumb="Server">
+    <div class="view page-scroll" id="todos" nav="todos" crumb="Server">
         <demo-page title="Server" text="Asks RmlKitPlaygroundServer for the todos and keeps them in sync over a WebSocket.">
             <demo-block title="Shared counter" layout="stack">
                 <p class="text-muted">The server keeps this number. Open the page in a second tab or window, and click in one of them.</p>

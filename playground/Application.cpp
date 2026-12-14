@@ -20,7 +20,7 @@ Application::Application()
       todos(this), calendar(getModel()), samples(getModel(), getWindow()), fileTree(getModel()), board(getModel()),
       widgets(getModel(), getContext()), training(getModel(), getContext()),
       windows(getModel(), getWindow(), [this](const RmlKit::UI::WindowOptions& options) -> RmlKit::UI::SecondaryWindow& { return openWindow(options); }),
-      systemTray(getModel(), getWindow(), appId) {
+      systemTray(getModel(), getWindow(), appId), selfUpdate(getModel(), [this] { quit(); }) {
     count.follow<countChanged>();
     getHotkeys().bind("Mod+B", [this] { catalog.toggleSidebar(); });
     getHotkeys().bind("Mod+K", [this] { commands.open(); });

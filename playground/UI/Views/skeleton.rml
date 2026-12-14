@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="skeleton" nav="skeleton" crumb="Skeleton">
+    <div class="view page-scroll" id="skeleton" nav="skeleton" crumb="Skeleton">
         <demo-page title="Skeleton" text="Stands in for content that loads.">
             <demo-block title="Skeleton">
                 <div class="pg-line">

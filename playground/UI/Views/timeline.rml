@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="timeline" nav="timeline" crumb="Timeline">
+    <div class="view page-scroll" id="timeline" nav="timeline" crumb="Timeline">
         <demo-page title="Timeline" text="Events in the order of time.">
             <demo-block title="Timeline">
                 <div class="timeline pg-narrow">

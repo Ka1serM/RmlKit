@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="slider" nav="slider" crumb="Slider">
+    <div class="view page-scroll" id="slider" nav="slider" crumb="Slider">
         <demo-page title="Slider" text="Picks a value in a range.">
             <demo-block title="Slider">
                 <div class="pg-line">

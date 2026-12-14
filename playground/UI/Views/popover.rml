@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="popover" nav="popover" crumb="Popover">
+    <div class="view page-scroll" id="popover" nav="popover" crumb="Popover">
         <demo-page title="Popover" text="Rich content next to the button that opens it.">
             <demo-block title="Popover">
                 <div class="relative flex">

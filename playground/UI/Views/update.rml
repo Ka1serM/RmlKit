@@ -1,0 +1,14 @@
+    <div class="view page-scroll" id="update" nav="update" crumb="Self update">
+        <demo-page title="Self update" text="The app downloads a new executable over its own file with installUpdate, and starts it with restartApp. On the web, a reload loads the new version.">
+            <div class="pg-grid">
+                <card title="Install" description="The URL names the executable for this system: an AppImage or binary on Linux, an .exe on Windows." class="pg-card">
+                    <input class="input" type="text" placeholder="https://example.com/app" data-value="update.url"/>
+                    <div class="pg-row">
+                        <btn variant="primary" icon="download" id="update-install" data-attrif-disabled="update.busy || update.url == ''" data-event-click="updateInstall()">Install</btn>
+                        <btn icon="refresh-cw" id="update-restart" data-attrif-disabled="!update.installed" data-event-click="updateRestart()">Restart</btn>
+                    </div>
+                    <p class="text-muted" data-if="update.status != ''">{{ update.status }}</p>
+                </card>
+            </div>
+        </demo-page>
+    </div>

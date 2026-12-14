@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="kanban" nav="kanban" crumb="Kanban">
+    <div class="view page-scroll" id="kanban" nav="kanban" crumb="Kanban">
         <demo-page title="Kanban" text="Cards that you drag between columns.">
             <demo-block title="Board" class="wide">
                 <div class="kanban">

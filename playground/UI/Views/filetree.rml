@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="filetree" nav="filetree" crumb="File tree">
+    <div class="view page-scroll" id="filetree" nav="filetree" crumb="File tree">
         <demo-page title="File tree" text="Folders that open and close. The arrow keys move through it.">
             <demo-block title="File tree" class="wide">
                 <div class="flex items-center justify-between gap-4">

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="switch" nav="switch" crumb="Switch">
+    <div class="view page-scroll" id="switch" nav="switch" crumb="Switch">
         <demo-page title="Switch" text="Turns a setting on or off at once.">
             <demo-block title="Switch" layout="stack">
                 <switch data-checked="demo.wifi">Wi-Fi</switch>

@@ -99,9 +99,12 @@ void Tray::fillMenu() {
     for (const SDL_TrayEntry* entry : removed)
         SDL_RemoveTrayEntry(const_cast<SDL_TrayEntry*>(entry));
     for (TrayEntry& entry : entries) {
-        SDL_TrayEntry* added = SDL_InsertTrayEntryAt(menu, -1, entry.label.empty() ? nullptr : entry.label.c_str(), SDL_TRAYENTRY_BUTTON);
+        const SDL_TrayEntryFlags flags = entry.checked ? SDL_TRAYENTRY_CHECKBOX : SDL_TRAYENTRY_BUTTON;
+        SDL_TrayEntry* added = SDL_InsertTrayEntryAt(menu, -1, entry.label.empty() ? nullptr : entry.label.c_str(), flags);
         if (!added)
             fatal(std::format("SDL_InsertTrayEntryAt failed: {}", SDL_GetError()));
+        if (entry.checked)
+            SDL_SetTrayEntryChecked(added, *entry.checked);
         if (!entry.label.empty())
             SDL_SetTrayEntryCallback(added, runEntry, &entry);
     }

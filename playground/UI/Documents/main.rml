@@ -15,7 +15,7 @@
         <div class="window-drag-region"></div>
         <template src="rmlkit-window-buttons-start"/>
         <div class="title-left">
-            <button class="icon-button pg-title-icon pg-menu-button" tooltip="Pages" data-event-click="toggleDrawer()"><icon name="menu"/></button>
+            <button class="icon-button pg-title-icon side-nav-menu-button" tooltip="Pages" data-event-click="toggleDrawer()"><icon name="menu"/></button>
             <div class="pg-brand" data-event-click="showView('home')">
                 <svg class="pg-mark" src="../../assets/icon.svg"/>
                 <span class="title-card pg-product">{{ productName }}</span>
@@ -36,39 +36,39 @@
         </div>
     </header>
 
-    <div class="app-body maximize-area">
-        <div class="pg-drawer-scrim" data-class-open="drawer" data-event-click="toggleDrawer()"></div>
-        <nav class="pg-sidebar" data-class-narrow="!sidebar" data-class-drawer="drawer">
-            <div class="pg-sidebar-head">
-                <span class="pg-label title-card">Gallery</span>
-                <button class="icon-button pg-sidebar-toggle" tooltip="Show or hide the labels" data-event-click="toggleSidebar()"><icon name="panel-left"/></button>
+    <div class="app-body side-nav-host maximize-area">
+        <div class="side-nav-scrim" data-class-open="drawer" data-event-click="toggleDrawer()"></div>
+        <nav class="side-nav" data-class-narrow="!sidebar" data-class-drawer="drawer">
+            <div class="side-nav-head">
+                <span class="side-nav-label title-card">Gallery</span>
+                <button class="icon-button side-nav-toggle" tooltip="Show or hide the labels" data-event-click="toggleSidebar()"><icon name="panel-left"/></button>
             </div>
-            <div class="pg-search">
+            <div class="side-nav-search">
                 <div class="input search">
                     <icon name="search"/>
                     <input class="input-field" type="text" placeholder="Search" data-value="pageSearch" data-event-change="searchPages()"/>
                 </div>
             </div>
-            <div class="pg-pages">
+            <div class="side-nav-pages">
                 <div data-for="page : pages">
-                    <div class="pg-group" data-if="page.heading != ''"><p class="sidebar-heading pg-label">{{ page.heading }}</p></div>
-                    <a class="category-item pg-page-link" data-attr-tooltip="page.title" data-class-active="navigation.view == page.id" data-event-click="pickPage(page.id)">
+                    <div class="side-nav-group" data-if="page.heading != ''"><p class="sidebar-heading side-nav-label">{{ page.heading }}</p></div>
+                    <a class="category-item side-nav-link" data-attr-tooltip="page.title" data-class-active="navigation.view == page.id" data-event-click="pickPage(page.id)">
                         <svg data-attr-src="'/UI/RmlKit/Icons/icon-' + page.icon + '.svg'"/>
-                        <span class="pg-label">{{ page.title }}</span>
+                        <span class="side-nav-label">{{ page.title }}</span>
                     </a>
                 </div>
                 <p class="sidebar-heading" data-if="pages.size == 0">No page matches</p>
             </div>
-            <div class="pg-account">
-                <div class="popover menu up pg-account-menu" data-class-open="demo.open == 'account'">
+            <div class="side-nav-account">
+                <div class="popover menu up side-nav-account-menu" data-class-open="demo.open == 'account'">
                     <div class="menu-item" data-event-click="demo.open = ''; windowOpen()"><icon name="app-window"/><span>New window</span></div>
                     <div class="menu-separator"></div>
                     <div class="menu-item" data-event-click="demo.open = ''; windowMaximize()"><icon name="maximize"/><span>Maximize</span></div>
                 </div>
-                <div class="pg-account-row" data-event-click="demo.open = demo.open == 'account' ? '' : 'account'">
+                <div class="side-nav-account-row" data-event-click="demo.open = demo.open == 'account' ? '' : 'account'">
                     <div class="avatar"><span>RK</span></div>
-                    <div class="pg-account-text pg-label"><p class="body-strong">RmlKit</p><p class="small text-muted">{{ demo.platform }}</p></div>
-                    <icon class="pg-label" name="chevrons-up-down"/>
+                    <div class="side-nav-account-text side-nav-label"><p class="body-strong">RmlKit</p><p class="small text-muted">{{ demo.platform }}</p></div>
+                    <icon class="side-nav-label" name="chevrons-up-down"/>
                 </div>
             </div>
         </nav>

@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="item" nav="item" crumb="Item">
+    <div class="view page-scroll" id="item" nav="item" crumb="Item">
         <demo-page title="Item" text="A row with media, text and actions.">
             <demo-block title="Item">
                 <div class="pg-stretch pg-narrow">

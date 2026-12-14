@@ -1,4 +1,4 @@
-    <div class="view pg-view" id="tray" nav="tray" crumb="System tray">
+    <div class="view page-scroll" id="tray" nav="tray" crumb="System tray">
         <demo-page title="System tray" text="The app puts its icon in the system tray with Tray, and starts with the system with setAutostart. On the web, neither exists.">
             <div class="pg-grid">
                 <card title="Tray icon" description="While the icon shows, closing the window hides it in the tray. The menu of the icon shows it again." class="pg-card">

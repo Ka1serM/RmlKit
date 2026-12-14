@@ -1,6 +1,8 @@
 #include "RmlKit/UI/Backend/WindowButtonLayout.h"
 
+#include <cerrno>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -8,10 +10,16 @@
 #include <utility>
 
 #if PLATFORM_LINUX
+#include <csignal>
+#include <cstdint>
 #include <dlfcn.h>
+#include <poll.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 #include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_timer.h>
 
 #include "RmlKit/UI/Backend/GlyphWindowButtons.h"
 #include "RmlKit/UI/Backend/GtkWindowButtons.h"
@@ -20,7 +28,8 @@ namespace RmlKit::UI {
 
 namespace {
 
-bool gtkWindowButtons = true;
+//! False when GTK 4 must stay out of the process, which then draws the GTK buttons in a child process.
+bool gtkInProcess = true;
 
 #if PLATFORM_LINUX
 
@@ -124,12 +133,129 @@ WindowButtonLayout readDesktopLayout() {
     return {"gnome", {}, {"minimize", "maximize", "close"}};
 }
 
+bool writeAll(const int fd, const void* data, std::size_t size) {
+    const auto* bytes = static_cast<const char*>(data);
+    while (size > 0) {
+        const ssize_t written = write(fd, bytes, size);
+        if (written < 0 && errno == EINTR)
+            continue;
+        if (written <= 0)
+            return false;
+        bytes += written;
+        size -= static_cast<std::size_t>(written);
+    }
+    return true;
+}
+
+//! Reads what the child writes until it closes the pipe, or nothing once the deadline passes.
+std::optional<std::string> readUntilClosed(const int fd, const int timeoutMs) {
+    std::string data;
+    char buffer[65536];
+    const Uint64 deadline = SDL_GetTicks() + static_cast<Uint64>(timeoutMs);
+    for (;;) {
+        const Uint64 now = SDL_GetTicks();
+        if (now >= deadline)
+            return std::nullopt;
+        pollfd ready{fd, POLLIN, 0};
+        const int polled = poll(&ready, 1, static_cast<int>(deadline - now));
+        if (polled < 0 && errno == EINTR)
+            continue;
+        if (polled <= 0)
+            return std::nullopt;
+        const ssize_t got = read(fd, buffer, sizeof(buffer));
+        if (got < 0 && errno == EINTR)
+            continue;
+        if (got < 0)
+            return std::nullopt;
+        if (got == 0)
+            return data;
+        data.append(buffer, static_cast<std::size_t>(got));
+    }
+}
+
+//! The files as a list of name length, name, size and bytes, which readFiles reads back.
+std::string writeFiles(const std::map<std::string, std::string, std::less<>>& files) {
+    std::string data;
+    const auto put = [&](const std::uint64_t value) { data.append(reinterpret_cast<const char*>(&value), sizeof(value)); };
+    for (const auto& [name, bytes] : files) {
+        put(name.size());
+        data += name;
+        put(bytes.size());
+        data += bytes;
+    }
+    return data;
+}
+
+std::optional<GtkWindowButtons> readFiles(const std::string_view data) {
+    GtkWindowButtons buttons;
+    std::size_t at = 0;
+    const auto take = [&](const std::size_t size) -> std::optional<std::string_view> {
+        if (data.size() - at < size)
+            return std::nullopt;
+        const std::string_view part = data.substr(at, size);
+        at += size;
+        return part;
+    };
+    const auto number = [&]() -> std::optional<std::uint64_t> {
+        const std::optional<std::string_view> part = take(sizeof(std::uint64_t));
+        if (!part)
+            return std::nullopt;
+        std::uint64_t value;
+        std::memcpy(&value, part->data(), sizeof(value));
+        return value;
+    };
+    while (at < data.size()) {
+        const std::optional<std::uint64_t> nameSize = number();
+        const std::optional<std::string_view> name = nameSize ? take(*nameSize) : std::nullopt;
+        const std::optional<std::uint64_t> size = name ? number() : std::nullopt;
+        const std::optional<std::string_view> bytes = size ? take(*size) : std::nullopt;
+        if (!bytes)
+            return std::nullopt;
+        buttons.files.emplace(std::string(*name), std::string(*bytes));
+    }
+    if (buttons.files.empty())
+        return std::nullopt;
+    return buttons;
+}
+
+//! GTK 3 and GTK 4 cannot share a process, so a child loads GTK 4 and draws the buttons before SDL and the tray start; a child that hangs is killed.
+std::optional<GtkWindowButtons> renderGtkWindowButtonsInChild() {
+    int pipeEnds[2];
+    if (pipe(pipeEnds) != 0)
+        return std::nullopt;
+    const pid_t child = fork();
+    if (child < 0) {
+        close(pipeEnds[0]);
+        close(pipeEnds[1]);
+        return std::nullopt;
+    }
+    if (child == 0) {
+        close(pipeEnds[0]);
+        const std::optional<GtkWindowButtons> buttons = renderGtkWindowButtons();
+        const std::string data = buttons ? writeFiles(buttons->files) : std::string();
+        const bool sent = writeAll(pipeEnds[1], data.data(), data.size());
+        close(pipeEnds[1]);
+        _exit(buttons && sent ? 0 : 1);
+    }
+    close(pipeEnds[1]);
+    const std::optional<std::string> data = readUntilClosed(pipeEnds[0], 5000);
+    close(pipeEnds[0]);
+    if (!data)
+        kill(child, SIGKILL);
+    int status = 0;
+    while (waitpid(child, &status, 0) < 0 && errno == EINTR) {
+    }
+    if (!data || !WIFEXITED(status) || WEXITSTATUS(status) != 0)
+        return std::nullopt;
+    return readFiles(*data);
+}
+
 //! The GNOME look comes from GTK itself, so the buttons follow the theme; KDE keeps the drawn buttons.
 WindowButtonLayout readLinuxLayout() {
     WindowButtonLayout layout = readDesktopLayout();
-    if (layout.style != "gnome" || !gtkWindowButtons)
+    if (layout.style != "gnome")
         return layout;
-    if (std::optional<GtkWindowButtons> buttons = renderGtkWindowButtons()) {
+    if (std::optional<GtkWindowButtons> buttons = gtkInProcess ? renderGtkWindowButtons() : renderGtkWindowButtonsInChild()) {
         layout.style = "gtk";
         layout.files = std::move(buttons->files);
     }
@@ -158,8 +284,10 @@ WindowButtonLayout readWindowsLayout() {
 
 }
 
-void drawWindowButtonsWithoutGtk() {
-    gtkWindowButtons = false;
+void keepGtkOutOfProcess() {
+    gtkInProcess = false;
+    //! The layout is read now, before SDL starts its threads and before a tray loads GTK 3, which the child would inherit.
+    getWindowButtonLayout();
 }
 
 const WindowButtonLayout& getWindowButtonLayout() {
