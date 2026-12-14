@@ -60,8 +60,9 @@ public:
         bindValue<QueryView<Response>>(model, this->name, view, [this](const QueryView<Response>&) {
             fatal(this->name + " is a query, and RmlUi cannot write into it");
         });
+        //! The events of the server do not reach a closed connection, so after a reconnect each query that has data or an error loads again.
         client.onOpen([this, alive = std::weak_ptr(self)] {
-            if (!alive.expired() && !view.error.empty())
+            if (!alive.expired() && (view.ready || !view.error.empty()))
                 refetch();
         });
         //! The data of the last user goes at once, so the next user never sees it.

@@ -3,7 +3,9 @@
 #include <string>
 #include <vector>
 
+#include <emscripten/emscripten.h>
 #include <emscripten/eventloop.h>
+#include <emscripten/html5.h>
 
 //! NOLINTNEXTLINE(readability-identifier-naming) The name is an emscripten JS library import from web/library.js.
 extern "C" int rmlkit_socket_origin(char* buffer, int size);
@@ -12,6 +14,8 @@ namespace RmlKit::Rpc {
 
 namespace {
 constexpr double reconnectDelay = 1000.0;
+//! A phone freezes a page in the background and its socket can die without a close event, so a page that comes back after this time connects again.
+constexpr double backgroundMilliseconds = 5000.0;
 
 //! A URL that starts with "/" goes to the host of the page, so a site behind TLS connects with wss://.
 std::string resolve(const std::string& url) {
@@ -26,10 +30,15 @@ std::string resolve(const std::string& url) {
 }
 
 Client::Socket::Socket(Client& client, const std::string& url) : client(client), url(resolve(url)) {
+    emscripten_set_visibilitychange_callback(this, false, [](int, const EmscriptenVisibilityChangeEvent* event, void* user) {
+        static_cast<Socket*>(user)->visibilityChanged(event->hidden != 0);
+        return false;
+    });
     connect();
 }
 
 Client::Socket::~Socket() {
+    emscripten_set_visibilitychange_callback(nullptr, false, nullptr);
     if (reconnectTimer)
         emscripten_clear_timeout(reconnectTimer);
     if (!socket)
@@ -74,6 +83,33 @@ void Client::Socket::connect() {
         self.reconnectLater();
         return true;
     });
+}
+
+void Client::Socket::visibilityChanged(const bool hidden) {
+    if (hidden) {
+        hiddenAt = emscripten_get_now();
+        return;
+    }
+    const bool longAway = hiddenAt > 0.0 && emscripten_get_now() - hiddenAt > backgroundMilliseconds;
+    hiddenAt = 0.0;
+    if (longAway)
+        reconnectNow();
+}
+
+void Client::Socket::reconnectNow() {
+    if (reconnectTimer) {
+        emscripten_clear_timeout(reconnectTimer);
+        connect();
+        return;
+    }
+    if (!socket)
+        return;
+    //! The delete drops the callbacks of the old socket, so its late close event does not start a second connection.
+    emscripten_websocket_close(socket, 1000, "");
+    emscripten_websocket_delete(socket);
+    socket = 0;
+    client.post([](Client& client) { client.closed(""); });
+    connect();
 }
 
 void Client::Socket::reconnectLater() {

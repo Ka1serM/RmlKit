@@ -28,10 +28,13 @@ private:
 #if PLATFORM_WEB
     void connect();
     void reconnectLater();
+    void reconnectNow();
+    void visibilityChanged(bool hidden);
 
     std::string url;
     EMSCRIPTEN_WEBSOCKET_T socket = 0;
     int reconnectTimer = 0;
+    double hiddenAt = 0.0;
 #else
     ix::WebSocket socket;
 #endif
