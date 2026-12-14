@@ -20,8 +20,7 @@ namespace RmlKit::UI {
 Application::Sdl::Sdl(const AppIdentity& identity) {
     SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "composition");
     setPlatformHints();
-    if (identity.tray)
-        keepGtkOutOfProcess();
+    getWindowButtonLayout();
     //! On Wayland, the app id must match the name of the launcher.
     if (!SDL_SetAppMetadata(PRODUCT_NAME, PRODUCT_VERSION, identity.id.c_str()))
         fatal(std::format("SDL_SetAppMetadata failed: {}", SDL_GetError()));

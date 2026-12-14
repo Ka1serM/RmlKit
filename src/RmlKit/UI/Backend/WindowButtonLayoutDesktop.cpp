@@ -28,9 +28,6 @@ namespace RmlKit::UI {
 
 namespace {
 
-//! False when GTK 4 must stay out of the process, which then draws the GTK buttons in a child process.
-bool gtkInProcess = true;
-
 #if PLATFORM_LINUX
 
 std::filesystem::path configHome() {
@@ -218,7 +215,7 @@ std::optional<GtkWindowButtons> readFiles(const std::string_view data) {
     return buttons;
 }
 
-//! GTK 3 and GTK 4 cannot share a process, so a child loads GTK 4 and draws the buttons before SDL and the tray start; a child that hangs is killed.
+//! GTK 4 cannot share a process with the GTK 3 of a tray or with SDL, so a child loads it and draws the buttons; a child that hangs is killed.
 std::optional<GtkWindowButtons> renderGtkWindowButtonsInChild() {
     int pipeEnds[2];
     if (pipe(pipeEnds) != 0)
@@ -252,10 +249,12 @@ std::optional<GtkWindowButtons> renderGtkWindowButtonsInChild() {
 
 //! The GNOME look comes from GTK itself, so the buttons follow the theme; KDE keeps the drawn buttons.
 WindowButtonLayout readLinuxLayout() {
+    //! The fork comes before GSettings, whose D-Bus thread would otherwise leave the child a held lock.
+    std::optional<GtkWindowButtons> buttons = desktopIs("KDE") ? std::nullopt : renderGtkWindowButtonsInChild();
     WindowButtonLayout layout = readDesktopLayout();
     if (layout.style != "gnome")
         return layout;
-    if (std::optional<GtkWindowButtons> buttons = gtkInProcess ? renderGtkWindowButtons() : renderGtkWindowButtonsInChild()) {
+    if (buttons) {
         layout.style = "gtk";
         layout.files = std::move(buttons->files);
     }
@@ -282,12 +281,6 @@ WindowButtonLayout readWindowsLayout() {
 
 #endif
 
-}
-
-void keepGtkOutOfProcess() {
-    gtkInProcess = false;
-    //! The layout is read now, before SDL starts its threads and before a tray loads GTK 3, which the child would inherit.
-    getWindowButtonLayout();
 }
 
 const WindowButtonLayout& getWindowButtonLayout() {

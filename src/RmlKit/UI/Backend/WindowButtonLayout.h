@@ -20,10 +20,7 @@ struct WindowButtonLayout {
     std::map<std::string, std::string, std::less<>> files;
 };
 
-//! GTK 3 of a tray and GTK 4 cannot share a process, so a child draws the GNOME buttons; call it before SDL starts and before anything loads GTK 3.
-void keepGtkOutOfProcess();
-
-//! Reads the layout once from the platform and the desktop settings: GNOME button-layout, the KWin buttons, or the GTK decoration layout.
+//! Reads the layout once from the desktop settings; the first call forks the child that draws the GTK buttons, so it comes before SDL and a tray start.
 const WindowButtonLayout& getWindowButtonLayout();
 
 //! A file under UI/Platform/WindowButtons/ from the layout; style.rcss is there on every platform, without styles when the buttons are drawn by RmlKit.
