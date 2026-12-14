@@ -46,9 +46,13 @@ Result<BlobStart> BlobServer::startUpload(Session& session, const std::string& k
     }
     std::error_code error;
     const std::uintmax_t existing = std::filesystem::file_size(*path, error);
-    const std::int64_t offset = error ? 0 : static_cast<std::int64_t>(existing);
-    if (offset > size)
-        return fail("blob-size", std::format("The partial file {} is larger than the blob.", Core::utf8(*path)));
+    std::int64_t offset = error ? 0 : static_cast<std::int64_t>(existing);
+    //! A partial file larger than the blob belongs to an older upload, so the upload starts again.
+    if (offset > size) {
+        if (std::filesystem::remove(*path, error); error)
+            return fail("blob-file", std::format("The server cannot remove {}.", Core::utf8(*path)));
+        offset = 0;
+    }
     return open(session, key, *path, "ab", size, offset);
 }
 
