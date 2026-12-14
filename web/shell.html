@@ -12,7 +12,7 @@
 :root { --page-background: #000000; --page-text: #fafafa; }
 @media (prefers-color-scheme: light) { :root { --page-background: #ffffff; --page-text: #0a0a0a; } }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--page-background); }
-#canvas { display: block; width: 100%; height: 100%; }
+#canvas { display: block; width: 100%; height: 100%; outline: none; }
 #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 18px; background: var(--page-background); color: var(--page-text); font: 14px system-ui, sans-serif; transition: opacity 0.3s; }
 #loader.done { opacity: 0; pointer-events: none; }
