@@ -161,6 +161,7 @@ private:
     //! Gives the event to the secondary window that it belongs to; false when it belongs to the main window.
     bool routeToWindow(SDL_Event& event);
 #if PLATFORM_WEB
+    void showPageColours();
     bool routePointer(SDL_Event& event);
     SecondaryWindow* overlayAt(Rml::Vector2f point) const;
     void raise(SecondaryWindow& overlay);
@@ -181,6 +182,7 @@ private:
     SecondaryWindow* keyWindow = nullptr;
     SecondaryWindow* draggedWindow = nullptr;
     Uint32 heldButtons = 0;
+    std::optional<bool> pageColoursLight;
 #endif
     LogRoute logRoute;
     LinkDrag linkDrag;

@@ -10,8 +10,6 @@
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 
-#include "RmlKit/UI/Backend/Styles.h"
-
 namespace RmlKit::UI {
 
 namespace {
@@ -55,10 +53,15 @@ bool changesValues(const SDL_Event& event) {
 }
 
 WindowView::WindowView(Window& window, const Rml::String& name, const bool textSelection, std::move_only_function<void()> close)
-    : window(window), context(window.openContext(name, textInput)), model(*context),
-      chrome(*context, model, window.getNative(), textSelection, [this] { this->close(); }), tooltip(*context), dragClone(*context), hotkeys(*context), pinch(*context),
+    : window(window), context(window.openContext(name, textInput)), model(*context), chrome(*context, model, window.getNative(), textSelection,
+                                                                                            [this] {
+                                                                                                this->close();
+                                                                                            }),
+      tooltip(*context), dragClone(*context), hotkeys(*context), pinch(*context),
       textSelection(textSelection ? std::make_optional<TextSelection>(*context) : std::nullopt),
-      textMenu(*context, this->textSelection ? &*this->textSelection : nullptr), close(std::move(close)) {}
+      textMenu(*context, this->textSelection ? &*this->textSelection : nullptr), close(std::move(close)) {
+    showMaximized();
+}
 
 double WindowView::nextFrameDelay() const {
     if (!window.drawable())
@@ -94,6 +97,12 @@ void WindowView::handle(SDL_Event& event) {
     switch (event.type) {
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
         return close();
+    case SDL_EVENT_WINDOW_MAXIMIZED:
+    case SDL_EVENT_WINDOW_RESTORED:
+    case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+    case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+        showMaximized();
+        break;
     case SDL_EVENT_TEXT_EDITING:
         return textInput.HandleEdit(event.edit);
     case SDL_EVENT_KEY_DOWN:
@@ -146,17 +155,13 @@ void WindowView::update() {
     model.takeChanged();
     lastUpdateNs = SDL_GetTicksNS();
     refreshArrivedTextures();
-    styleDocuments();
     context->Update();
     for (int extra = 0; extra < maxExtraUpdates && model.takeChanged(); ++extra)
         context->Update();
 }
 
-void WindowView::styleDocuments() {
-    Styles::applyColorScheme(*context);
-    const bool maximized = !overlaySize && window.maximized();
-    for (int i = 0; i < context->GetNumDocuments(); ++i)
-        context->GetDocument(i)->SetClass("window-maximized", maximized);
+void WindowView::showMaximized() {
+    context->ActivateTheme("window-maximized", !overlaySize && window.maximized());
 }
 
 void WindowView::refreshArrivedTextures() {

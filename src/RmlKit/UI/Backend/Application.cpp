@@ -14,6 +14,7 @@
 
 #include "RmlKit/UI/Backend/Autostart.h"
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Backend/Styles.h"
 #include "RmlKit/UI/Backend/WindowButtonLayout.h"
 
 namespace RmlKit::UI {
@@ -91,7 +92,6 @@ void Application::removeClosedWindows() {
             if (*reference == secondary.get())
                 *reference = nullptr;
 #endif
-        framePending = true;
         return true;
     });
 }
@@ -216,10 +216,10 @@ bool Application::iterate() {
     flushMotion();
     if (!running)
         return false;
-    removeClosedWindows();
     constexpr double dueWithinSeconds = 0.001;
     if (framePending || nextFrameDelay() <= dueWithinSeconds) {
         framePending = false;
+        removeClosedWindows();
         draw();
     }
     scheduleNextFrame();
@@ -229,6 +229,8 @@ bool Application::iterate() {
 void Application::dispatch(SDL_Event& event) {
     if (event.type == wakeEvent)
         return;
+    if (event.type == SDL_EVENT_SYSTEM_THEME_CHANGED)
+        Styles::systemThemeChanged();
     if (dispatcher.dispatch(event))
         return;
 #if !PLATFORM_WEB

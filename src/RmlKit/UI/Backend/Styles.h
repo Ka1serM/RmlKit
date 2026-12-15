@@ -45,13 +45,17 @@ public:
     static void use(std::span<const char* const> paths);
     //! Sheets read the scheme as RmlUi's @media (theme: light) and (theme: dark).
     static void setColorScheme(ColorScheme scheme);
+    static void systemThemeChanged();
     static bool isLight();
-    static void applyColorScheme(Rml::Context& context);
 
 private:
     static Styles& getInstance();
 
+    void applyColorScheme();
+
     int GetEventClasses() override;
+    void OnContextCreate(Rml::Context* context) override;
+    void OnContextDestroy(Rml::Context* context) override;
     void OnDocumentLoad(Rml::ElementDocument* document) override;
     void OnDocumentUnload(Rml::ElementDocument* document) override;
 
@@ -62,7 +66,9 @@ private:
     std::vector<Rml::String> library{std::begin(substrateStyles), std::end(substrateStyles)};
     //! What each document links itself; null when it links nothing.
     std::unordered_map<Rml::ElementDocument*, Rml::SharedPtr<Rml::StyleSheetContainer>> documents;
+    std::vector<Rml::Context*> contexts;
     ColorScheme scheme = ColorScheme::System;
+    bool light = false;
 };
 
 }

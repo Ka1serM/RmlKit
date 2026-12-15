@@ -32,7 +32,10 @@ public:
     Hotkeys& getHotkeys() { return hotkeys; }
 
     //! An overlay view has its own size in pixels; otherwise the view fills its window.
-    void setOverlaySize(Rml::Vector2i size) { overlaySize = size; }
+    void setOverlaySize(Rml::Vector2i size) {
+        overlaySize = size;
+        showMaximized();
+    }
     bool isTitleBarAt(float x, float y) const { return chrome.isTitleBarAt(x, y); }
 
     //! Multiplies the display scale, so every dp size in the view grows or shrinks; it applies on the next frame.
@@ -54,7 +57,7 @@ public:
 
 private:
     void update();
-    void styleDocuments();
+    void showMaximized();
     void refreshArrivedTextures();
 
     Window& window;

@@ -2,16 +2,20 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementDocument.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>
 #include <emscripten/emscripten.h>
 
 #include "RmlKit/UI/Backend/Hotkeys.h"
+#include "RmlKit/UI/Backend/Styles.h"
 
 namespace RmlKit::UI {
 
@@ -29,6 +33,12 @@ int textFieldKind(const Rml::Element& field) {
     if (type == "password")
         return 2;
     return type == "number" ? 4 : 1;
+}
+
+EM_JS(void, sendPageColours, (const char* background, const char* text), { Module.rmlkitSetPageColours(UTF8ToString(background), UTF8ToString(text)); });
+
+std::string hex(const Rml::Colourb colour) {
+    return std::format("#{:02x}{:02x}{:02x}", colour.red, colour.green, colour.blue);
 }
 
 //! A key or a text from outside SDL needs a frame, and an SDL event wakes the loop for it.
@@ -133,7 +143,9 @@ SecondaryWindow* Application::overlayAt(const Rml::Vector2f point) const {
 }
 
 void Application::raise(SecondaryWindow& overlay) {
-    const auto found = std::ranges::find_if(windows, [&](const std::unique_ptr<SecondaryWindow>& secondary) { return secondary.get() == &overlay; });
+    const auto found = std::ranges::find_if(windows, [&](const std::unique_ptr<SecondaryWindow>& secondary) {
+        return secondary.get() == &overlay;
+    });
     std::rotate(found, found + 1, windows.end());
 }
 
@@ -196,9 +208,25 @@ bool Application::routeToWindow(SDL_Event& event) {
     }
 }
 
+//! The page takes the colours of the app's document, so it shows them before the first frame and on the next visit.
+void Application::showPageColours() {
+    Rml::Context& context = getContext();
+    for (int index = 0; index < context.GetNumDocuments(); ++index) {
+        const Rml::ElementDocument& document = *context.GetDocument(index);
+        const Rml::Colourb background = document.GetComputedValues().background_color();
+        if (!document.IsVisible() || background.alpha == 0)
+            continue;
+        sendPageColours(hex(background).c_str(), hex(document.GetComputedValues().color()).c_str());
+        pageColoursLight = Styles::isLight();
+        return;
+    }
+}
+
 void Application::draw() {
     if (!view.prepare())
         return;
+    if (pageColoursLight != Styles::isLight())
+        showPageColours();
     std::vector<Window::Layer> layers;
     layers.reserve(windows.size() + 1);
     layers.push_back({getContext(), {}});

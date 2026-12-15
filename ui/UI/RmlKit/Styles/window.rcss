@@ -9,9 +9,11 @@ body {
     mask-image: linear-gradient(#ffffff, #ffffff);
 }
 
-body.window-maximized {
-    border-radius: 0;
-    mask-image: none;
+@media (theme: window-maximized) {
+    body {
+        border-radius: 0;
+        mask-image: none;
+    }
 }
 
 img, svg {

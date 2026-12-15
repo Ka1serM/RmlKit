@@ -24,6 +24,16 @@ Rml::SharedPtr<Rml::StyleSheetContainer> load(const Rml::String& path) {
     return sheet;
 }
 
+bool resolvesLight(const ColorScheme scheme) {
+    if (scheme == ColorScheme::System)
+        return SDL_GetSystemTheme() == SDL_SYSTEM_THEME_LIGHT;
+    return scheme == ColorScheme::Light;
+}
+
+void activateScheme(Rml::Context& context, const bool light) {
+    context.ActivateTheme("light", light);
+    context.ActivateTheme("dark", !light);
+}
 }
 
 Styles::Styles() {
@@ -33,6 +43,7 @@ Styles::Styles() {
 #ifdef RMLKIT_SCHEME
     scheme = ColorScheme::RMLKIT_SCHEME;
 #endif
+    light = resolvesLight(scheme);
     Rml::RegisterPlugin(this);
 }
 
@@ -55,24 +66,39 @@ void Styles::use(const std::span<const char* const> paths) {
 }
 
 void Styles::setColorScheme(const ColorScheme scheme) {
-    getInstance().scheme = scheme;
+    Styles& styles = getInstance();
+    styles.scheme = scheme;
+    styles.applyColorScheme();
+}
+
+void Styles::systemThemeChanged() {
+    getInstance().applyColorScheme();
 }
 
 bool Styles::isLight() {
-    const ColorScheme scheme = getInstance().scheme;
-    if (scheme == ColorScheme::System)
-        return SDL_GetSystemTheme() == SDL_SYSTEM_THEME_LIGHT;
-    return scheme == ColorScheme::Light;
+    return getInstance().light;
 }
 
-void Styles::applyColorScheme(Rml::Context& context) {
-    const bool light = isLight();
-    context.ActivateTheme("light", light);
-    context.ActivateTheme("dark", !light);
+void Styles::applyColorScheme() {
+    const bool next = resolvesLight(scheme);
+    if (next == light)
+        return;
+    light = next;
+    for (Rml::Context* context : contexts)
+        activateScheme(*context, light);
 }
 
 int Styles::GetEventClasses() {
-    return EVT_DOCUMENT;
+    return EVT_BASIC | EVT_DOCUMENT;
+}
+
+void Styles::OnContextCreate(Rml::Context* context) {
+    contexts.push_back(context);
+    activateScheme(*context, light);
+}
+
+void Styles::OnContextDestroy(Rml::Context* context) {
+    std::erase(contexts, context);
 }
 
 void Styles::OnDocumentLoad(Rml::ElementDocument* document) {

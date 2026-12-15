@@ -11,7 +11,8 @@
 <style>
 @RMLKIT_PAGE_COLORS@
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--page-background); }
-#canvas { display: block; width: 100%; height: 100%; outline: none; }
+/*! Safari 26 samples the page colour once after load, but follows the background of a fixed element at the edge that a hit test finds. */
+#canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; outline: none; background: var(--page-background); }
 #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 18px; background: var(--page-background); color: var(--page-text); font: 14px system-ui, sans-serif; transition: opacity 0.3s; }
 #loader.done { opacity: 0; pointer-events: none; }
@@ -30,7 +31,8 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 #loader.error #status { color: #ff4655; }
 html.cached #loader:not(.error) > * { visibility: hidden; }
 #link-drag { position: fixed; cursor: grab; }
-#keyboard { position: fixed; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; caret-color: transparent; pointer-events: none; }
+/*! Safari 26 tints its bars with the background of a fixed element at the top, also an invisible one. */
+#keyboard { position: fixed; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; background: transparent; font-size: 16px; caret-color: transparent; pointer-events: none; }
 </style>
 <script>
 //! Asking for an adapter starts the browser's GPU process while the build downloads, so the app's own request later returns at once.
@@ -216,16 +218,14 @@ Module.rmlkitCopy = text => {
 document.addEventListener('click', finishPendingCopy, true);
 document.addEventListener('keyup', finishPendingCopy, true);
 //! SDL resizes the canvas in the resize event, which clears it. A frame that the app draws later shows the cleared canvas.
-let resizePending = false;
 let resizeApplying = false;
 window.addEventListener('resize', event => {
     if (resizeApplying) return;
     event.stopImmediatePropagation();
-    resizePending = true;
+    //! The wasm exports exist only after the download, and SDL reads the size of the page when it starts.
+    try { Module.ccall('rmlkit_resize_pending', null, [], []); } catch { return; }
 }, true);
 Module.rmlkitApplyResize = () => {
-    if (!resizePending) return;
-    resizePending = false;
     resizeApplying = true;
     window.dispatchEvent(new Event('resize'));
     resizeApplying = false;
