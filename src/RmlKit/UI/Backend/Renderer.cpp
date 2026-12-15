@@ -69,6 +69,30 @@ NoorRHI::float4 blurWeights(const float sigma) {
 
 }
 
+std::optional<DecodedImage> decodeImage(const std::string_view file) {
+    const std::unique_ptr<plutovg_surface_t, decltype(&plutovg_surface_destroy)> surface(
+        plutovg_surface_load_from_image_data(file.data(), static_cast<int>(file.size())), plutovg_surface_destroy);
+    if (!surface)
+        return std::nullopt;
+    const int width = plutovg_surface_get_width(surface.get());
+    const int height = plutovg_surface_get_height(surface.get());
+    const int stride = plutovg_surface_get_stride(surface.get());
+    const unsigned char* const data = plutovg_surface_get_data(surface.get());
+    DecodedImage image{.pixels = std::vector<Rml::byte>(static_cast<std::size_t>(width) * height * 4), .dimensions = {width, height}};
+    Rml::byte* target = image.pixels.data();
+    for (int y = 0; y < height; ++y) {
+        const auto* const row = reinterpret_cast<const std::uint32_t*>(data + static_cast<std::ptrdiff_t>(y) * stride);
+        for (int x = 0; x < width; ++x) {
+            const std::uint32_t argb = row[x];
+            *target++ = static_cast<Rml::byte>(argb >> 16);
+            *target++ = static_cast<Rml::byte>(argb >> 8);
+            *target++ = static_cast<Rml::byte>(argb);
+            *target++ = static_cast<Rml::byte>(argb >> 24);
+        }
+    }
+    return image;
+}
+
 Renderer::Renderer(NoorRHI::Device& device, const NoorRHI::ImageFormat targetFormat, const std::uint32_t samples)
     : device(device), commands(device), colorFormat(targetFormat), layerSamples(samples) {
     openPipelines();
@@ -297,8 +321,7 @@ void Renderer::beginPass(const NoorRHI::Image& target, const bool clear) {
     endPass();
     const bool layer = isLayer(target);
     ++counts.passes;
-    commands.beginRender(
-        {.color = &target, .depth = layer ? &stencil : nullptr, .clear = clear, .clearColor = {0.0f, 0.0f, 0.0f, 0.0f}, .loadDepth = true});
+    commands.beginRender({.color = &target, .depth = layer ? &stencil : nullptr, .clear = clear, .clearColor = {0.0f, 0.0f, 0.0f, 0.0f}, .loadDepth = true});
     passTarget = target;
     passLayer = layer;
     applyScissor();
@@ -307,7 +330,9 @@ void Renderer::beginPass(const NoorRHI::Image& target, const bool clear) {
 }
 
 bool Renderer::isLayer(const NoorRHI::Image& image) const {
-    return std::ranges::any_of(layers, [&](const NoorRHI::Image& layer) { return layer == image; });
+    return std::ranges::any_of(layers, [&](const NoorRHI::Image& layer) {
+        return layer == image;
+    });
 }
 
 void Renderer::endPass() {
@@ -553,30 +578,13 @@ Rml::TextureHandle Renderer::loadImageFile(Rml::Vector2i& textureDimensions, con
         Rml::Log::Message(Rml::Log::LT_ERROR, "The image '%s' could not be read.", source.c_str());
         return {};
     }
-    const std::unique_ptr<plutovg_surface_t, decltype(&plutovg_surface_destroy)> surface(
-        plutovg_surface_load_from_image_data(file.data(), static_cast<int>(file.size())), plutovg_surface_destroy);
-    if (!surface) {
+    const std::optional<DecodedImage> image = decodeImage(file);
+    if (!image) {
         Rml::Log::Message(Rml::Log::LT_ERROR, "The image '%s' is not a PNG or JPEG file.", source.c_str());
         return {};
     }
-    const int width = plutovg_surface_get_width(surface.get());
-    const int height = plutovg_surface_get_height(surface.get());
-    const int stride = plutovg_surface_get_stride(surface.get());
-    const unsigned char* const data = plutovg_surface_get_data(surface.get());
-    std::vector<Rml::byte> pixels(static_cast<std::size_t>(width) * height * 4);
-    Rml::byte* target = pixels.data();
-    for (int y = 0; y < height; ++y) {
-        const auto* const row = reinterpret_cast<const std::uint32_t*>(data + static_cast<std::ptrdiff_t>(y) * stride);
-        for (int x = 0; x < width; ++x) {
-            const std::uint32_t argb = row[x];
-            *target++ = static_cast<Rml::byte>(argb >> 16);
-            *target++ = static_cast<Rml::byte>(argb >> 8);
-            *target++ = static_cast<Rml::byte>(argb);
-            *target++ = static_cast<Rml::byte>(argb >> 24);
-        }
-    }
-    textureDimensions = {width, height};
-    return GenerateTexture(pixels, textureDimensions);
+    textureDimensions = image->dimensions;
+    return GenerateTexture(image->pixels, textureDimensions);
 }
 
 Rml::TextureHandle Renderer::GenerateTexture(const Rml::Span<const Rml::byte> source, const Rml::Vector2i sourceDimensions) {
@@ -662,7 +670,8 @@ Rml::LayerHandle Renderer::PushLayer() {
 const NoorRHI::Image& Renderer::acquireLayer() {
     if (layerCount == layers.size()) {
         //! A layer of one sample is drawn from in place of a resolve.
-        const NoorRHI::ImageUsage usage = layerSamples > 1 ? NoorRHI::ImageUsage::ColorAttachment : NoorRHI::ImageUsage::ColorAttachment | NoorRHI::ImageUsage::Sampled;
+        const NoorRHI::ImageUsage usage =
+            layerSamples > 1 ? NoorRHI::ImageUsage::ColorAttachment : NoorRHI::ImageUsage::ColorAttachment | NoorRHI::ImageUsage::Sampled;
         layers.push_back(openImage(viewport, colorFormat, usage, layerSamples));
         layerUses.emplace_back();
     }

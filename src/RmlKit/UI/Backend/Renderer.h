@@ -50,6 +50,14 @@ enum class TextureMode : std::uint32_t {
     MaskAlpha,
 };
 
+struct DecodedImage {
+    std::vector<Rml::byte> pixels;
+    Rml::Vector2i dimensions;
+};
+
+//! Gives premultiplied RGBA pixels of a PNG or JPEG file, on any thread.
+std::optional<DecodedImage> decodeImage(std::string_view file);
+
 class Renderer final : public Rml::RenderInterface {
 public:
     //! samples is 1 or 4, because WebGPU renders with no other count.
