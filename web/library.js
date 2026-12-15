@@ -1,8 +1,4 @@
 addToLibrary({
-    //! SDL sizes the canvas by this ratio, and a phone at 3 or more fills over twice the pixels of 2 with no difference that a reader can see.
-    emscripten_get_device_pixel_ratio__proxy: 'sync',
-    emscripten_get_device_pixel_ratio: () => Math.min(devicePixelRatio, 2),
-
     //! A phone has a coarse pointer and no fine one, and a laptop with a touch screen has both.
     rmlkit_coarse_pointer__proxy: 'sync',
     rmlkit_coarse_pointer__sig: 'i',
