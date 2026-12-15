@@ -289,8 +289,13 @@ splitter.horizontal { height: 6dp; cursor: ns-resize; }
 
 .text-menu .menu-separator { height: 1dp; margin: 4dp 0; background-color: #e0e0e0; }
 
+/*! The icons are white, so an icon takes the colour of the text. */
+svg { image-color: #000000; }
+
 @media (theme: dark) {
     body { color: #ffffff; background-color: #121212; }
+
+    svg { image-color: #ffffff; }
 
     a { color: #9e9eff; }
 

@@ -26,6 +26,8 @@ SDL_Window* Window::create(const WindowOptions& options) {
     SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (transparent)
         flags |= SDL_WINDOW_TRANSPARENT;
+    if (options.hidden)
+        flags |= SDL_WINDOW_HIDDEN;
     SDL_Window* window = SDL_CreateWindow(options.title.c_str(), windowWidth, windowHeight, flags);
     if (!window)
         fatal(std::format("SDL_CreateWindow failed: {}", SDL_GetError()));

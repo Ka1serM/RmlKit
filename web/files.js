@@ -147,7 +147,10 @@ async function rmlkitCollectEntry(entry, path, entries) {
 
 async function rmlkitMountDrop(x, y, dropped) {
     const entries = [];
-    for (const entry of dropped) await rmlkitCollectEntry(entry, entry.name, entries);
+    for (const entry of dropped) {
+        if (entry instanceof File) entries.push({path: entry.name, file: entry});
+        else await rmlkitCollectEntry(entry, entry.name, entries);
+    }
     const root = `/mnt/drop/${rmlkitMountCount++}`;
     await rmlkitMount(root, entries);
     for (const entry of dropped)
@@ -161,7 +164,9 @@ if (typeof document !== 'undefined') document.addEventListener('drop', event => 
     event.stopPropagation();
     const canvas = Module.canvas.getBoundingClientRect();
     //! An item of a DataTransfer gives its entry only during the drop event.
-    const dropped = Array.from(event.dataTransfer.items, item => item.webkitGetAsEntry()).filter(Boolean);
+    const entries = Array.from(event.dataTransfer.items, item => item.webkitGetAsEntry?.()).filter(Boolean);
+    //! A browser without entries, or a DataTransfer made by a script, gives only the plain files.
+    const dropped = entries.length ? entries : Array.from(event.dataTransfer.files);
     rmlkitMountDrop(event.clientX - canvas.left, event.clientY - canvas.top, dropped)
         .catch(error => console.error('The dropped files cannot mount:', error))
         .finally(() => Module.ccall('rmlkit_file_drop_complete', null, [], []));

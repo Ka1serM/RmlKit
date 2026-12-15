@@ -2,6 +2,9 @@
 
 body { font-family: Inter; font-weight: normal; font-style: normal; color: #fafafa; background-color: #0a0a0a; font-size: 14dp; line-height: 1.43; }
 
+/*! The icons are white, so an icon takes the colour of the text unless a component gives it another. */
+svg { image-color: #fafafa; }
+
 scrollbarvertical sliderbar { background-color: #ffffff1a; border-radius: 3dp; width: 6dp; min-height: 24dp; }
 
 scrollbarvertical sliderbar:hover { background-color: #ffffff33; }
@@ -457,7 +460,7 @@ video.maximized { background-color: #000000; }
 
 .export-count { font-family: "JetBrains Mono"; color: #a1a1a1; }
 
-.table { border-color: #ffffff1a; border-radius: 8dp; background-color: transparent; }
+.table { border-color: #ffffff1a; border-radius: 8dp; }
 
 .table-head { border-bottom-color: #ffffff1a; background-color: transparent; height: 40dp; padding: 0 8dp; }
 
@@ -680,7 +683,7 @@ tabset panel { display: block; }
 
 .menu-hint { margin-left: auto; padding-left: 16dp; font-size: 12dp; color: #a1a1a1; letter-spacing: 1dp; }
 
-.table-row { display: flex; align-items: center; height: 48dp; padding: 0 8dp; box-sizing: border-box; border-bottom-width: 1dp; border-bottom-color: #ffffff1a; }
+.table-row { display: flex; align-items: center; min-height: 48dp; padding: 8dp 8dp; box-sizing: border-box; border-bottom-width: 1dp; border-bottom-color: #ffffff1a; }
 
 .table-row:hover { background-color: #26262680; }
 
@@ -1219,16 +1222,17 @@ select selectvalue { height: 34dp; line-height: 34dp; }
 
 @keyframes caret-blink { from { opacity: 1; } 20% { opacity: 1; } 50% { opacity: 0; } 70% { opacity: 1; } to { opacity: 1; } }
 
-.side-nav, .side-nav-account { border-color: #ffffff1a; }
+.side-nav { border-color: #ffffff1a; }
 
 .side-nav.drawer { background-color: #0a0a0a; }
 
 @media (theme: light) {
-    .side-nav, .side-nav-account { border-color: #e5e5e5; }
+    .side-nav { border-color: #e5e5e5; }
 
     .side-nav.drawer { background-color: #ffffff; }
 
     body { color: #0a0a0a; background-color: #ffffff; }
+    svg { image-color: #0a0a0a; }
 
     scrollbarvertical sliderbar { background-color: #0000001a; }
 
@@ -1592,7 +1596,7 @@ select selectvalue { height: 34dp; line-height: 34dp; }
 
     .export-count { color: #737373; }
 
-    .table { border-color: #e5e5e5; background-color: transparent; }
+    .table { border-color: #e5e5e5; }
 
     .table-head { border-bottom-color: #e5e5e5; background-color: transparent; }
 

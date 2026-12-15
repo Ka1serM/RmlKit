@@ -167,6 +167,10 @@ Server::Server(ServerOptions options)
     service->onclose = [this](const Channel& channel) {
         inboxes.erase(channel->io());
         currentGroup().channels.erase(channel);
+        if (const std::shared_ptr<Session> session = sessionOf(*channel); session && closed)
+            post([this, session] {
+                closed(*session);
+            });
     };
     service->onmessage = [this](const Channel& channel, const std::string& message) {
         if (const auto inbox = inboxes.find(channel->io()); inbox != inboxes.end())
@@ -227,6 +231,10 @@ void Server::runTimers() {
         next->due += next->interval;
         lock.lock();
     }
+}
+
+void Server::onClose(std::function<void(const Session&)> action) {
+    closed = std::move(action);
 }
 
 void Server::post(std::move_only_function<void()> action) {

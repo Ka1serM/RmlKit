@@ -90,8 +90,11 @@ void Styles::apply(Rml::ElementDocument& document, const Rml::StyleSheetContaine
     const Rml::SharedPtr<Rml::StyleSheetContainer> sheet = std::make_shared<Rml::StyleSheetContainer>();
     for (const Rml::String& path : library)
         sheet->MergeStyleSheetContainer(*load(path));
+    for (const char* path : windowStyles)
+        sheet->MergeStyleSheetContainer(*load(path));
     if (own)
         sheet->MergeStyleSheetContainer(*own);
+    sheet->MergeStyleSheetContainer(*load(utilityStyles));
     document.SetStyleSheetContainer(sheet);
 }
 

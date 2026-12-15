@@ -4,7 +4,7 @@
 
 namespace RmlKit::Rpc {
 
-//! Mbed TLS reads the Windows root store but not a Linux one, so on Linux the options point at the PEM bundle of the distribution.
+//! The options point at the PEM bundle of the distribution on Linux and carry the roots of the Root store as PEM on Windows.
 ix::SocketTLSOptions systemTlsOptions();
 
 }

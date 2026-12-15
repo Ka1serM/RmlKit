@@ -79,7 +79,15 @@ Rml::String Tooltip::markupOf(const Rml::Element& host) {
 
 Rml::Element* Tooltip::bubble() const {
     Rml::ElementDocument* document = context.GetDocument("main");
-    return document ? document->GetElementById("tooltip") : nullptr;
+    if (!document)
+        return nullptr;
+    if (Rml::Element* found = document->GetElementById("tooltip"))
+        return found;
+    //! A document without its own bubble gets one, so an app shows tooltips without markup for them.
+    Rml::Element* created = document->AppendChild(document->CreateElement("div"));
+    created->SetId("tooltip");
+    created->SetClassNames("tooltip floating");
+    return created;
 }
 
 void Tooltip::show(const Rml::Element& host, Rml::Vector2f cursor) {

@@ -379,6 +379,15 @@
 .max-w-xl { max-width: 576dp; }
 .max-w-2xl { max-width: 672dp; }
 .max-w-full { max-width: 100%; }
+.max-h-32 { max-height: 128dp; }
+.max-h-40 { max-height: 160dp; }
+.max-h-48 { max-height: 192dp; }
+.max-h-60 { max-height: 240dp; }
+.max-h-64 { max-height: 256dp; }
+.max-h-72 { max-height: 288dp; }
+.max-h-80 { max-height: 320dp; }
+.max-h-96 { max-height: 384dp; }
+.max-h-full { max-height: 100%; }
 .box-border { box-sizing: border-box; }
 .box-content { box-sizing: content-box; }
 .relative { position: relative; }
@@ -415,3 +424,16 @@
 .size-5 { width: 20dp; height: 20dp; }
 .size-6 { width: 24dp; height: 24dp; }
 .size-8 { width: 32dp; height: 32dp; }
+
+/*! A phone is narrower than 560dp: phone-hide hides there, phone-only shows only there, phone-wrap wraps a row and phone-full takes a whole line. */
+.phone-only { display: none; }
+
+@media (max-width: 560dp) {
+    .phone-hide { display: none; }
+
+    .phone-only { display: block; }
+
+    .phone-wrap { flex-wrap: wrap; }
+
+    .phone-full { flex: 1 1 100%; }
+}

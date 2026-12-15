@@ -27,13 +27,11 @@ public:
     Catalog(const Catalog&) = delete;
     Catalog& operator=(const Catalog&) = delete;
 
-    void toggleSidebar();
     void open(const Rml::String& page) { show(page); }
     std::vector<Page> matching(const Rml::String& text) const;
 
 private:
     void onSearch(Rml::Event& event);
-    void toggleDrawer();
     void pick(const Rml::String& page);
     void openLink(const Rml::String& address);
     void step(int offset);
@@ -42,9 +40,6 @@ private:
     Show show;
     Rml::String search;
     std::vector<Page> pages;
-    bool sidebar = true;
-    //! A phone layout shows the pages as a drawer over the page, and this opens it.
-    bool drawer = false;
 };
 
 }

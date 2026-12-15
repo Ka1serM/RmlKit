@@ -1,0 +1,1 @@
+<a class="category-item side-nav-link ${class}" tooltip="${label}" data-class-active="navigation.view == '${view}'${?active  || ${active}}" data-event-click="sideNavDrawer = false; showView('${view}')"><svg src="/UI/RmlKit/Icons/icon-${icon}.svg"/><span class="side-nav-label">${label}</span></a>

@@ -26,6 +26,8 @@ struct WindowOptions {
     const NoorRHI::ExtensionProvider* extensions = nullptr;
     //! Text outside text fields selects like a web page. A desktop app does not do this, and when it is off the window has no selection code at all.
     bool textSelection = PLATFORM_WEB;
+    //! The window starts hidden, and the app shows it later.
+    bool hidden = false;
 };
 
 //! Where the CPU time of the last frame of a window went, in milliseconds.

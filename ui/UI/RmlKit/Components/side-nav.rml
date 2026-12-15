@@ -1,0 +1,9 @@
+<div class="side-nav-frame ${class}">
+    <div class="side-nav-scrim" data-class-open="sideNavDrawer" data-event-click="sideNavDrawer = false"></div>
+    <nav class="side-nav" data-class-narrow="!sideNavWide" data-class-drawer="sideNavDrawer">
+        <div class="side-nav-head">${?title <span class="side-nav-title">${title}</span>}<button class="icon-button side-nav-toggle" tooltip="Show or hide the labels" hotkey="Mod+B" data-event-click="toggleSideNav()"><svg src="/UI/RmlKit/Icons/icon-panel-left.svg"/></button></div>
+        <div class="side-nav-top" slot="top"></div>
+        <div class="side-nav-pages" slot=""></div>
+        <div class="side-nav-foot" slot="foot"></div>
+    </nav>
+</div>

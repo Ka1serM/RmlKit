@@ -86,18 +86,32 @@ void insertIntoRoot(Rml::String& markup, const Rml::String& attributes) {
     markup.insert(end, attributes);
 }
 
-Rml::Element* lastSlot(Rml::Element& element) {
-    for (int index = element.GetNumChildren() - 1; index >= 0; --index)
-        if (Rml::Element* slot = lastSlot(*element.GetChild(index)))
-            return slot;
-    return element.HasAttribute("slot") ? &element : nullptr;
+bool isContentSlot(const Rml::String& name) {
+    return name.empty() || name == "optional";
+}
+
+//! The root carries the slot that the parent component gave it, so only the elements below it are slots of this component.
+void collectSlots(Rml::Element& element, ComponentHandler::Slots& slots) {
+    for (int index = 0; index < element.GetNumChildren(); ++index) {
+        Rml::Element& child = *element.GetChild(index);
+        if (child.HasAttribute("slot")) {
+            const Rml::String name = child.GetAttribute<Rml::String>("slot", "");
+            if (isContentSlot(name))
+                slots.content = &child;
+            else
+                slots.named[name] = &child;
+        }
+        collectSlots(child, slots);
+    }
 }
 
 void clearSlots(Rml::Element& element, const Rml::Element& kept) {
-    if (&element != &kept)
-        element.RemoveAttribute("slot");
-    for (int index = 0; index < element.GetNumChildren(); ++index)
-        clearSlots(*element.GetChild(index), kept);
+    for (int index = 0; index < element.GetNumChildren(); ++index) {
+        Rml::Element& child = *element.GetChild(index);
+        if (&child != &kept)
+            child.RemoveAttribute("slot");
+        clearSlots(child, kept);
+    }
 }
 
 }
@@ -127,18 +141,33 @@ Rml::Element* ComponentHandler::ElementStart(Rml::XMLParser* parser, const Rml::
     if (!Rml::Factory::InstanceElementText(parent, markup) || parent->GetNumChildren() != children + 1)
         fatal(std::format("{} must hold one root element", path));
     Rml::Element& root = *parent->GetLastChild();
-    Rml::Element* slot = lastSlot(root);
-    if (!slot)
-        slot = &root;
-    clearSlots(root, *slot);
+    Slots slots{.component = name, .root = &root, .content = &root};
+    collectSlots(root, slots);
+    clearSlots(root, *slots.content);
     parser->PushDefaultHandler();
-    openSlots.push_back(slot);
-    return slot;
+    openSlots.push_back(std::move(slots));
+    return openSlots.back().content;
 }
 
 bool ComponentHandler::ElementEnd(Rml::XMLParser*, const Rml::String&) {
-    Rml::Element* slot = openSlots.back();
+    const Slots slots = std::move(openSlots.back());
     openSlots.pop_back();
+    Rml::Element* slot = slots.content;
+    for (int index = 0; index < slot->GetNumChildren();) {
+        Rml::Element* child = slot->GetChild(index);
+        const Rml::String name = child->GetAttribute<Rml::String>("slot", "");
+        if (isContentSlot(name)) {
+            ++index;
+            continue;
+        }
+        const auto target = slots.named.find(name);
+        if (target == slots.named.end())
+            fatal(std::format("The component {} has no slot {}", slots.component, name));
+        child->RemoveAttribute("slot");
+        target->second->AppendChild(slot->RemoveChild(child));
+    }
+    if (slot == slots.root)
+        return true;
     const bool optional = slot->GetAttribute<Rml::String>("slot", "") == "optional";
     slot->RemoveAttribute("slot");
     if (optional && slot->GetNumChildren() == 0)

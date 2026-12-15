@@ -3,8 +3,8 @@
 #include <concepts>
 #include <expected>
 #include <memory>
-#include <vector>
 #include <optional>
+#include <vector>
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Core.h>
@@ -25,6 +25,7 @@
 #include "RmlKit/UI/Backend/Window.h"
 #include "RmlKit/UI/Backend/WindowView.h"
 #include "RmlKit/UI/Controllers/LogsController.h"
+#include "RmlKit/UI/Controllers/SideNavController.h"
 #include "RmlKit/UI/Models/Model.h"
 #include "RmlKit/UI/Models/Scope.h"
 #include "RmlKit/UI/Models/State.h"
@@ -38,7 +39,7 @@ struct AppIdentity {
     Rml::String categories;
     //! The WebSocket URL of the app's server, for example "ws://127.0.0.1:9080". On the web, a path such as "/rpc" goes to the host of the page.
     Rml::String server;
-    //! An app that shows a Tray sets this. SDL draws the tray menu with GTK 3, which cannot share a process with GTK 4, so the GNOME window buttons are then drawn by RmlKit.
+    //! Set by an app with a Tray: SDL draws its menu with GTK 3, which cannot share a process with GTK 4, so RmlKit draws the GNOME window buttons.
     bool tray = false;
 };
 
@@ -72,7 +73,7 @@ public:
     bool iterate();
     void stopJobs() { dispatcher.stopJobs(); }
 #if PLATFORM_WEB
-    //! web/shell.html asks this inside a touch, as a phone opens its keyboard only for a focus that the touch itself makes. It returns 0 for no text field at the point in CSS pixels, else 1 for text, 2 for a password, 3 for several lines and 4 for a number.
+    //! web/shell.html asks this in a touch, as a phone opens its keyboard only then: 0 no field, 1 text, 2 password, 3 several lines, 4 number.
     int touchTextField(Rml::Vector2f point);
     //! The text and the keys of the phone keyboard go to the window of the touched field.
     void typeText(const char* text);
@@ -107,7 +108,7 @@ protected:
     //! Draws the frame statistics over every window, the ones that open later too; on the web, over the main window, which also draws the overlays.
     void setStatsShown(bool shown);
     bool areStatsShown() const { return statsShown; }
-    //! Scales every dp size in every window, the ones that open later too: 1 is the display's own size. On the desktop, Ctrl and the wheel, Ctrl+Plus, Ctrl+Minus and Ctrl+0 step it like a browser zoom; on the web the browser zooms the page itself.
+    //! Scales every dp size in every window, also later ones, where 1 is the display's size; Ctrl with the wheel, Plus, Minus or 0 steps it.
     void setScale(float value);
     float getScale() const { return scale; }
     //! Steps the scale up or down through the browser zoom levels, or back to 1 for 0.
@@ -137,7 +138,7 @@ private:
         static void setPlatformHints();
     };
 
-    //! On Linux, writes the app's launcher and assets/icon.svg or assets/icon.png to the user's data folder, so the desktop lists the app and shows its icon on Wayland. It keeps a launcher that the user edited, and does nothing in a Flatpak, on Windows, on the web, or without an icon.
+    //! On Linux, writes the launcher and assets/icon.svg or icon.png to the user's data folder; it keeps a launcher that the user edited.
     static std::expected<void, Core::Error> installDesktopEntry(const AppIdentity& identity);
 #if PLATFORM_WINDOWS
     static bool SDLCALL watchEvent(void* application, SDL_Event* event);
@@ -187,6 +188,7 @@ private:
     Router router;
     MessageBoxService messageBoxes;
     LogsController logs;
+    SideNavController sideNav;
 #ifndef NDEBUG
     std::optional<DevTools> devTools;
 #endif

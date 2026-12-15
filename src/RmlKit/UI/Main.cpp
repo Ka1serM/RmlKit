@@ -3,6 +3,7 @@
 #include <format>
 #include <string>
 
+#include "RmlKit/UI/Backend/Autostart.h"
 #include "RmlKit/UI/Backend/Fatal.h"
 
 #define SDL_MAIN_HANDLED
@@ -85,7 +86,10 @@ SDL_AppResult iterate(Application& app) {
 int enter(int argc, char** argv, const SDL_AppInit_func init) {
     SDL_SetMainReady();
     return SDL_EnterAppMainCallbacks(
-        argc, argv, init, [](void* state) { return iterate(*static_cast<Application*>(state)); },
+        argc, argv, init,
+        [](void* state) {
+            return iterate(*static_cast<Application*>(state));
+        },
         [](void* state, SDL_Event* event) {
             static_cast<Application*>(state)->handle(*event);
             return SDL_APP_CONTINUE;
@@ -107,12 +111,14 @@ SDL_AppResult startApplication(void** state, std::unique_ptr<Application> app) {
 }
 
 int enterMainCallbacks(int argc, char** argv, const NoorRHI::DeviceNeeds& needs, const SDL_AppInit_func init) {
+    readStartArguments(argc, argv);
     Window::setDeviceNeeds(needs);
 #if PLATFORM_WEB
     NoorRHI::requestDevice(needs, [argc, argv, init](const std::expected<void, NoorRHI::Error> ready) {
         if (!ready)
-            return showError(std::format("{} needs WebGPU, which this browser does not give the page. Open it in a current Chrome, Edge, Safari or Firefox.\n\n{}",
-                                         PRODUCT_NAME, ready.error().message));
+            return showError(
+                std::format("{} needs WebGPU, which this browser does not give the page. Open it in a current Chrome, Edge, Safari or Firefox.\n\n{}",
+                            PRODUCT_NAME, ready.error().message));
         enter(argc, argv, init);
     });
     return 0;

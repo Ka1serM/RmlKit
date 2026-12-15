@@ -19,11 +19,19 @@ namespace RmlKit::UI {
 enum class ColorScheme { System, Light, Dark };
 
 //! What a browser shows for HTML without a style sheet.
-inline constexpr const char* htmlStyles[] = {"UI/RmlKit/Styles/html.rcss", "UI/RmlKit/Styles/blocks.rcss", "UI/RmlKit/Styles/utilities.rcss"};
+inline constexpr const char* htmlStyles[] = {"UI/RmlKit/Styles/html.rcss", "UI/RmlKit/Styles/blocks.rcss"};
 //! Substrate UI, the default style library: a denser variant of shadcn on pure black, in the order its sheets apply.
-inline constexpr const char* substrateStyles[] = {"UI/RmlKit/Styles/base.rcss", "UI/RmlKit/Styles/components.rcss", "UI/RmlKit/Styles/blocks.rcss", "UI/RmlKit/Styles/substrate.rcss", "UI/RmlKit/Styles/utilities.rcss"};
+inline constexpr const char* substrateStyles[] = {"UI/RmlKit/Styles/base.rcss", "UI/RmlKit/Styles/components.rcss", "UI/RmlKit/Styles/blocks.rcss",
+                                                  "UI/RmlKit/Styles/substrate.rcss"};
 //! The shadcn style library, in the order its sheets apply.
-inline constexpr const char* shadcnStyles[] = {"UI/RmlKit/Styles/base.rcss", "UI/RmlKit/Styles/components.rcss", "UI/RmlKit/Styles/blocks.rcss", "UI/RmlKit/Styles/shadcn.rcss", "UI/RmlKit/Styles/utilities.rcss"};
+inline constexpr const char* shadcnStyles[] = {"UI/RmlKit/Styles/base.rcss", "UI/RmlKit/Styles/components.rcss", "UI/RmlKit/Styles/blocks.rcss",
+                                               "UI/RmlKit/Styles/shadcn.rcss"};
+
+//! The utility classes, which every document gets last, so a utility on an element wins over the classes of the library and the app.
+inline constexpr const char* utilityStyles = "UI/RmlKit/Styles/utilities.rcss";
+
+//! The window, its title bar and its buttons, which every style library gets after its own sheets.
+inline constexpr const char* windowStyles[] = {"UI/RmlKit/Styles/window.rcss", "UI/RmlKit/Styles/window-buttons.rcss", "UI/Platform/WindowButtons/style.rcss"};
 
 //! The sheets below those a document links. RmlUi has no cascade origins, so a style library replaces the HTML defaults instead of layering on them.
 class Styles final : private Rml::Plugin {

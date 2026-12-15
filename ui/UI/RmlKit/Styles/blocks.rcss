@@ -164,7 +164,34 @@
 
 .empty-content { display: flex; align-items: center; justify-content: center; gap: 8dp; margin-top: 16dp; }
 
-.item { display: flex; align-items: center; gap: 16dp; padding: 16dp; box-sizing: border-box; border-width: 1dp; border-color: transparent; }
+/*! The layout of the components, which every style library shares, so they keep their shape in the HTML library too. */
+.calendar-head, .calendar-week { display: flex; align-items: center; justify-content: space-between; }
+
+.calendar-weekday, .calendar-day { display: block; width: 32dp; text-align: center; }
+
+.calendar-day { line-height: 32dp; cursor: pointer; }
+
+.command-item, .menu-item { display: flex; align-items: center; gap: 8dp; cursor: pointer; }
+
+.menu-hint { margin-left: auto; }
+
+.choice-card, .alert { display: flex; align-items: flex-start; gap: 12dp; }
+
+.choice-card { box-sizing: border-box; cursor: pointer; }
+
+.accordion-trigger { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+
+.table-head, .table-row { display: flex; align-items: center; }
+
+.toggle { position: relative; }
+
+.toggle-item { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+.tab { cursor: pointer; }
+
+.choice-card p, .alert p, .card p, .popover p { margin: 0; }
+
+.item { display: flex; flex-direction: row; align-items: center; gap: 16dp; padding: 16dp; box-sizing: border-box; border-width: 1dp; border-color: transparent; }
 
 .item.outline { border-color: #80808040; }
 
@@ -177,6 +204,11 @@
 .item-text { flex: 1 1 0; min-width: 0; }
 
 .item-group { display: flex; flex-direction: column; }
+
+/*! A place that takes files from the desktop: RmlKit marks it file-over while a file hovers over it. */
+.file-drop { box-sizing: border-box; border-width: 1dp; border-color: #80808040; }
+
+.file-drop.file-over { border-color: #808080b3; background-color: #80808014; }
 
 /*! On a phone an item puts its buttons on a line below its text when they do not fit. */
 @media (max-width: 560dp) {
@@ -423,58 +455,75 @@ code-editor { position: relative; display: block; }
     .code-data { color: #953800; }
 }
 
-/*! The side navigation of an app: a column of links that narrows to its icons, with the account row at the foot. */
+/*! The side navigation of an app, which <side-nav> builds: every row is 8dp in from the edges, so the icons, the toggle and the avatar of the narrow form share the center line at 28dp. */
+.side-nav-frame { flex: 0 0 auto; display: flex; }
+
 .side-nav { flex: 0 0 auto; display: flex; flex-direction: column; width: 220dp; box-sizing: border-box; border-right-width: 1dp; border-right-color: #80808040; overflow: hidden; transition: width 0.2s linear-in-out; }
 
-.side-nav.narrow { width: 57dp; }
-
-.side-nav-label { opacity: 1; white-space: nowrap; transition: opacity visibility 0.2s linear-in-out; }
-
-.side-nav.narrow .side-nav-label { opacity: 0; visibility: hidden; }
-
-.side-nav-head { position: relative; flex: 0 0 auto; display: flex; align-items: center; height: 48dp; padding: 0 12dp; }
-
-.side-nav-head span { padding-left: 8dp; }
-
-.side-nav-toggle { position: absolute; right: 12dp; top: 8dp; display: flex; align-items: center; justify-content: center; width: 32dp; height: 32dp; }
+.side-nav.narrow { width: 56dp; }
 
 .side-nav svg { flex: 0 0 auto; width: 16dp; height: 16dp; }
 
-.side-nav-search { flex: 0 0 auto; height: 44dp; padding: 0 12dp; overflow: hidden; opacity: 1; transition: height opacity 0.2s linear-in-out; }
+.side-nav-label { white-space: nowrap; }
 
-.side-nav.narrow .side-nav-search { height: 0dp; opacity: 0; }
+.side-nav.narrow .side-nav-label { display: none; }
+
+.side-nav-head { flex: 0 0 auto; display: flex; align-items: center; height: 48dp; padding: 0 8dp; }
+
+.side-nav-title { flex: 1 1 0; min-width: 0; padding-left: 12dp; overflow: hidden; white-space: nowrap; font-weight: 600; }
+
+.side-nav-toggle { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 32dp; height: 32dp; margin: 0 4dp; }
+
+.side-nav.narrow .side-nav-head { justify-content: center; }
+
+.side-nav.narrow .side-nav-title { display: none; }
+
+.side-nav-top { flex: 0 0 auto; padding: 0 8dp; }
+
+.side-nav-search { height: 44dp; }
+
+.side-nav.narrow .side-nav-top { display: none; }
 
 .side-nav-search .input { min-width: 0; gap: 8dp; }
 
 .side-nav-search .input-field { width: 120dp; }
 
-.side-nav-pages { display: block; flex: 1 1 0; min-height: 0; padding: 0 12dp; overflow-x: hidden; overflow-y: auto; }
+.side-nav-pages { display: block; flex: 1 1 0; min-height: 0; padding: 0 8dp 8dp 8dp; overflow-x: hidden; overflow-y: auto; }
 
-.side-nav.narrow .side-nav-pages { padding-right: 4dp; }
+/*! The scrollbar lies over the links, so the links of a list that scrolls stay on the center line. */
+.side-nav-pages > scrollbarvertical { width: 4dp; margin-left: -4dp; }
 
-.side-nav-group { margin-top: 8dp; overflow: hidden; }
+.side-nav-pages > scrollbarvertical sliderbar { margin: 0; }
 
-.side-nav-link { display: flex; align-items: center; height: 32dp; margin-bottom: 2dp; padding: 0 8dp; text-decoration: none; overflow: hidden; }
+.side-nav-heading, .side-nav-group .sidebar-heading { height: 32dp; margin: 8dp 0 0 0; padding: 0 12dp; line-height: 32dp; overflow: hidden; }
 
-.side-nav-link.active { font-weight: bold; }
+.side-nav.narrow .side-nav-heading, .side-nav.narrow .side-nav-group .sidebar-heading { height: 8dp; }
 
-.side-nav.narrow .side-nav-link { width: 32dp; box-sizing: border-box; }
+.side-nav-group { overflow: hidden; }
 
-.side-nav-link .side-nav-label { margin-left: 8dp; }
+.side-nav-link { display: flex; align-items: center; gap: 12dp; height: 32dp; margin-bottom: 2dp; padding: 0 12dp; box-sizing: border-box; text-decoration: none; overflow: hidden; }
 
-.side-nav-link.category-item { gap: 0; }
+.side-nav-link.category-item { gap: 12dp; height: 32dp; padding: 0 12dp; }
 
-.side-nav-account { position: relative; flex: 0 0 auto; padding: 8dp 12dp; border-top-width: 1dp; border-top-color: #80808040; }
+.side-nav-foot { flex: 0 0 auto; padding: 0 8dp 8dp 8dp; }
 
-.side-nav-account-row { display: flex; align-items: center; height: 40dp; border-radius: 8dp; overflow: hidden; cursor: pointer; }
+.side-nav-account { position: relative; }
+
+.side-nav-account-row { display: flex; align-items: center; gap: 8dp; height: 40dp; padding: 0 4dp; border-radius: 8dp; cursor: pointer; }
 
 .side-nav-account-row:hover { background-color: #80808029; }
 
-.side-nav-account-text { flex: 1 1 0; min-width: 0; margin-left: 8dp; line-height: 16dp; overflow: hidden; }
+.side-nav.narrow .side-nav-account-row:hover { background-color: transparent; }
 
-.side-nav-account-text p { margin: 0; }
+.side-nav.narrow .side-nav-account-row:hover .avatar { box-shadow: #80808059 0 0 0 2dp; }
 
-.popover.side-nav-account-menu { position: fixed; left: 12dp; bottom: 64dp; width: 196dp; }
+.side-nav-account-row .avatar { flex: 0 0 auto; width: 32dp; height: 32dp; border-radius: 16dp; }
+
+.side-nav-account-text { flex: 1 1 0; min-width: 0; line-height: 16dp; overflow: hidden; }
+
+.side-nav-account-text p { margin: 0; overflow: hidden; white-space: nowrap; }
+
+.popover.side-nav-account-menu { position: absolute; left: 0; bottom: 44dp; width: 204dp; }
 
 /*! The title bar button that opens the side navigation as a drawer, which only a narrow window shows. */
 .side-nav-menu-button { display: none; align-items: center; justify-content: center; width: 32dp; height: 32dp; margin-right: 4dp; pointer-events: auto; }
@@ -486,15 +535,17 @@ code-editor { position: relative; display: block; }
 @media (max-width: 720dp) {
     .side-nav-menu-button { display: flex; }
 
-    .side-nav-host { position: relative; }
-
     .side-nav { display: none; }
 
     .side-nav.drawer { display: flex; position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; width: 280dp; }
 
-    .side-nav.drawer .side-nav-label { opacity: 1; visibility: visible; }
+    .side-nav.drawer .side-nav-label, .side-nav.drawer .side-nav-title { display: block; }
 
-    .side-nav.drawer .side-nav-search { height: 44dp; opacity: 1; }
+    .side-nav.drawer .side-nav-head { justify-content: flex-start; }
+
+    .side-nav.drawer .side-nav-top { display: block; }
+
+    .side-nav.drawer .side-nav-heading, .side-nav.drawer .side-nav-group .sidebar-heading { height: 32dp; }
 
     .side-nav.drawer .side-nav-toggle { display: none; }
 

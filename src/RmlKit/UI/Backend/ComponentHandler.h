@@ -1,5 +1,6 @@
 #pragma once
 
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -8,10 +9,17 @@
 
 namespace RmlKit::UI {
 
-//! A tag whose markup is an RML file: ${name} is an attribute value, ${?a|b text} keeps text when a or b is given, and the last slot takes the content.
+//! A tag from an RML file: ${name} is an attribute, ${?a|b text} keeps text if a or b is set, and a child with slot="x" goes into that slot.
 class ComponentHandler final : public Rml::XMLNodeHandler {
 public:
     explicit ComponentHandler(Rml::String path) : path(std::move(path)) {}
+
+    struct Slots {
+        Rml::String component;
+        Rml::Element* root = nullptr;
+        Rml::Element* content = nullptr;
+        std::unordered_map<Rml::String, Rml::Element*> named;
+    };
 
     //! Registers each RML file of folder as the tag of its name.
     static void registerFolder(const Rml::String& folder);
@@ -23,7 +31,7 @@ private:
 
     Rml::String path;
     //! The parser pops the frame of a tag before its ElementEnd, so the slots of the open tags of this component wait here.
-    std::vector<Rml::Element*> openSlots;
+    std::vector<Slots> openSlots;
 };
 
 }

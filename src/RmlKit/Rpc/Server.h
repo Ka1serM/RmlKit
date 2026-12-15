@@ -108,6 +108,9 @@ public:
     //! Runs the action at each interval while the server runs, one at a time with the handlers, so it may use what the handlers use.
     void every(std::chrono::milliseconds interval, std::function<void()> action);
 
+    //! Runs the action after a connection closes, one at a time with the handlers, with the session of that connection.
+    void onClose(std::function<void(const Session&)> action);
+
     //! Any thread can post an action, which a worker thread runs soon, one at a time with the handlers, so it may use what the handlers use.
     void post(std::move_only_function<void()> action);
 
@@ -245,6 +248,7 @@ private:
 
     std::unordered_map<std::uint64_t, Route> methods;
     std::vector<Timer> timers;
+    std::function<void(const Session&)> closed;
     //! Session::login calls the token store from inside a handler, which already holds the lock.
     std::recursive_mutex handlerMutex;
     std::mutex groupMutex;

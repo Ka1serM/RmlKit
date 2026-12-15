@@ -105,15 +105,19 @@ Catalog::Catalog(RmlKit::UI::Model& model, Show show) : model(model), show(std::
         constructor.RegisterArray<std::vector<Page>>();
         constructor.Bind("pages", &pages);
         constructor.Bind("pageSearch", &search);
-        constructor.Bind("sidebar", &sidebar);
-        constructor.Bind("drawer", &drawer);
     });
-    model.on("searchPages", [this](Rml::Event& event) { onSearch(event); });
-    model.on("toggleSidebar", [this] { toggleSidebar(); });
-    model.on("toggleDrawer", [this] { toggleDrawer(); });
-    model.on("pickPage", [this](const Rml::String& page) { pick(page); });
-    model.on("openLink", [this](const Rml::String& address) { openLink(address); });
-    model.on("pageStep", [this](const int offset) { step(offset); });
+    model.on("searchPages", [this](Rml::Event& event) {
+        onSearch(event);
+    });
+    model.on("pickPage", [this](const Rml::String& page) {
+        pick(page);
+    });
+    model.on("openLink", [this](const Rml::String& address) {
+        openLink(address);
+    });
+    model.on("pageStep", [this](const int offset) {
+        step(offset);
+    });
 }
 
 std::vector<Page> Catalog::matching(const Rml::String& text) const {
@@ -131,11 +135,6 @@ std::vector<Page> Catalog::matching(const Rml::String& text) const {
     return found;
 }
 
-void Catalog::toggleSidebar() {
-    sidebar = !sidebar;
-    model.dirty("sidebar");
-}
-
 void Catalog::onSearch(Rml::Event& event) {
     //! data-value stores the text after this event runs, so the event carries the newer text.
     search = event.GetParameter<Rml::String>("value", search);
@@ -143,14 +142,7 @@ void Catalog::onSearch(Rml::Event& event) {
     model.dirty("pages");
 }
 
-void Catalog::toggleDrawer() {
-    drawer = !drawer;
-    model.dirty("drawer");
-}
-
 void Catalog::pick(const Rml::String& page) {
-    drawer = false;
-    model.dirty("drawer");
     show(page);
 }
 

@@ -8,14 +8,25 @@
 #include <limits>
 
 #include <SDL3/SDL_hints.h>
-#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_video.h>
 
+#include "RmlKit/UI/Backend/Autostart.h"
 #include "RmlKit/UI/Backend/Fatal.h"
 #include "RmlKit/UI/Backend/WindowButtonLayout.h"
 
 namespace RmlKit::UI {
+
+namespace {
+
+//! An app with a tray that the autostart entry started keeps its window hidden until the user opens it from the tray.
+WindowOptions mainWindowOptions(const AppIdentity& identity, WindowOptions options) {
+    options.hidden = options.hidden || (identity.tray && startedInBackground());
+    return options;
+}
+
+}
 
 Application::Sdl::Sdl(const AppIdentity& identity) {
     SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "composition");
@@ -33,9 +44,12 @@ Application::Sdl::~Sdl() {
 }
 
 Application::Application(const AppIdentity& identity, const WindowOptions& options)
-    : sdl(identity), window(device, options), rml(window), view(window, "main", options.textSelection, [this] { closeRequested(); }), logRoute(rml.getSystem(), getModel()),
-      linkDrag(getContext(), getModel(), window.getNative()), fileDrop(getContext(), window.getNative()), router(getContext(), getModel()),
-      messageBoxes(getContext(), getModel()), logs(getModel()) {
+    : sdl(identity), window(device, mainWindowOptions(identity, options)), rml(window), view(window, "main", options.textSelection,
+                                                                                             [this] {
+                                                                                                 closeRequested();
+                                                                                             }),
+      logRoute(rml.getSystem(), getModel()), linkDrag(getContext(), getModel(), window.getNative()), fileDrop(getContext(), window.getNative()),
+      router(getContext(), getModel()), messageBoxes(getContext(), getModel()), logs(getModel()), sideNav(getModel()) {
 #ifndef NDEBUG
     devTools.emplace(getContext(), router);
 #endif

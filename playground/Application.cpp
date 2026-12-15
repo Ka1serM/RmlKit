@@ -15,16 +15,30 @@ constexpr const char* appId = "dev.marcelk.rmlkitplayground";
 Application::Application()
     : RmlKit::UI::Application(
           {.id = appId, .comment = "Try the controls, styles and windows of RmlKit", .categories = "Development;", .server = serverUrl, .tray = true}),
-      look(getModel(), [this](const float scale) { setScale(scale); }), catalog(getModel(), [this](const Rml::String& view) { getRouter().show(view); }),
-      commands(getModel(), getContext(), catalog), toaster(getModel(), getContext()), pages(getModel(), toaster), payments(getModel()),
-      todos(this), calendar(getModel()), samples(getModel(), getWindow()), fileTree(getModel()), board(getModel()),
-      widgets(getModel(), getContext()), training(getModel(), getContext()),
-      windows(getModel(), getWindow(), [this](const RmlKit::UI::WindowOptions& options) -> RmlKit::UI::SecondaryWindow& { return openWindow(options); }),
-      systemTray(getModel(), getWindow(), appId), selfUpdate(getModel(), [this] { quit(); }) {
+      look(getModel(),
+           [this](const float scale) {
+               setScale(scale);
+           }),
+      catalog(getModel(),
+              [this](const Rml::String& view) {
+                  getRouter().show(view);
+              }),
+      commands(getModel(), getContext(), catalog), toaster(getModel(), getContext()), pages(getModel(), toaster), payments(getModel()), todos(this),
+      calendar(getModel()), samples(getModel(), getWindow()), fileTree(getModel()), board(getModel()), widgets(getModel(), getContext()),
+      training(getModel(), getContext()), windows(getModel(), getWindow(),
+                                                  [this](const RmlKit::UI::WindowOptions& options) -> RmlKit::UI::SecondaryWindow& {
+                                                      return openWindow(options);
+                                                  }),
+      systemTray(getModel(), getWindow(), appId), selfUpdate(getModel(), [this] {
+          quit();
+      }) {
     count.follow<countChanged>();
-    getHotkeys().bind("Mod+B", [this] { catalog.toggleSidebar(); });
-    getHotkeys().bind("Mod+K", [this] { commands.open(); });
-    getHotkeys().bind("F3", [this] { setStatsShown(!areStatsShown()); });
+    getHotkeys().bind("Mod+K", [this] {
+        commands.open();
+    });
+    getHotkeys().bind("F3", [this] {
+        setStatsShown(!areStatsShown());
+    });
 }
 
 Application::~Application() {

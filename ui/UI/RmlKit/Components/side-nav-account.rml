@@ -1,0 +1,9 @@
+<div class="side-nav-account ${class}">
+    <div class="popover menu up side-nav-account-menu" data-class-open="sideNavMenu" data-event-click="sideNavMenu = false" slot=""></div>
+    <div class="side-nav-account-row" data-event-click="sideNavMenu = !sideNavMenu">
+        <div class="avatar"><span>${initials}</span></div>
+        <div class="side-nav-account-text side-nav-label"><p class="body-strong">${name}</p><p class="small text-muted">${detail}</p></div>
+        <svg class="side-nav-label" src="/UI/RmlKit/Icons/icon-chevrons-up-down.svg"/>
+    </div>
+    <hotkey key="Escape" data-attrif-disabled="!sideNavMenu" data-event-click="sideNavMenu = false"/>
+</div>

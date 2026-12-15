@@ -36,7 +36,7 @@ endif()
 if(PLATFORM_WINDOWS)
     #! The min and max macros of <windows.h> break std::min.
     target_compile_definitions(RmlKit PUBLIC NOMINMAX)
-    target_link_libraries(RmlKit PUBLIC dwmapi ole32 shell32)
+    target_link_libraries(RmlKit PUBLIC dwmapi ole32 shell32 crypt32)
 elseif(PLATFORM_LINUX)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)

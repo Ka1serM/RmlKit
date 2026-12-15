@@ -19,15 +19,27 @@ add_executable(App App.cpp)
 rmlkit_add_app(App)
 ```
 
-`UI/Documents/main.rml` is the window, and `#views` shows one `UI/Views/<name>.rml` at a time:
+`UI/Documents/main.rml` is the window, and `#views` shows one `UI/Views/<name>.rml` at a time. Every document gets
+the styles of the window, its round corners and the window buttons of the platform. `<title-bar>` and `<side-nav>`
+give the styled chrome. An app needs no style sheet of its own: it links one only to change a look or a layout:
 
 ```html
 <!-- UI/Documents/main.rml -->
 <rml>
-<head><link type="text/rcss" href="../RmlKit/Styles/window.rcss"/></head>
+<head><link type="text/rcss" href="../Styles/app.rcss"/></head>
 <body id="main" data-model="app">
-    <main class="content" id="views"></main>
-    <div id="tooltip" class="tooltip floating"></div>
+    <title-bar title="App" drawer="true"><btn variant="ghost" size="small">Help</btn></title-bar>
+    <div class="app-body">
+        <side-nav title="App">
+            <side-nav-item icon="house" view="home" label="Home"/>
+            <side-nav-heading>More</side-nav-heading>
+            <side-nav-item icon="settings" view="settings" label="Settings"/>
+            <side-nav-account slot="foot" name="Ada" detail="Admin" initials="AD">
+                <menu-item icon="log-out" data-event-click="logOut()">Log out</menu-item>
+            </side-nav-account>
+        </side-nav>
+        <main class="content" id="views"></main>
+    </div>
 </body>
 </rml>
 

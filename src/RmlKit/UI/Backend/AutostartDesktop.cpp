@@ -47,7 +47,7 @@ std::expected<void, Core::Error> setAutostart(const Rml::String& id, const bool 
     if (length == 0 || length == executable.size())
         return Core::fail("autostart", std::format("Cannot find the executable: Windows error {}", GetLastError()));
     executable.resize(length);
-    const std::wstring command = L"\"" + executable + L"\"";
+    const std::wstring command = L"\"" + executable + L"\" " + Core::pathFromUtf8(Rml::String(backgroundArgument).c_str()).wstring();
     const LSTATUS status =
         RegSetKeyValueW(HKEY_CURRENT_USER, runKey, wide(id).c_str(), REG_SZ, command.c_str(), static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
     if (status != ERROR_SUCCESS)
@@ -120,8 +120,8 @@ std::expected<void, Core::Error> setAutostart(const Rml::String& id, const bool 
     if (error)
         return Core::fail("autostart", std::format("Cannot create '{}': {}", Core::utf8(launcher->parent_path()), error.message()));
     std::ofstream stream(*launcher, std::ios::binary | std::ios::trunc);
-    stream << std::format("[Desktop Entry]\nType=Application\nName={}\nExec={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n", PRODUCT_NAME,
-                          execArgument(Core::utf8(executable)));
+    stream << std::format("[Desktop Entry]\nType=Application\nName={}\nExec={} {}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n", PRODUCT_NAME,
+                          execArgument(Core::utf8(executable)), backgroundArgument);
     stream.close();
     if (!stream)
         return Core::fail("autostart", std::format("Cannot write '{}'.", Core::utf8(*launcher)));
@@ -131,3 +131,23 @@ std::expected<void, Core::Error> setAutostart(const Rml::String& id, const bool 
 }
 
 #endif
+
+namespace RmlKit::UI {
+
+namespace {
+
+bool background = false;
+
+}
+
+bool startedInBackground() {
+    return background;
+}
+
+void readStartArguments(const int argc, char** argv) {
+    for (int index = 1; index < argc; ++index)
+        if (argv[index] == backgroundArgument)
+            background = true;
+}
+
+}

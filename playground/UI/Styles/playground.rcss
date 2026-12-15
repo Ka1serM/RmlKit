@@ -1,22 +1,11 @@
 /*! Places the pages, so the playground has the same layout in every style library. Colours come from the library. */
 
-body { border-radius: 10dp; overflow: hidden; }
-
-@media (theme: light) {
-    svg { image-color: #0a0a0a; }
-}
-
 .pg-title-bar { height: 44dp; }
 
-.pg-title-bar .title-left { flex: 1 1 auto; gap: 0; }
+.pg-title-bar .title-left, .pg-title-bar .title-start { flex: 1 1 auto; gap: 0; }
 
 .pg-mark { width: 20dp; height: 20dp; margin-right: 10dp; image-color: #ffffff; }
 
-.pg-title-right { flex: 0 0 auto; }
-
-.content, .view { position: static; }
-
-.view { display: block; width: 100%; height: 100%; }
 
 .pg-grid { display: flex; flex-wrap: wrap; align-items: stretch; gap: 16dp; }
 
@@ -160,39 +149,9 @@ body { border-radius: 10dp; overflow: hidden; }
 
 .pg-calendar { width: 250dp; padding: 12dp; }
 
-.calendar-week, .calendar-head { display: flex; justify-content: space-between; }
-
-.calendar-weekday { width: 32dp; text-align: center; }
-
-.calendar-day { display: block; width: 32dp; line-height: 32dp; cursor: pointer; }
-
-.calendar-day.outside { opacity: 0.5; }
-
-.calendar-day.selected { font-weight: bold; }
-
-.command-item { display: flex; align-items: center; padding: 4dp 8dp; cursor: pointer; }
-
-.popover .menu-item { display: flex; align-items: center; gap: 8dp; cursor: pointer; }
-
-.popover .menu-hint { margin-left: auto; }
-
-.choice-card, .alert, .accordion-trigger { display: flex; align-items: center; gap: 12dp; }
-
-.choice-card { align-items: flex-start; box-sizing: border-box; }
-
-.accordion-item.open .accordion-content { max-height: 36dp; }
-
-.accordion-trigger { justify-content: space-between; cursor: pointer; }
-
-.choice-card p, .alert p, .card p, .pg-line p, .popover p { margin: 0; }
+.pg-line p { margin: 0; }
 
 .pg-setting.choice-card { align-items: center; }
-
-.toggle { position: relative; }
-
-.table-head, .table-row { display: flex; align-items: center; }
-
-.table-row { cursor: pointer; }
 
 .pg-cell { flex: 0 0 auto; padding: 0 8dp; }
 
@@ -207,8 +166,6 @@ body { border-radius: 10dp; overflow: hidden; }
 .pg-cell .button { display: inline-flex; margin-left: -12dp; }
 
 .pg-cell.amount .button { margin: 0 -12dp 0 0; }
-
-.tab { cursor: pointer; }
 
 .pg-step-fill { width: 60%; }
 
@@ -229,10 +186,6 @@ body { border-radius: 10dp; overflow: hidden; }
 .pg-swatch { width: 120dp; height: 72dp; border-radius: 10dp; }
 
 .pg-token { width: 140dp; height: 72dp; padding: 16dp; box-sizing: border-box; }
-
-.toggle-item { display: flex; align-items: center; justify-content: center; }
-
-.toggle-item.on { font-weight: bold; }
 
 .pg-dash-bar { margin-bottom: 16dp; }
 
@@ -335,7 +288,7 @@ body { border-radius: 10dp; overflow: hidden; }
 .pg-site-link.on { opacity: 1; font-weight: bold; }
 
 /*! The landing page has no docs sidebar. */
-body[nav="home"] .side-nav, body[nav="home"] .side-nav-menu-button { display: none; }
+body[nav="home"] .side-nav-frame, body[nav="home"] .side-nav-menu-button { display: none; }
 
 .pg-landing { display: block; max-width: 1080dp; margin: 0 auto; padding: 72dp 32dp 48dp 32dp; }
 
