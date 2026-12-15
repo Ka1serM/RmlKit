@@ -16,6 +16,8 @@
 #include "RmlKit/UI/Controls/GridRows.h"
 #include "RmlKit/UI/Models/GridRow.h"
 #include "RmlKit/UI/Models/Model.h"
+#include "RmlKit/UI/Models/Scope.h"
+#include "RmlKit/UI/Models/State.h"
 
 namespace RmlKit::UI {
 
@@ -31,9 +33,11 @@ struct GridSection {
 template <typename Item>
 class VirtualGrid {
 public:
-    VirtualGrid(Model& model, const Rml::String& viewportEvent, Rml::String dirtyVariable, GridModel<Item>& view, const GridLayout& layout)
-        : model(model), dirtyVariable(std::move(dirtyVariable)), view(view), rows(layout) {
-        model.on(viewportEvent, [this](Rml::Event& event) { onViewport(event); });
+    //! The grid shows its rows as the variable name, and the view sends viewportEvent when it scrolls or resizes.
+    VirtualGrid(const Scope scope, const Rml::String& viewportEvent, Rml::String name, const GridLayout& layout) : view(scope, std::move(name)), rows(layout) {
+        scope.getModel().on(viewportEvent, [this](Rml::Event& event) {
+            onViewport(event);
+        });
     }
     VirtualGrid(const VirtualGrid&) = delete;
     VirtualGrid& operator=(const VirtualGrid&) = delete;
@@ -48,7 +52,9 @@ public:
             shapes.push_back({.header = !section.title.empty(), .itemCount = shown});
             itemCount += section.items.size();
         }
-        view.itemCount = static_cast<int>(itemCount);
+        view.update([&](GridModel<Item>& shown) {
+            shown.itemCount = static_cast<int>(itemCount);
+        });
         if (rows.getColumns() > 0)
             build(rows.getColumns());
         showRows(true);
@@ -126,9 +132,10 @@ private:
         if (target == scrollTop)
             return;
         scrollTop = target;
-        view.scrollTo = std::format("{} {}", ++scrolls, target);
+        view.update([&](GridModel<Item>& shown) {
+            shown.scrollTo = std::format("{} {}", ++scrolls, target);
+        });
         showRows(false);
-        model.dirty(dirtyVariable);
     }
 
     void onViewport(Rml::Event& event) {
@@ -162,12 +169,12 @@ private:
 
         const GridLayout& layout = rows.getLayout();
         const int columns = rows.getColumns();
-        view.rows.clear();
-        view.rows.reserve(end - begin + 2);
-        addSpacer(rows.extent(0, begin));
+        std::vector<GridRow<Item>> shownRows;
+        shownRows.reserve(end - begin + 2);
+        addSpacer(shownRows, rows.extent(0, begin));
         for (std::size_t row = begin; row < end; ++row) {
             const GridSection<Item>& section = sections[rows.getSection(row)];
-            GridRow<Item>& shown = view.rows.emplace_back();
+            GridRow<Item>& shown = shownRows.emplace_back();
             const uint32_t firstItem = rows.getFirstItem(row);
             if (firstItem == GridRows::noItem) {
                 shown.header = true;
@@ -184,19 +191,19 @@ private:
             shown.emptyColumns = columns - static_cast<int>(count);
             shown.emptyGaps = layout.gap * static_cast<float>(std::max(0, shown.emptyColumns - 1));
         }
-        addSpacer(rows.extent(end, rows.size()));
-        model.dirty(dirtyVariable);
+        addSpacer(shownRows, rows.extent(end, rows.size()));
+        view.update([&](GridModel<Item>& shown) {
+            shown.rows = std::move(shownRows);
+        });
     }
 
-    void addSpacer(const GridExtent extent) {
-        GridRow<Item>& spacer = view.rows.emplace_back();
+    static void addSpacer(std::vector<GridRow<Item>>& shownRows, const GridExtent extent) {
+        GridRow<Item>& spacer = shownRows.emplace_back();
         spacer.height = extent.height;
         spacer.widthPercent = extent.widthPercent;
     }
 
-    Model& model;
-    Rml::String dirtyVariable;
-    GridModel<Item>& view;
+    State<GridModel<Item>> view;
     GridRows rows;
     std::vector<GridSection<Item>> sections;
     std::vector<GridSectionShape> shapes;

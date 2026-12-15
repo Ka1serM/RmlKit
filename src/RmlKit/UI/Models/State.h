@@ -4,11 +4,13 @@
 #include <format>
 #include <functional>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include <RmlUi/Core/Variant.h>
 
+#include "RmlKit/Core/Reflect.h"
 #include "RmlKit/UI/Backend/Fatal.h"
 #include "RmlKit/UI/Models/Bind.h"
 #include "RmlKit/UI/Models/Model.h"
@@ -82,7 +84,10 @@ void bindValue(Model& model, const Rml::String& name, T& value, std::function<vo
         bool bound = false;
         if constexpr (Rml::is_builtin_data_scalar_v<T>)
             bound = constructor.BindFunc(
-                name, [&value](Rml::Variant& variant) { variant = toVariant(value); },
+                name,
+                [&value](Rml::Variant& variant) {
+                    variant = toVariant(value);
+                },
                 [name, write](const Rml::Variant& variant) {
                     std::optional<T> next = fromVariant<T>(variant);
                     if (!next)
@@ -99,9 +104,17 @@ void bindValue(Model& model, const Rml::String& name, T& value, std::function<vo
 template <typename T>
 class State final : public Signal {
 public:
-    explicit State(T initial = T{}) : value(std::move(initial)) {}
-    State(const Scope scope, Rml::String name, T initial = T{}) : model(&scope.getModel()), name(std::move(name)), value(std::move(initial)) {
-        bindValue<T>(*model, this->name, value, [this](T next) {
+    State() = default;
+    explicit State(T initial) : value(std::move(initial)) {}
+    State(const Scope scope, Rml::String name, T initial = T{}) : value(std::move(initial)) { bind(scope, std::move(name)); }
+
+    //! The state shows its value as the variable name, from now on.
+    void bind(const Scope scope, Rml::String variable) {
+        if (model)
+            fatal(std::format("The state {} is already bound, and cannot also be {}", name, variable));
+        model = &scope.getModel();
+        name = std::move(variable);
+        bindValue<T>(*model, name, value, [this](T next) {
             set(std::move(next));
         });
     }
@@ -139,7 +152,7 @@ private:
 
     Model* model = nullptr;
     Rml::String name;
-    T value;
+    T value{};
 };
 
 template <typename T>
@@ -177,6 +190,22 @@ private:
     Rml::String name;
     std::function<T()> compute;
     T value;
+};
+
+//! Each member of the struct is a State, which shows its value as the variable of the member's name.
+template <Core::Reflectable T>
+void bindStates(const Scope scope, T& states) {
+    Core::forEachField(states, [&](const std::string_view name, auto& state) {
+        state.bind(scope, Rml::String(name));
+    });
+}
+
+//! The struct of states, bound as it is built: Bound<AppModel> app{model} names app.status "status".
+template <Core::Reflectable T>
+struct Bound : T {
+    explicit Bound(const Scope scope) : T{} { bindStates(scope, static_cast<T&>(*this)); }
+    Bound(const Bound&) = delete;
+    Bound& operator=(const Bound&) = delete;
 };
 
 class Effect final : private Computation {

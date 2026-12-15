@@ -27,7 +27,7 @@ std::size_t partitionPoint(std::size_t count, const Before& before) {
 }
 
 GridRows::GridRows(const GridLayout layout) : layout(layout) {
-    if (layout.minItemWidth <= 0 || layout.heightPerWidth < 0 || layout.headerHeight < 0 || layout.gap < 0)
+    if (layout.minItemWidth <= 0 || layout.minColumns < 1 || layout.heightPerWidth < 0 || layout.headerHeight < 0 || layout.gap < 0)
         fatal("a grid layout has a positive item width and no negative size");
     if (layout.fixedHeight + layout.gap < layout.heightPerWidth * layout.gap)
         fatal("a grid layout has an item row whose height in dp is negative");
@@ -35,7 +35,7 @@ GridRows::GridRows(const GridLayout layout) : layout(layout) {
 }
 
 int GridRows::columnsFor(const float width) const {
-    return std::max(1, static_cast<int>(std::floor((width + layout.gap) / (layout.minItemWidth + layout.gap))));
+    return std::max(layout.minColumns, static_cast<int>(std::floor((width + layout.gap) / (layout.minItemWidth + layout.gap))));
 }
 
 void GridRows::build(const int columnCount, const std::span<const GridSectionShape> sections) {
@@ -65,8 +65,12 @@ void GridRows::build(const int columnCount, const std::span<const GridSectionSha
 }
 
 std::pair<std::size_t, std::size_t> GridRows::between(const float from, const float to, const float width) const {
-    const std::size_t firstBelow = partitionPoint(size(), [&](const std::size_t row) { return top(row, width) <= from; });
-    const std::size_t firstAfter = partitionPoint(size(), [&](const std::size_t row) { return top(row, width) < to; });
+    const std::size_t firstBelow = partitionPoint(size(), [&](const std::size_t row) {
+        return top(row, width) <= from;
+    });
+    const std::size_t firstAfter = partitionPoint(size(), [&](const std::size_t row) {
+        return top(row, width) < to;
+    });
     const std::size_t begin = firstBelow == 0 ? 0 : firstBelow - 1;
     return {begin, std::max(begin, firstAfter)};
 }

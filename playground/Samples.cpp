@@ -25,26 +25,58 @@ using RmlKit::UI::ReportLevel;
 
 Samples::Samples(Model& model, SDL_Window* window)
     : model(model), window(window), chips{{"Alpha"}, {"Beta"}, {"Gamma"}, {"Delta", true}},
-      grid(model, "cardsViewport", "cards", cards, {.minItemWidth = 180, .heightPerWidth = 0, .fixedHeight = 72, .headerHeight = 0, .gap = 12}) {
+      grid(model, "cardsViewport", "cards", {.minItemWidth = 180, .heightPerWidth = 0, .fixedHeight = 72, .headerHeight = 0, .gap = 12}) {
     demo.platform = platform;
     fillItems();
-    model.bindData([this](Rml::DataModelConstructor& constructor) { bind(constructor); });
+    model.bindData([this](Rml::DataModelConstructor& constructor) {
+        bind(constructor);
+    });
 
-    model.on("demoAdd", [this](const int step) { onAdd(step); });
-    model.on("demoGreet", [this] { onGreet(); });
-    model.on("demoMessage", [this](const Rml::String& level) { onMessage(level); });
-    model.on("demoStartJob", [this] { onStartJob(); });
-    model.on("demoStopJob", [this] { onStopJob(); });
-    model.on("demoAction", [this](const Rml::String& action) { onAction(action); });
-    model.on("demoSave", [this] { onSave(); });
-    model.on("demoOpenFile", [this] { onOpenFile(); });
-    model.on("demoDropFile", [this](Rml::Event& event) { onDropFile(event); });
-    model.on("demoMoveChip", [this](Rml::Event& event, const bool right) { onMoveChip(event, right); });
-    model.on("demoPickItem", [this](Rml::Event& event, const int index) { onPickItem(event, index); });
-    model.on("demoSelectAll", [this] { onSelectAll(); });
-    model.on("demoRemoveItems", [this] { onRemoveItems(); });
-    model.on("demoResetItems", [this] { onResetItems(); });
-    model.on("demoPickCard", [this](const int index) { onPickCard(index); });
+    model.on("demoAdd", [this](const int step) {
+        onAdd(step);
+    });
+    model.on("demoGreet", [this] {
+        onGreet();
+    });
+    model.on("demoMessage", [this](const Rml::String& level) {
+        onMessage(level);
+    });
+    model.on("demoStartJob", [this] {
+        onStartJob();
+    });
+    model.on("demoStopJob", [this] {
+        onStopJob();
+    });
+    model.on("demoAction", [this](const Rml::String& action) {
+        onAction(action);
+    });
+    model.on("demoSave", [this] {
+        onSave();
+    });
+    model.on("demoOpenFile", [this] {
+        onOpenFile();
+    });
+    model.on("demoDropFile", [this](Rml::Event& event) {
+        onDropFile(event);
+    });
+    model.on("demoMoveChip", [this](Rml::Event& event, const bool right) {
+        onMoveChip(event, right);
+    });
+    model.on("demoPickItem", [this](Rml::Event& event, const int index) {
+        onPickItem(event, index);
+    });
+    model.on("demoSelectAll", [this] {
+        onSelectAll();
+    });
+    model.on("demoRemoveItems", [this] {
+        onRemoveItems();
+    });
+    model.on("demoResetItems", [this] {
+        onResetItems();
+    });
+    model.on("demoPickCard", [this](const int index) {
+        onPickCard(index);
+    });
 
     std::vector<Card> all;
     all.reserve(cardCount);
@@ -105,13 +137,6 @@ void Samples::bind(Rml::DataModelConstructor& constructor) {
     chip.RegisterMember("right", &Chip::right);
     constructor.RegisterArray<std::vector<Chip>>();
     constructor.Bind("chips", &chips);
-
-    auto card = constructor.RegisterStruct<Card>();
-    card.RegisterMember("index", &Card::index);
-    card.RegisterMember("title", &Card::title);
-    constructor.RegisterArray<std::vector<Card>>();
-    RmlKit::UI::registerGridTypes<Card>(constructor);
-    constructor.Bind("cards", &cards);
 }
 
 void Samples::onAdd(const int step) {
@@ -245,7 +270,9 @@ void Samples::onSelectAll() {
 }
 
 void Samples::onRemoveItems() {
-    std::erase_if(items, [this](const ListItem& item) { return selection.contains(item.title); });
+    std::erase_if(items, [this](const ListItem& item) {
+        return selection.contains(item.title);
+    });
     selection.clear();
     showSelection();
 }

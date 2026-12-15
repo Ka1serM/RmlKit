@@ -14,6 +14,8 @@ struct GridLayout {
     float fixedHeight = 0;
     float headerHeight = 0;
     float gap = 0;
+    //! A narrow window still shows this many items in a row, each below minItemWidth.
+    int minColumns = 1;
 };
 
 inline constexpr float wideThumbRatio = 104.0f / 283.0f;

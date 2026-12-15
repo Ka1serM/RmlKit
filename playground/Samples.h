@@ -105,7 +105,6 @@ private:
     std::vector<ListItem> items;
     RmlKit::UI::ListSelection<Rml::String> selection;
     std::vector<Chip> chips;
-    RmlKit::UI::GridModel<Card> cards;
     RmlKit::UI::VirtualGrid<Card> grid;
     //! Each start or stop takes a new number; a job that sees another number has been stopped or replaced.
     std::atomic<int> job = 0;
