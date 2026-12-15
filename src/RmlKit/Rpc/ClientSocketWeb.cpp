@@ -47,7 +47,11 @@ Client::Socket::~Socket() {
     emscripten_websocket_delete(socket);
 }
 
+//! The client learns of a close or an open only in a later frame, and a browser throws on a send to a socket that still connects.
 void Client::Socket::send(const std::span<const std::byte> bytes) {
+    unsigned short state = 0;
+    if (!socket || emscripten_websocket_get_ready_state(socket, &state) != EMSCRIPTEN_RESULT_SUCCESS || state != 1)
+        return;
     emscripten_websocket_send_binary(socket, const_cast<std::byte*>(bytes.data()), static_cast<uint32_t>(bytes.size()));
 }
 
@@ -60,24 +64,32 @@ void Client::Socket::connect() {
     socket = emscripten_websocket_new(&attributes);
     if (socket <= 0) {
         socket = 0;
-        client.post([url = url](Client& client) { client.closed("The browser cannot open a WebSocket to " + url + "."); });
+        client.post([url = url](Client& client) {
+            client.closed("The browser cannot open a WebSocket to " + url + ".");
+        });
         reconnectLater();
         return;
     }
     emscripten_websocket_set_onopen_callback(socket, this, [](int, const EmscriptenWebSocketOpenEvent*, void* user) {
-        static_cast<Socket*>(user)->client.post([](Client& client) { client.opened(); });
+        static_cast<Socket*>(user)->client.post([](Client& client) {
+            client.opened();
+        });
         return true;
     });
     emscripten_websocket_set_onmessage_callback(socket, this, [](int, const EmscriptenWebSocketMessageEvent* event, void* user) {
         if (event->isText)
             return true;
         const auto* data = reinterpret_cast<const std::byte*>(event->data);
-        static_cast<Socket*>(user)->client.post([bytes = std::vector<std::byte>(data, data + event->numBytes)](Client& client) { client.received(bytes); });
+        static_cast<Socket*>(user)->client.post([bytes = std::vector<std::byte>(data, data + event->numBytes)](Client& client) {
+            client.received(bytes);
+        });
         return true;
     });
     emscripten_websocket_set_onclose_callback(socket, this, [](int, const EmscriptenWebSocketCloseEvent* event, void* user) {
         Socket& self = *static_cast<Socket*>(user);
-        self.client.post([reason = std::string(event->reason)](Client& client) { client.closed(reason); });
+        self.client.post([reason = std::string(event->reason)](Client& client) {
+            client.closed(reason);
+        });
         emscripten_websocket_delete(self.socket);
         self.socket = 0;
         self.reconnectLater();
@@ -108,12 +120,18 @@ void Client::Socket::reconnectNow() {
     emscripten_websocket_close(socket, 1000, "");
     emscripten_websocket_delete(socket);
     socket = 0;
-    client.post([](Client& client) { client.closed(""); });
+    client.post([](Client& client) {
+        client.closed("");
+    });
     connect();
 }
 
 void Client::Socket::reconnectLater() {
-    reconnectTimer = emscripten_set_timeout([](void* user) { static_cast<Socket*>(user)->connect(); }, reconnectDelay, this);
+    reconnectTimer = emscripten_set_timeout(
+        [](void* user) {
+            static_cast<Socket*>(user)->connect();
+        },
+        reconnectDelay, this);
 }
 
 }

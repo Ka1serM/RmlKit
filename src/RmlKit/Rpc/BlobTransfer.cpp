@@ -10,9 +10,9 @@
 namespace RmlKit::Rpc {
 
 namespace {
-//! A lost connection or a server that forgot the transfer only interrupts it: the server knows where to resume.
+//! A lost connection, a server that forgot the transfer, or a chunk that a closing connection lost only interrupts it: the server knows where to resume.
 bool resumable(const Core::Error& error) {
-    return error.code == "disconnected" || error.code == "blob-expired";
+    return error.code == "disconnected" || error.code == "blob-expired" || error.code == "blob-offset";
 }
 
 std::int64_t sizeOf(const std::filesystem::path& path) {
