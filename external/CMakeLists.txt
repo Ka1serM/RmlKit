@@ -11,7 +11,7 @@ set(submodules freetype harfbuzz lunasvg oneTBB RmlUi SDL)
 if(NOT PLATFORM_WEB)
     list(APPEND submodules IXWebSocket mbedtls)
 endif()
-list(APPEND submodules Monocypher)
+list(APPEND submodules Monocypher json)
 if(NOT PLATFORM_WEB)
     list(APPEND submodules libhv)
 endif()
@@ -136,6 +136,13 @@ if(NOT PLATFORM_WEB)
     set(USE_ZLIB OFF CACHE BOOL "" FORCE)
     set(IXWEBSOCKET_INSTALL OFF CACHE BOOL "" FORCE)
     add_external_subdirectory(IXWebSocket)
+endif()
+
+#! nlohmann/json reads the requests of the MCP server. The code that includes it compiles without exceptions, so it parses without them and checks each value before it reads it.
+if(NOT TARGET nlohmann_json)
+    set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+    add_external_subdirectory(json)
+    target_compile_definitions(nlohmann_json INTERFACE JSON_NOEXCEPTION)
 endif()
 
 #! The server runs on libhv: one event loop for each thread, epoll on Linux and IOCP on Windows. The function scope keeps its option names out of the cache.

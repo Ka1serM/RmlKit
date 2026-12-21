@@ -131,23 +131,3 @@ std::expected<void, Core::Error> setAutostart(const Rml::String& id, const bool 
 }
 
 #endif
-
-namespace RmlKit::UI {
-
-namespace {
-
-bool background = false;
-
-}
-
-bool startedInBackground() {
-    return background;
-}
-
-void readStartArguments(const int argc, char** argv) {
-    for (int index = 1; index < argc; ++index)
-        if (argv[index] == backgroundArgument)
-            background = true;
-}
-
-}

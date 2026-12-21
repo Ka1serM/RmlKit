@@ -3,8 +3,8 @@
 #include <format>
 #include <string>
 
-#include "RmlKit/UI/Backend/Autostart.h"
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Backend/StartArguments.h"
 
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_events.h>

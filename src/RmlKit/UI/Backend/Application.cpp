@@ -12,9 +12,10 @@
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_video.h>
 
-#include "RmlKit/UI/Backend/Autostart.h"
 #include "RmlKit/UI/Backend/Fatal.h"
+#include "RmlKit/UI/Backend/StartArguments.h"
 #include "RmlKit/UI/Backend/Styles.h"
+#include "RmlKit/UI/Backend/UiTools.h"
 #include "RmlKit/UI/Backend/WindowButtonLayout.h"
 
 namespace RmlKit::UI {
@@ -23,7 +24,7 @@ namespace {
 
 //! An app with a tray that the autostart entry started keeps its window hidden until the user opens it from the tray.
 WindowOptions mainWindowOptions(const AppIdentity& identity, WindowOptions options) {
-    options.hidden = options.hidden || (identity.tray && startedInBackground());
+    options.hidden = options.hidden || (identity.tray && getStartArguments().background);
     return options;
 }
 
@@ -67,6 +68,12 @@ Application::Application(const AppIdentity& identity, const WindowOptions& optio
     }
     if (auto installed = installDesktopEntry(identity); !installed)
         getModel().report(ReportLevel::Warning, "desktop", std::format("The launcher is not installed: {}", installed.error().message));
+#if !PLATFORM_WEB
+    if (const std::uint16_t port = getStartArguments().mcpPort) {
+        tools = uiTools(*this);
+        mcp = std::make_unique<McpServer>(port, identity.id, tools);
+    }
+#endif
 }
 
 Scope::Scope(Application* application) : Scope(application->getModel(), application->server.get()) {}
@@ -97,7 +104,8 @@ void Application::removeClosedWindows() {
 }
 
 double Application::nextFrameDelay() const {
-    double delay = view.nextFrameDelay();
+    constexpr double waitSeconds = 0.05;
+    double delay = waits.empty() ? view.nextFrameDelay() : std::min(view.nextFrameDelay(), waitSeconds);
     for (const std::unique_ptr<SecondaryWindow>& secondary : windows)
         delay = std::min(delay, secondary->getView().nextFrameDelay());
     return delay;
@@ -216,6 +224,9 @@ bool Application::iterate() {
     flushMotion();
     if (!running)
         return false;
+    std::erase_if(waits, [](std::move_only_function<bool()>& wait) {
+        return wait();
+    });
     constexpr double dueWithinSeconds = 0.001;
     if (framePending || nextFrameDelay() <= dueWithinSeconds) {
         framePending = false;

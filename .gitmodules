@@ -38,3 +38,6 @@
 [submodule "external/mbedtls"]
 	path = external/mbedtls
 	url = https://github.com/Mbed-TLS/mbedtls.git
+[submodule "external/json"]
+	path = external/json
+	url = https://github.com/nlohmann/json.git

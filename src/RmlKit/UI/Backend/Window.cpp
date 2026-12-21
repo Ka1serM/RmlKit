@@ -4,7 +4,9 @@
 #include <filesystem>
 #include <format>
 #include <utility>
+#include <vector>
 
+#include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_timer.h>
 
 #include "RmlKit/Core/Utf8Path.h"
@@ -50,8 +52,8 @@ Window::~Window() {
 }
 
 void Window::openDevice(const NoorRHI::ExtensionProvider* extensions) {
-    if (auto result =
-            device.open({.applicationName = PRODUCT_NAME, .presentation = this, .extensions = extensions, .pipelineDirectory = pipelineDirectory(), .needs = deviceNeeds});
+    if (auto result = device.open(
+            {.applicationName = PRODUCT_NAME, .presentation = this, .extensions = extensions, .pipelineDirectory = pipelineDirectory(), .needs = deviceNeeds});
         !result)
         fatal("The GPU device cannot open", result.error());
 }
@@ -109,7 +111,9 @@ NoorRHI::Frame Window::acquire() {
 }
 
 void Window::render(const std::span<const Layer> layers) {
-    const auto since = [](const Uint64 start) { return static_cast<double>(SDL_GetTicksNS() - start) / SDL_NS_PER_MS; };
+    const auto since = [](const Uint64 start) {
+        return static_cast<double>(SDL_GetTicksNS() - start) / SDL_NS_PER_MS;
+    };
     Uint64 start = SDL_GetTicksNS();
     NoorRHI::Frame frame = acquire();
     timing.acquire = since(start);
@@ -126,6 +130,8 @@ void Window::render(const std::span<const Layer> layers) {
     if (auto submitted = device.submit(std::move(commands)); !submitted)
         fatal("The GPU cannot run the frame", submitted.error());
     timing.submit = since(start);
+    if (captureDone)
+        std::exchange(captureDone, {})(encodeCapture(image));
     start = SDL_GetTicksNS();
     if (auto presented = swapchain.present(std::move(frame)); !presented)
         fatal("The swapchain cannot present the frame", presented.error());
@@ -133,6 +139,32 @@ void Window::render(const std::span<const Layer> layers) {
     start = SDL_GetTicksNS();
     waitForNextFrame();
     timing.wait = since(start);
+}
+
+std::expected<std::vector<std::byte>, Core::Error> Window::encodeCapture(const NoorRHI::Image& image) {
+    const NoorRHI::ImageFormat format = image.getFormat();
+    const bool bgra = format == NoorRHI::ImageFormat::Bgra8Unorm || format == NoorRHI::ImageFormat::Bgra8Srgb;
+    const bool rgba = format == NoorRHI::ImageFormat::Rgba8Unorm || format == NoorRHI::ImageFormat::Rgba8Srgb;
+    if (!bgra && !rgba)
+        return Core::fail("capture", "The window format has no 8-bit RGBA layout to write as PNG.");
+    const int width = static_cast<int>(image.getWidth());
+    const int height = static_cast<int>(image.getHeight());
+    std::vector<std::byte> pixels(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4);
+    if (auto downloaded = image.download(pixels); !downloaded)
+        return Core::fail("capture", std::format("The frame cannot download: {}", downloaded.error().message));
+    const std::unique_ptr<SDL_Surface, decltype(&SDL_DestroySurface)> surface(
+        SDL_CreateSurfaceFrom(width, height, bgra ? SDL_PIXELFORMAT_BGRA32 : SDL_PIXELFORMAT_RGBA32, pixels.data(), width * 4), SDL_DestroySurface);
+    if (!surface)
+        return Core::fail("capture", std::format("SDL_CreateSurfaceFrom failed: {}", SDL_GetError()));
+    const std::unique_ptr<SDL_IOStream, decltype(&SDL_CloseIO)> stream(SDL_IOFromDynamicMem(), SDL_CloseIO);
+    if (!stream || !SDL_SavePNG_IO(surface.get(), stream.get(), false))
+        return Core::fail("capture", std::format("SDL_SavePNG_IO failed: {}", SDL_GetError()));
+    const auto* data =
+        static_cast<const std::byte*>(SDL_GetPointerProperty(SDL_GetIOProperties(stream.get()), SDL_PROP_IOSTREAM_DYNAMIC_MEMORY_POINTER, nullptr));
+    const Sint64 size = SDL_GetIOSize(stream.get());
+    if (!data || size <= 0)
+        return Core::fail("capture", "The PNG stream is empty.");
+    return std::vector<std::byte>(data, data + size);
 }
 
 //! On the web, a wait that yields between the resize of the canvas and its draw shows the cleared canvas.

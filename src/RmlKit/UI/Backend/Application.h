@@ -2,6 +2,7 @@
 
 #include <concepts>
 #include <expected>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -18,10 +19,12 @@
 #include "RmlKit/UI/Backend/FileDrop.h"
 #include "RmlKit/UI/Backend/LinkDrag.h"
 #include "RmlKit/UI/Backend/LogRoute.h"
+#include "RmlKit/UI/Backend/McpServer.h"
 #include "RmlKit/UI/Backend/MessageBoxService.h"
 #include "RmlKit/UI/Backend/RmlRuntime.h"
 #include "RmlKit/UI/Backend/Router.h"
 #include "RmlKit/UI/Backend/SecondaryWindow.h"
+#include "RmlKit/UI/Backend/Tool.h"
 #include "RmlKit/UI/Backend/Window.h"
 #include "RmlKit/UI/Backend/WindowView.h"
 #include "RmlKit/UI/Controllers/LogsController.h"
@@ -123,9 +126,12 @@ protected:
     //! The close button of the title bar and the close request of the desktop for the main window; quits unless an app hides this.
     virtual void closeRequested() { quit(); }
     void quit() { running = false; }
+    //! Gives a tool to the MCP server that --mcp=<port> starts, next to the ui_ tools of RmlKit.
+    void addTool(Tool tool) { tools.push_back(std::move(tool)); }
 
 private:
     friend class Scope;
+    friend class UiTools;
 
     class Sdl {
     public:
@@ -204,6 +210,12 @@ private:
     Uint32 wakeEvent = 0;
     SDL_TimerID wakeTimer = 0;
     std::unique_ptr<Rpc::Client> server;
+    std::vector<Tool> tools;
+    //! Each runs once a frame, and at least every 50 ms, until it returns true.
+    std::vector<std::move_only_function<bool()>> waits;
+#if !PLATFORM_WEB
+    std::unique_ptr<McpServer> mcp;
+#endif
 };
 
 }

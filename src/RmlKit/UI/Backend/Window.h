@@ -1,6 +1,9 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <expected>
+#include <functional>
 #include <memory>
 #include <span>
 #include <vector>
@@ -11,6 +14,7 @@
 #include <RmlUi/Core/Types.h>
 #include <SDL3/SDL_video.h>
 
+#include "RmlKit/Core/Error.h"
 #include "RmlKit/UI/Backend/Renderer.h"
 
 namespace RmlKit::UI {
@@ -74,6 +78,9 @@ public:
     bool maximized() const;
     Rml::Vector2i pixelSize() const;
     void render(std::span<const Layer> layers);
+    using CaptureDone = std::function<void(std::expected<std::vector<std::byte>, Core::Error>)>;
+    //! The next frame that renders gives its pixels to done as a PNG file.
+    void capture(CaptureDone done) { captureDone = std::move(done); }
     const FrameTiming& getTiming() const { return timing; }
 
 #if !PLATFORM_WEB
@@ -96,6 +103,7 @@ private:
     static constexpr bool transparent = !PLATFORM_WEB;
     NoorRHI::Frame acquire();
     void waitForNextFrame();
+    static std::expected<std::vector<std::byte>, Core::Error> encodeCapture(const NoorRHI::Image& image);
 
     struct WindowDeleter {
         void operator()(SDL_Window* window) const noexcept { SDL_DestroyWindow(window); }
@@ -106,6 +114,7 @@ private:
     NoorRHI::Swapchain swapchain;
     Renderer renderer;
     FrameTiming timing;
+    CaptureDone captureDone;
 };
 
 }
