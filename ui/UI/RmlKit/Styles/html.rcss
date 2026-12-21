@@ -292,6 +292,9 @@ splitter.horizontal { height: 6dp; cursor: ns-resize; }
 /*! The icons are white, so an icon takes the colour of the text. */
 svg { image-color: #000000; }
 
+/*! A logo keeps its own colours. */
+svg.logo { image-color: #ffffff; }
+
 @media (theme: dark) {
     body { color: #ffffff; background-color: #121212; }
 

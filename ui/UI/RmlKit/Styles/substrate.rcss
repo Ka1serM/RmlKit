@@ -4,6 +4,9 @@ body { font-family: Inter; font-weight: normal; font-style: normal; color: #fafa
 /*! The icons are white, so an icon takes the colour of the text unless a component gives it another. */
 svg { image-color: #fafafa; }
 
+/*! A logo keeps its own colours. */
+svg.logo { image-color: #ffffff; }
+
 scrollbarvertical sliderbar { background-color: #ffffff14; border-radius: 4dp; width: 8dp; min-height: 24dp; margin-left: 1dp; }
 
 scrollbarvertical sliderbar:hover { background-color: #ffffff1f; }
@@ -473,11 +476,9 @@ splitter { border-color: #ffffff14; }
 
 splitter:hover, splitter:active { border-color: #737373; }
 
-.logs-filters { border-bottom-color: #ffffff14; }
+.logs-head { font-size: 14dp; font-weight: 500; color: #a1a1a1; }
 
-.logs-head { border-bottom-color: #ffffff14; font-size: 14dp; font-weight: 500; color: #a1a1a1; }
-
-.logs-body .log-line { border-bottom-color: #ffffff14; font-size: 14dp; cursor: pointer; }
+.logs-body .log-line { font-size: 14dp; cursor: pointer; }
 
 .logs-body .log-time, .logs-body .log-source { color: #a1a1a1; }
 
@@ -494,10 +495,6 @@ splitter:hover, splitter:active { border-color: #737373; }
 .log-copy { background-color: #181818; }
 
 .log-detail-message { color: #fafafa; }
-
-.logs-footer { border-top-color: #ffffff14; }
-
-.details-footer { border-top-color: #ffffff14; }
 
 .backdrop { background-color: #000000; }
 
@@ -1434,9 +1431,7 @@ select selectvalue { height: 34dp; line-height: 34dp; }
     .inspector-back { border-bottom-color: #e5e5e5; }
     splitter { border-color: #e5e5e5; }
     splitter:hover, splitter:active { border-color: #a1a1a1; }
-    .logs-filters { border-bottom-color: #e5e5e5; }
-    .logs-head { border-bottom-color: #e5e5e5; color: #525252; }
-    .logs-body .log-line { border-bottom-color: #e5e5e5; }
+    .logs-head { color: #525252; }
     .logs-body .log-time, .logs-body .log-source { color: #525252; }
     .logs-body .log-text { color: #0a0a0a; }
     .logs-body .log-line:hover { background-color: #f5f5f580; }
@@ -1445,8 +1440,6 @@ select selectvalue { height: 34dp; line-height: 34dp; }
     .segment.levels .segment-item.on .segment-count { background-color: #e5e5e5; color: #0a0a0a; }
     .log-copy { background-color: #f5f5f5; }
     .log-detail-message { color: #0a0a0a; }
-    .logs-footer { border-top-color: #e5e5e5; }
-    .details-footer { border-top-color: #e5e5e5; }
     .backdrop { background-color: #ffffff; }
     .scrim-left { decorator: linear-gradient(90deg, #ffffff 0%, #fffffff5 46%, #ffffff26 70%, #ffffff00 100%); }
     .step-connector { background-color: #0000000d; }

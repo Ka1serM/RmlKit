@@ -4,7 +4,7 @@
 
 .pg-title-bar .title-left, .pg-title-bar .title-start { flex: 1 1 auto; gap: 0; }
 
-.pg-mark { width: 20dp; height: 20dp; margin-right: 10dp; image-color: #ffffff; }
+.pg-mark { width: 20dp; height: 20dp; margin-right: 10dp; }
 
 
 .pg-grid { display: flex; flex-wrap: wrap; align-items: stretch; gap: 16dp; }

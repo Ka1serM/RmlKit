@@ -5,7 +5,6 @@
                     <p class="page-title">Logs</p>
                     <p class="page-subtitle">Messages of this session</p>
                 </div>
-                <div class="page-divider"></div>
                 <div class="meta-item">
                     <p class="meta-label"><icon class="icon-12" name="file-text"/><span>This session</span></p>
                     <p class="meta-value">{{ logLines.size }} lines</p>
