@@ -5,7 +5,7 @@ scrollbarvertical sliderbar { background-color: #ffffff14; border-radius: 4dp; w
 
 scrollbarvertical sliderbar:hover { background-color: #ffffff1f; }
 
-.title-bar { background-color: #000000; border-bottom-color: #ffffff14; }
+.title-bar { border-bottom-color: #ffffff14; }
 
 .breadcrumb { color: #a1a1a1; }
 
@@ -1236,7 +1236,7 @@ select selectvalue { height: 34dp; line-height: 34dp; }
     body { color: #0a0a0a; background-color: #ffffff; }
     scrollbarvertical sliderbar { background-color: #e5e5e5; }
     scrollbarvertical sliderbar:hover { background-color: #e5e5e5; }
-    .title-bar { background-color: #ffffff; border-bottom-color: #e5e5e5; }
+    .title-bar { border-bottom-color: #e5e5e5; }
     .breadcrumb { color: #737373; }
     .crumb-separator { color: #737373; }
     .crumb.current { color: #0a0a0a; }

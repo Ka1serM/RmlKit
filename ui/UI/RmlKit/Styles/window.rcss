@@ -1,3 +1,4 @@
+/*! The corner radius of the window: an app sets its own with body { border-radius: ... }, and 0 gives square corners. The body clips its children to it, so a title bar or a panel with a background of its own keeps the corners round. */
 body {
     margin: 0;
     padding: 0;
@@ -6,6 +7,7 @@ body {
     display: flex;
     flex-direction: column;
     border-radius: 10dp;
+    overflow: hidden;
 }
 
 body.window-maximized {

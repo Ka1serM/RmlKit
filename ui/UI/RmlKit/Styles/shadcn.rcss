@@ -6,7 +6,7 @@ scrollbarvertical sliderbar { background-color: #ffffff1a; border-radius: 3dp; w
 
 scrollbarvertical sliderbar:hover { background-color: #ffffff33; }
 
-.title-bar { background-color: #0a0a0a; border-bottom-color: #ffffff1a; }
+.title-bar { border-bottom-color: #ffffff1a; }
 
 .breadcrumb { color: #a1a1a1; }
 
@@ -1226,7 +1226,7 @@ select selectvalue { height: 34dp; line-height: 34dp; }
 
     scrollbarvertical sliderbar:hover { background-color: #00000033; }
 
-    .title-bar { background-color: #ffffff; border-bottom-color: #e5e5e5; }
+    .title-bar { border-bottom-color: #e5e5e5; }
 
     .breadcrumb { color: #737373; }
 
